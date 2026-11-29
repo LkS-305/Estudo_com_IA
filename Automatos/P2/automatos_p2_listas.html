@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autômatos 2S26 · Listas das Aulas 6–13</title>
+<title>Autômatos · P2 · Listas das Aulas 6–13</title>
 <meta name="description" content="Caderno das listas de exercícios das Aulas 6 a 13 de Autômatos, Linguagens e Computação: Listas 6–9, Lista 2 de preparação e oito listas extras das Aulas 10–13, resolvidas e conferidas, com os simuladores de autômatos finitos, gramáticas, autômatos com pilha, máquinas de Turing e gramáticas irrestritas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -437,7 +437,7 @@ table.gridq td.odd{background:var(--surface-2)}
 
 <!-- =================== COMECE AQUI =================== -->
 <section class="page" id="start" data-group="start" data-nav="Comece aqui" data-k="→">
-  <p class="eyebrow">PUCC · 6º período · Prof. Lucas Reis · 2º semestre de 2026 · caderno complementar</p>
+  <p class="eyebrow">Autômatos, Linguagens e Computação · P2 · caderno complementar</p>
   <h1>Listas de exercícios · Aulas 6–13</h1>
   <p class="lead">Este caderno reúne as listas da P2 com as resoluções conferidas: as <b>Listas 6–9</b> (15 questões cada), a <b>Lista 2 de preparação</b> do professor (20 exercícios, aulas 07–13) e as <b>oito listas extras das Aulas 10–13</b> (duas por aula, dez questões cada) — 160 questões — com todos os simuladores e laboratórios do <a href="automatos_p2_notebook.html">caderno da P2</a>. A teoria fica lá; aqui cada questão aponta para a seção correspondente e para a ferramenta que permite refazer a conta.</p>
 
@@ -1966,7 +1966,7 @@ function renderChrome() {
   if (pages[i + 1]) pager.appendChild(pagerLink(pages[i + 1], 'next'));
   crumb.textContent = '';
   crumb.append((GROUPS[current.dataset.group] || '') + ' / ', el('b', '', current.dataset.nav));
-  document.title = current.id === 'start' ? 'Autômatos 2S26 · Caderno P2' : current.dataset.nav + ' · Autômatos P2';
+  document.title = current.id === 'start' ? 'Autômatos · P2 · Caderno' : current.dataset.nav + ' · Autômatos P2';
 }
 function route() {
   let hash = '';

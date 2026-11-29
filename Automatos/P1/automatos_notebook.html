@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autômatos 2S26 · Caderno</title>
+<title>Autômatos · P1 · Caderno</title>
 <meta name="description" content="Caderno interativo de Autômatos, Linguagens e Computação (aulas 2 a 6): resumos, diagramas de estado, simulador, determinização, fecho vazio, Thompson, gramáticas, lema do bombeamento, produto de AFDs, minimização e lista de exercícios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -387,7 +387,7 @@ svg.mfig polygon.hd{fill:var(--amber);stroke:none}
 
 <div class="app">
 <aside class="side" id="side">
-  <div class="brand">Automatos/<strong>Autômatos 2S26</strong>Linguagens e Computação</div>
+  <div class="brand">Automatos/<strong>Autômatos · P1</strong>Linguagens e Computação</div>
   <input class="search" id="search" type="search" placeholder="Buscar: fecho, Thompson, GLUD…" aria-label="Buscar no caderno">
   <div class="search-count" id="searchCount"></div>
   <nav class="tree" id="tree" aria-label="Sumário"></nav>
@@ -402,14 +402,14 @@ svg.mfig polygon.hd{fill:var(--amber);stroke:none}
 
 <!-- =================== COMECE AQUI =================== -->
 <section class="page" id="start" data-group="start" data-nav="Comece aqui" data-k="→">
-  <p class="eyebrow">PUCC · 6º período · Prof. Lucas Reis · 2º semestre de 2026</p>
+  <p class="eyebrow">Autômatos, Linguagens e Computação · P1</p>
   <h1>Autômatos, Linguagens e Computação</h1>
   <p class="lead">Um caderno para a prova, montado a partir das cinco notas, dos slides das aulas 2 a 6, dos <b>Testes 1 e 2</b> (com gabarito) e da <b>Lista 1 de preparação para a P1</b>. Cada aula vira uma página com o resumo, os <b>diagramas de estado</b> desenhados e ferramentas para <i>fazer</i> a matéria: simular autômatos passo a passo, determinizar, calcular fechos, montar Thompson, derivar e conferir gramáticas, testar o lema do bombeamento, complementar, fazer o produto de AFDs, decidir vazia/finita/infinita e <b>minimizar</b>.</p>
   <p>Todo diagrama tem abas <b>Diagrama · Tabela · 5-upla</b> e um botão <b>Simular</b> que abre a máquina na <a href="#bancada">Bancada</a>, que também minimiza e classifica qualquer autômato. Na <a href="#treino">página de Treino</a> você constrói um AFD, AFN, ER ou gramática e o caderno confere a resposta por equivalência exata.</p>
 
   <section class="sub" id="start--p1" data-nav="A P1: o que os testes cobraram">
     <div class="sub-head"><h2>A P1: o que os testes e a lista cobraram</h2></div>
-    <p>A pasta agora tem dois <b>testes com gabarito</b> e a <b>Lista 1 de preparação para a P1</b>, todos do Prof. Lucas Reis. Eles mostram o formato real das questões: quase tudo é <b>construir</b> (gramática, AFD, AFN, ER) ou <b>converter</b> (ER → AFNε → AFN → AFD → GR), sempre com testes em palavras dadas.</p>
+    <p>A pasta agora tem dois <b>testes com gabarito</b> e a <b>Lista 1 de preparação para a P1</b>, todos da disciplina. Eles mostram o formato real das questões: quase tudo é <b>construir</b> (gramática, AFD, AFN, ER) ou <b>converter</b> (ER → AFNε → AFN → AFD → GR), sempre com testes em palavras dadas.</p>
     <div class="tbl"><table>
       <thead><tr><th>Questão</th><th>Pede</th><th>Estude em</th><th>Pratique com</th></tr></thead>
       <tbody>
@@ -2828,7 +2828,7 @@ function renderChrome() {
   if (pages[i + 1]) pager.appendChild(pagerLink(pages[i + 1], 'next'));
   crumb.textContent = '';
   crumb.append((GROUPS[current.dataset.group] || '') + ' / ', el('b', '', current.dataset.nav));
-  document.title = current.id === 'start' ? 'Autômatos 2S26 · Caderno' : current.dataset.nav + ' · Autômatos 2S26';
+  document.title = current.id === 'start' ? 'Autômatos · P1 · Caderno' : current.dataset.nav + ' · Autômatos · P1';
 }
 function route() {
   let hash = '';

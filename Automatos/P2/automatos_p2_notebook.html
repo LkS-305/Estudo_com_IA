@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autômatos 2S26 · Caderno P2</title>
+<title>Autômatos · P2 · Caderno</title>
 <meta name="description" content="Caderno interativo da P2 de Autômatos, Linguagens e Computação (aulas 6 a 13): propriedades das linguagens regulares, gramáticas livres do contexto, autômatos com pilha e propriedades das LLC, com simuladores, simplificação de gramáticas, bombeamento e listas resolvidas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -422,7 +422,7 @@ table.gridq td.odd{background:var(--surface-2)}
 
 <div class="app">
 <aside class="side" id="side">
-  <div class="brand">Automatos/P2/<strong>Autômatos 2S26 · P2</strong>Linguagens e Computação</div>
+  <div class="brand">Automatos/P2/<strong>Autômatos · P2</strong>Linguagens e Computação</div>
   <input class="search" id="search" type="search" placeholder="Buscar: pilha, CYK, Turing, diagonal…" aria-label="Buscar no caderno">
   <div class="search-count" id="searchCount"></div>
   <nav class="tree" id="tree" aria-label="Sumário"></nav>
@@ -437,7 +437,7 @@ table.gridq td.odd{background:var(--surface-2)}
 
 <!-- =================== COMECE AQUI =================== -->
 <section class="page" id="start" data-group="start" data-nav="Comece aqui" data-k="→">
-  <p class="eyebrow">PUCC · 6º período · Prof. Lucas Reis · 2º semestre de 2026</p>
+  <p class="eyebrow">Autômatos, Linguagens e Computação · P2</p>
   <h1>Autômatos, Linguagens e Computação · P2</h1>
   <p class="lead">O caderno da segunda prova, montado a partir das apostilas e dos slides das aulas 6 a 13. As listas de exercícios (6–9, a <a href="automatos_p2_listas.html#lp2">Lista 2 de preparação</a> e as listas extras das Aulas 10–13) ficam no <a href="automatos_p2_listas.html">caderno de listas</a>; os links para elas abrem lá. Cada aula vira uma página com o resumo citando a fonte e ferramentas para <i>fazer</i> a matéria: derivar e desenhar árvores, simplificar gramáticas, simular autômatos com pilha, bombear uxvyz, preencher o CYK — e, nas Aulas 10–13, simular máquinas de Turing com a fita no formato dos slides, derivar com gramáticas irrestritas, montar a tabela diagonal e aplicar a diagonal de Cantor.</p>
   <p>A P2 é <b>cumulativa</b>: a matéria da P1 continua valendo, e o <a href="#start--revisao">roteiro de revisão</a> aponta para as seções do <a href="../P1/automatos_notebook.html">caderno da P1</a> em vez de repetir o conteúdo. Para resolver exercícios, use o <a href="automatos_p2_listas.html">caderno de listas</a>, que traz as resoluções conferidas e os mesmos laboratórios. Para praticar sem roteiro, use a <a href="#bancada">Bancada</a> e o <a href="#treino">Treino</a>, que conferem a sua resposta e mostram a menor palavra em que ela erra.</p>
@@ -2729,7 +2729,7 @@ function renderChrome() {
   if (pages[i + 1]) pager.appendChild(pagerLink(pages[i + 1], 'next'));
   crumb.textContent = '';
   crumb.append((GROUPS[current.dataset.group] || '') + ' / ', el('b', '', current.dataset.nav));
-  document.title = current.id === 'start' ? 'Autômatos 2S26 · Caderno P2' : current.dataset.nav + ' · Autômatos P2';
+  document.title = current.id === 'start' ? 'Autômatos · P2 · Caderno' : current.dataset.nav + ' · Autômatos P2';
 }
 function route() {
   let hash = '';
