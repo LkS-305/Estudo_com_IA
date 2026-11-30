@@ -1800,12 +1800,15 @@ $$('pre.code').forEach(pre => {
 const GROUPS = { start: ['Início', 'Início'], chapters: ['Capítulos 5–7 · slides', 'Capítulos 5–7 · slides'], exams: ['Provas e exercícios', 'Provas e exercícios'], files: ['Arquivos usados', 'Arquivos usados'] };
 const navLabel = sec => sec.getAttribute('data-nav-' + NB.lang) || sec.dataset.nav;
 const pages = $$('.page');
+/* File explainer pages (data-file) stay out of the sidebar and the pager: they are reached from the
+   source lines that cite them (and from the folder tree, when the start page has one). */
+const navPages = pages.filter(p => !p.dataset.file);
 const tree = $('#tree');
 const side = $('#side');
 const studied = new Set(store.get('arqp3-studied', []));
 const labels = [], groupHeads = [];
 const groups = [];
-pages.forEach(p => {
+navPages.forEach(p => {
   let g = groups.find(x => x.key === p.dataset.group);
   if (!g) { g = { key: p.dataset.group, pages: [] }; groups.push(g); }
   g.pages.push(p);
@@ -1897,10 +1900,10 @@ function renderChrome(){
     const t = a.dataset.target;
     a.classList.toggle('on', t === current.id || t === currentHash);
   });
-  const i = pages.indexOf(current);
+  const i = navPages.indexOf(current);
   pager.textContent = '';
-  if (pages[i-1]) pager.appendChild(pagerLink(pages[i-1], 'prev'));
-  if (pages[i+1]) pager.appendChild(pagerLink(pages[i+1], 'next'));
+  if (i >= 0 && navPages[i-1]) pager.appendChild(pagerLink(navPages[i-1], 'prev'));
+  if (i >= 0 && navPages[i+1]) pager.appendChild(pagerLink(navPages[i+1], 'next'));
   const g = GROUPS[current.dataset.group];
   crumb.textContent = '';
   crumb.append(L(g[0], g[1]) + ' / ', el('b', '', navLabel(current)));

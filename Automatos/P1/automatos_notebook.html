@@ -2732,11 +2732,14 @@ const NB = window.__nb = { $, $$, el, store, hooks: [], widgets: {}, afterRoute:
 /* ---------------- árvore de navegação ---------------- */
 const GROUPS = { start: 'Início', aulas: 'Aulas', provas: 'Preparação para a P1', pratica: 'Prática', files: 'Arquivos em Automatos/' };
 const pages = $$('.page');
+/* File explainer pages (data-file) stay out of the sidebar and the pager: they are reached from the
+   source lines that cite them (and from the folder tree, when the start page has one). */
+const navPages = pages.filter(p => !p.dataset.file);
 const tree = $('#tree');
 const side = $('#side');
 const studied = new Set(store.get('alc2s26-studied', []));
 const groups = [];
-pages.forEach(p => {
+navPages.forEach(p => {
   let g = groups.find(x => x.key === p.dataset.group);
   if (!g) { g = { key: p.dataset.group, pages: [] }; groups.push(g); }
   g.pages.push(p);
@@ -2822,10 +2825,10 @@ function renderChrome() {
     const t = a.dataset.target;
     a.classList.toggle('on', t === current.id || t === currentHash);
   });
-  const i = pages.indexOf(current);
+  const i = navPages.indexOf(current);
   pager.textContent = '';
-  if (pages[i - 1]) pager.appendChild(pagerLink(pages[i - 1], 'prev'));
-  if (pages[i + 1]) pager.appendChild(pagerLink(pages[i + 1], 'next'));
+  if (i >= 0 && navPages[i - 1]) pager.appendChild(pagerLink(navPages[i - 1], 'prev'));
+  if (i >= 0 && navPages[i + 1]) pager.appendChild(pagerLink(navPages[i + 1], 'next'));
   crumb.textContent = '';
   crumb.append((GROUPS[current.dataset.group] || '') + ' / ', el('b', '', current.dataset.nav));
   document.title = current.id === 'start' ? 'Autômatos · P1 · Caderno' : current.dataset.nav + ' · Autômatos · P1';
