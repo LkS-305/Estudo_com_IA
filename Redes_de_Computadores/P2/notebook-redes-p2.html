@@ -598,54 +598,9 @@ i.tp-pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-rig
       <tr><td>4.5 Roteamento estático · 4.6 NAT · OSPF</td><td><span class="chip ok">material da P2</span></td><td><a href="#ch2">Cap. 2</a> · <a href="#ch5--nat">Cap. 5</a> · <a href="#ch3">Cap. 3</a> · <a href="#ch4">Cap. 4</a></td></tr>
       <tr><td>5 Segurança de redes</td><td><span class="chip gap">só IPsec nos slides</span></td><td><a href="#ch5--ipsec">Cap. 5 · IPsec</a>. Firewalls e o resto: Tanenbaum §8.6 (PDF p. 596–600), não resumido aqui (você escolheu deixar de fora)</td></tr>
     </tbody></table></div>
-    <div class="note warn"><b class="t">O que pode cair sem material</b><p>Seis itens não estão nem no notebook da P1 nem nos slides da P2: <b>2</b> (aplicação), <b>3.6</b> (estados e retransmissão), <b>3.7</b>, <b>3.8</b>, <b>3.10</b> e <b>5</b> (segurança, além do IPsec). Talvez o professor ainda vá dar esses assuntos. Os quatro do TCP e a camada de aplicação estão resumidos aqui a partir do Tanenbaum, marcados com <span class="chip fora">só no Tanenbaum</span>. Pergunte em aula se eles entram na P2.</p></div>
+    <div class="note warn"><b class="t">O que pode cair sem material</b><p>Seis itens não estão nem no notebook da P1 nem nos slides da P2: <b>2</b> (aplicação), <b>3.6</b> (estados e retransmissão), <b>3.7</b>, <b>3.8</b>, <b>3.10</b> e <b>5</b> (segurança, além do IPsec). Talvez o professor ainda vá dar esses assuntos. Os quatro do TCP e a camada de aplicação estão resumidos aqui a partir do <a href="#f-tanen">Tanenbaum</a>, marcados com <span class="chip fora">só no Tanenbaum</span>. Pergunte em aula se eles entram na P2.</p></div>
   </section>
 
-  <section class="sub" id="start--correcoes" data-nav="Correções nas notas e slides">
-    <div class="sub-head"><h2>Correções nas notas e nos slides</h2></div>
-    <p>Recalculei cada conta dos .md e das listas com os simuladores deste caderno (47 mil verificações automáticas) e conferi o texto contra os slides e o Tanenbaum.</p>
-    <p><b>O que confere:</b> o Dijkstra 2.1, os custos 2.2 e 2.3, a fragmentação 3.1 e 3.2 (inclusive o MF = 1 no último subfragmento), o handshake e o encerramento 4.1 a 4.3, a eleição DR/BDR 2.4, o GLBP 5.4, as 59 linhas da captura do professor e a Q10 de 2025.</p>
-    <div class="tbl"><table><thead><tr><th>Arquivo · trecho</th><th>Está</th><th>Correto</th></tr></thead><tbody>
-      <tr><td><a href="#f-md-l4">camada-4…md</a> §5.2</td><td>Reescreve o exemplo do professor com “Oi, tudo bem?” = 21 bytes e chega a <b>Ack = 37</b></td><td>No PDF, “Oi, tudo bem?” tem <b>Len 13</b> (Ack 14), a resposta tem Len 20 (Ack 21) e “Tudo bem tambem” tem Len 15: <b>Ack final = 29</b>. O .md misturou o diálogo com a captura SSH (Len 21). <a href="#ch6--seq">Detalhes</a></td></tr>
-      <tr><td><a href="#f-md-l4">camada-4…md</a> §5</td><td>Porta do cliente 49379</td><td>49378 (captura do professor)</td></tr>
-      <tr><td><a href="#f-md-l3">camada-3…md</a></td><td>Não fala de NAT</td><td>Os slides de camada 3 têm NAT estático, dinâmico e PAT, e a Q8 de 2025 cobrou. <a href="#ch5--nat">Cap. 5</a></td></tr>
-      <tr><td><a href="#f-s-lan">slides Arquiteturas de LAN</a>, quadro HSRP × VRRP × GLBP</td><td>VRRP “IEEE standard”, “224.0.0.18 – udp 112”</td><td>O VRRP é padrão do <b>IETF</b> (RFC 5798). Ele vai direto sobre o IP, com <b>protocolo IP 112</b>, sem UDP. Os .md copiaram “IETF / IEEE”. <a href="#ch7--comparacao">Cap. 7</a></td></tr>
-      <tr><td><a href="#f-s-lan">slides Arquiteturas de LAN</a>, “Roteamento dinâmico”</td><td>Protocolos entre organizações: “BGP e EIGRP”</td><td>Entre organizações (sistemas autônomos) é o <b>BGP</b>. O EIGRP é IGP, como o próprio deck 9 classifica.</td></tr>
-      <tr><td><a href="#f-s-din">slides Roteamento Dinâmico</a></td><td>O EIGRP aparece como “Hybrid” no diagrama e como exemplo de vetor de distância no texto</td><td>As duas leituras existem. Na prova, diga <b>híbrido</b> (vetor de distância avançado), como no diagrama de classificação.</td></tr>
-      <tr><td><a href="#f-s-l4">slides Camada 4</a></td><td>O deck “Camada 4” repete o de camada 3</td><td>Da camada 4 ele só traz as figuras dos cabeçalhos TCP e UDP. Por isso o <a href="#ch6">cap. 6</a> completa o resto pelo Tanenbaum.</td></tr>
-      <tr><td><a href="#f-md-lan">arquiteturas-lan…md</a> e <a href="#f-md-res">resolucao…md</a> 5.5</td><td>Multicast, portas, timers do HSRP/GLBP; “spine-leaf = 2 saltos L3”</td><td>Os timers e endereços estão no quadro do slide. O spine-leaf e as portas não estão em nenhuma fonte da pasta: trate como extra.</td></tr>
-      <tr><td><a href="#f-md-res">resolucao…md</a> 4.4</td><td>Fast retransmit</td><td>Correto, mas não está nos slides nem no Tanenbaum 4ª ed. (o livro só descreve retransmissão por <b>timeout</b>). <a href="#ch6--congest">Cap. 6</a></td></tr>
-    </tbody></table></div>
-    <p class="muted">Os .md têm as fórmulas LaTeX corrompidas (<code>\t</code>, <code>\r</code> e <code>\f</code> viraram caracteres de controle: aparece <code>ext{…}</code>, <code>ightarrow</code>, <code>rac</code>). É o mesmo problema dos .md da P1. O texto ao redor está certo.</p>
-  </section>
-
-  <section class="sub" id="start--pasta" data-nav="O que há na pasta">
-    <div class="sub-head"><h2>O que há na pasta</h2></div>
-<div class="dirtree">P2/
-<span class="d">├──</span> Conteudo/
-<span class="d">│   ├──</span> <a href="#f-md-est">roteamento-estatico.md</a>                 <span class="d">nota · módulo 08</span>
-<span class="d">│   ├──</span> <a href="#f-md-din">roteamento-dinamico.md</a>                 <span class="d">nota · módulo 09 (OSPF, Dijkstra, DR/BDR)</span>
-<span class="d">│   ├──</span> <a href="#f-md-l3">camada-3-protocolos-cabecalhos.md</a>      <span class="d">nota · IPv4, fragmentação, ICMP (sem NAT)</span>
-<span class="d">│   ├──</span> <a href="#f-md-l4">camada-4-transporte-tcp-seq.md</a>         <span class="d">nota · TCP/UDP (exemplo de Seq errado)</span>
-<span class="d">│   ├──</span> <a href="#f-md-lan">arquiteturas-lan-alta-disponibilidade.md</a> <span class="d">nota · LAN, VSS, FHRP</span>
-<span class="d">│   ├──</span> <a href="#f-md-ex">exercicios-p2.md</a>                       <span class="d">25 exercícios (5 blocos)</span>
-<span class="d">│   ├──</span> <a href="#f-md-res">resolucao-exercicios-p2.md</a>             <span class="d">resoluções (conferidas)</span>
-<span class="d">│   ├──</span> <a href="#f-s-est">Redes  - Roteamento Estatico - 8.pdf</a>   <span class="d">slides · 15</span>
-<span class="d">│   ├──</span> <a href="#f-s-din">Redes - Roteamento Dinamico - 9.pdf</a>    <span class="d">slides · 22</span>
-<span class="d">│   ├──</span> <a href="#f-s-ospf">Redes - Roteamento OSPF em Cisco.pdf</a>   <span class="d">slides · 10</span>
-<span class="d">│   ├──</span> <a href="#f-s-l3">… Protocolos de camada 3 - 10.pdf</a>      <span class="d">slides · 18</span>
-<span class="d">│   ├──</span> <a href="#f-s-l4">… Cabecalhos - Camada 4 - 10.pdf</a>       <span class="d">slides · 24 (quase cópia do de camada 3)</span>
-<span class="d">│   ├──</span> <a href="#f-s-lan">Redes - Arquiteturas de LAN - 11.pdf</a>   <span class="d">slides · 19</span>
-<span class="d">│   ├──</span> <a href="#f-s-seq">Analise de Sequence Numbers do TCP….pdf</a> <span class="d">captura SSH + diálogo A/B · 2</span>
-<span class="d">│   ├──</span> <a href="#f-l1">Lista de Exercícios - Roteamento 1.pdf</a> <span class="d">lista · 2 topologias</span>
-<span class="d">│   ├──</span> <a href="#f-l2">Exercícios de Roteamento - 2 .pdf</a>      <span class="d">lista · 2 questões</span>
-<span class="d">│   └──</span> prova_antiga/<a href="#f-prova">p2_antiga.pdf</a>             <span class="d">P2-B 05/11/2025 · 5 fotos</span>
-<span class="d">├──</span> notebook-redes-p2.html                     <span class="d">este arquivo</span>
-<span class="d">├──</span> notebook-redes-p2-exercicios.html          <span class="d">as listas resolvidas, com os simuladores</span>
-<span class="d">└──</span> _notebook/                                 <span class="d">fontes dos dois cadernos</span>
-../<a href="#f-tanen">Prentice Hall - Computer Networks Tanenbaum 4ed.pdf</a>  <span class="d">livro (inglês)</span>
-../P1/notebook-redes-p1.html                    <span class="d">notebook da P1</span></div>
-  </section>
 </section>
 
 <!-- ============ CAPÍTULO 1 · REVISÃO DA P1 ============ -->
@@ -1023,7 +978,7 @@ router ospf 1
 
   <section class="sub" id="ch5--nat" data-exam="#exam-p2b" data-exam-label="Q8 · 1,0" data-nav="NAT estático, dinâmico e PAT (simulador)">
     <div class="sub-head"><h2>NAT estático, dinâmico e PAT</h2><span class="chip stars">★★★</span></div>
-    <p class="src">de <a href="#f-s-l3">slides “Protocolos de camada 3”</a> p. 8–9 · <span class="chip slides">só nos slides</span> (a nota de camada 3 não tem NAT) · Tanenbaum §5.6.2 (PDF p. 339–341)</p>
+    <p class="src">de <a href="#f-s-l3">slides “Protocolos de camada 3”</a> p. 8–9 · <a href="#f-md-l3">camada-3…md</a> §7 · Tanenbaum §5.6.2 (PDF p. 339–341)</p>
     <p>O <b>NAT</b> traduz endereços privados em públicos (e de volta) no roteador de borda, mantendo uma <b>tabela de tradução</b> para devolver as respostas a quem pediu. Ele <b>economiza endereços IPv4</b> e esconde a estrutura interna da rede (slide).</p>
     <div class="tbl"><table><thead><tr><th>Tipo</th><th>Como mapeia</th><th>Uso</th></tr></thead><tbody>
       <tr><td><b>Estático</b></td><td>1 privado ↔ 1 público fixo, configurado à mão</td><td>Servidor interno que precisa ser <b>acessado de fora</b></td></tr>
@@ -1106,7 +1061,7 @@ router ospf 1
 
   <section class="sub" id="ch6--seq" data-exam="#exam-p2b" data-exam-label="Q10 · 2,0 · cai com certeza" data-nav="Sequenciamento: Seq, Ack e Len (simulador)">
     <div class="sub-head"><h2>Sequenciamento: Seq, Ack e Len</h2><span class="chip stars">★★★★★</span></div>
-    <p class="src">de <a href="#f-s-seq">Analise de Sequence Numbers do TCP e exemplo</a> p. 1 (captura SSH) e p. 2 (diálogo A/B) · enunciado da <a href="#exam-p2b--q10">P2-B Q10</a> · <a href="#f-md-l4">camada-4…md</a> §5 (com erro, veja abaixo) · Tanenbaum §6.5.4</p>
+    <p class="src">de <a href="#f-s-seq">Analise de Sequence Numbers do TCP e exemplo</a> p. 1 (captura SSH) e p. 2 (diálogo A/B) · enunciado da <a href="#exam-p2b--q10">P2-B Q10</a> · <a href="#f-md-l4">camada-4…md</a> §5 · Tanenbaum §6.5.4</p>
     <p>O TCP numera <b>bytes</b>, não segmentos, e cada lado tem a sua própria contagem. Para preencher um flow chart do Wireshark, acompanhe <b>dois contadores</b>: até onde A já enviou e até onde B já enviou.</p>
     <ol class="fp-steps">
       <li><b>Seq</b> de um segmento = o próximo byte que <b>quem envia</b> ainda não mandou. Depois dele, o contador desse lado sobe <b>Len</b>.</li>
@@ -1122,7 +1077,6 @@ router ospf 1
         <li><b>ACK de um segmento só</b> (Q10, linha 12: Ack 1470; linha 13: Ack 1558). O receptor confirmou os 1448 bytes antes de processar os 88. O Ack é cumulativo e pode “ficar para trás”, mas <b>nunca</b> passa do que o outro lado enviou. Na captura do professor, as linhas 5 e 11 são casos iguais.</li>
         <li><b>Encerramento</b> (Q10, linhas 27–29): FIN,ACK Seq 1734; o servidor responde FIN,ACK Seq 1634 <b>Ack 1735</b> (o FIN do cliente valeu 1); o cliente fecha com Seq 1735 Ack <b>1635</b>.</li>
       </ul></div>
-    <div class="note bad"><b class="t">Não estude o exemplo pela nota</b><p>A nota <a href="#f-md-l4">camada-4…md</a> §5.2 reescreve o diálogo do professor com “Oi, tudo bem?” de 21 bytes (é o Len da captura SSH, não do diálogo) e chega a Ack 37. No PDF, “Oi, tudo bem?” tem 13 caracteres, “Oi, tudo.. E com vc?” tem 20 e “Tudo bem tambem” tem 15: os Acks são <b>14, 21 e 29</b>. Escolha “Diálogo A ↔ B” no simulador para ver linha a linha.</p></div>
     <details class="sol"><summary>Captura do professor completa, com as 10 linhas tarjadas resolvidas</summary><div class="body"><div class="tbl"><table><thead><tr><th>#</th><th>Tempo</th><th>Sentido</th><th>Flags · Len</th><th>Seq</th><th>Ack</th><th>De onde vem</th></tr></thead><tbody><tr><td>1</td><td>0.000000</td><td>→</td><td>SYN</td><td class="m">0</td><td class="m">—</td><td>SYN: o SYN vale 1 byte; ainda não há Ack</td></tr><tr><td>2</td><td>0.002959</td><td>←</td><td>SYN, ACK</td><td class="m">0</td><td class="m">1</td><td>SYN+ACK: o SYN vale 1 byte; Ack = ISN do cliente + 1</td></tr><tr><td>3</td><td>0.003126</td><td>→</td><td>ACK</td><td class="m">1</td><td class="m">1</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>4</td><td>0.003258</td><td>→</td><td>PSH, ACK · Len 21</td><td class="m">1</td><td class="m">1</td><td>dados: avança o Seq de A em 21</td></tr><tr><td>5</td><td>0.005504</td><td>←</td><td>ACK</td><td class="m">1</td><td class="m">1</td><td>ACK atrasado (a regra daria mais)</td></tr><tr><td>6</td><td>0.007693</td><td>←</td><td>ACK</td><td class="m">1</td><td class="m">22</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>7</td><td>0.048648</td><td>←</td><td>PSH, ACK · Len 21</td><td class="m">1</td><td class="m">22</td><td>dados: avança o Seq de B em 21</td></tr><tr><td>8</td><td>0.048762</td><td>→</td><td>ACK</td><td class="m">22</td><td class="m">22</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>9</td><td>0.049543</td><td>→</td><td>ACK · Len 1448</td><td class="m">22</td><td class="m">22</td><td>dados: avança o Seq de A em 1448</td></tr><tr><td>10</td><td>0.049562</td><td>→</td><td>PSH, ACK · Len 120</td><td class="m">1470</td><td class="m">22</td><td>dados: avança o Seq de A em 120</td></tr><tr><td>11</td><td>0.053838</td><td>←</td><td>PSH, ACK · Len 1120</td><td class="m">22</td><td class="m">22</td><td>ACK atrasado (a regra daria mais)</td></tr><tr><td>12</td><td>0.053840</td><td>←</td><td>ACK</td><td class="m">1142</td><td class="m">1590</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>13</td><td>0.053905</td><td>→</td><td>ACK</td><td class="m">1590</td><td class="m">1142</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>14</td><td>0.070925</td><td>→</td><td>PSH, ACK · Len 1208</td><td class="m">1590</td><td class="m">1142</td><td>dados: avança o Seq de A em 1208</td></tr><tr><td>15</td><td>0.074845</td><td>←</td><td>ACK</td><td class="m">1142</td><td class="m">2798</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>16</td><td>0.085736</td><td>←</td><td>ACK · Len 1448</td><td class="m">1142</td><td class="m">2798</td><td>dados: avança o Seq de B em 1448</td></tr><tr><td>17</td><td>0.085740</td><td>←</td><td>PSH, ACK · Len 84</td><td class="m">2590</td><td class="m">2798</td><td>dados: avança o Seq de B em 84</td></tr><tr><td>18</td><td>0.085900</td><td>→</td><td>ACK</td><td class="m">2798</td><td class="m">2674</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr class="win"><td>19</td><td>0.091473</td><td>→</td><td>PSH, ACK · Len 84</td><td class="m">2798</td><td class="m">2674</td><td>Seq: linha 14: 1590 + 1208 = 2798 · Ack: linha 17 → 2674</td></tr><tr class="win"><td>20</td><td>0.099163</td><td>←</td><td>ACK</td><td class="m">2674</td><td class="m">2882</td><td>Seq: linha 17: 2590 + 84 = 2674 · Ack: linha 19 → 2882</td></tr><tr class="win"><td>21</td><td>0.099269</td><td>→</td><td>PSH, ACK · Len 44</td><td class="m">2882</td><td class="m">2674</td><td>Seq: linha 19: 2798 + 84 = 2882 · Ack: linha 17 → 2674</td></tr><tr class="win"><td>22</td><td>0.104831</td><td>←</td><td>ACK</td><td class="m">2674</td><td class="m">2926</td><td>Seq: linha 17: 2590 + 84 = 2674 · Ack: linha 21 → 2926</td></tr><tr class="win"><td>23</td><td>0.104832</td><td>←</td><td>PSH, ACK · Len 44</td><td class="m">2674</td><td class="m">2926</td><td>Seq: linha 17: 2590 + 84 = 2674 · Ack: linha 21 → 2926</td></tr><tr class="win"><td>24</td><td>0.104915</td><td>→</td><td>ACK</td><td class="m">2926</td><td class="m">2718</td><td>Seq: linha 21: 2882 + 44 = 2926 · Ack: linha 23 → 2718</td></tr><tr class="win"><td>25</td><td>0.104961</td><td>→</td><td>PSH, ACK · Len 68</td><td class="m">2926</td><td class="m">2718</td><td>Seq: linha 21: 2882 + 44 = 2926 · Ack: linha 23 → 2718</td></tr><tr class="win"><td>26</td><td>0.110785</td><td>←</td><td>ACK</td><td class="m">2718</td><td class="m">2994</td><td>Seq: linha 23: 2674 + 44 = 2718 · Ack: linha 25 → 2994</td></tr><tr class="win"><td>27</td><td>0.112104</td><td>←</td><td>PSH, ACK · Len 288</td><td class="m">2718</td><td class="m">2994</td><td>Seq: linha 23: 2674 + 44 = 2718 · Ack: linha 25 → 2994</td></tr><tr class="win"><td>28</td><td>0.112209</td><td>→</td><td>ACK</td><td class="m">2994</td><td class="m">3006</td><td>Seq: linha 25: 2926 + 68 = 2994 · Ack: linha 27 → 3006</td></tr><tr><td>29</td><td>0.117258</td><td>→</td><td>PSH, ACK · Len 92</td><td class="m">2994</td><td class="m">3006</td><td>dados: avança o Seq de A em 92</td></tr><tr><td>30</td><td>0.119426</td><td>←</td><td>ACK</td><td class="m">3006</td><td class="m">3086</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>31</td><td>0.130759</td><td>←</td><td>PSH, ACK · Len 60</td><td class="m">3006</td><td class="m">3086</td><td>dados: avança o Seq de B em 60</td></tr><tr><td>32</td><td>0.130910</td><td>→</td><td>ACK</td><td class="m">3086</td><td class="m">3066</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>33</td><td>3.808753</td><td>→</td><td>PSH, ACK · Len 84</td><td class="m">3086</td><td class="m">3066</td><td>dados: avança o Seq de A em 84</td></tr><tr><td>34</td><td>3.810873</td><td>←</td><td>ACK</td><td class="m">3066</td><td class="m">3170</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>35</td><td>3.981695</td><td>←</td><td>PSH, ACK · Len 44</td><td class="m">3066</td><td class="m">3170</td><td>dados: avança o Seq de B em 44</td></tr><tr><td>36</td><td>3.981822</td><td>→</td><td>ACK</td><td class="m">3170</td><td class="m">3110</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>37</td><td>3.982031</td><td>→</td><td>PSH, ACK · Len 84</td><td class="m">3170</td><td class="m">3110</td><td>dados: avança o Seq de A em 84</td></tr><tr><td>38</td><td>3.984862</td><td>←</td><td>ACK</td><td class="m">3110</td><td class="m">3254</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>39</td><td>3.984865</td><td>←</td><td>PSH, ACK · Len 28</td><td class="m">3110</td><td class="m">3254</td><td>dados: avança o Seq de B em 28</td></tr><tr><td>40</td><td>3.985008</td><td>→</td><td>ACK</td><td class="m">3254</td><td class="m">3138</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>41</td><td>3.985679</td><td>→</td><td>PSH, ACK · Len 112</td><td class="m">3254</td><td class="m">3138</td><td>dados: avança o Seq de A em 112</td></tr><tr><td>42</td><td>3.988340</td><td>←</td><td>ACK</td><td class="m">3138</td><td class="m">3366</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>43</td><td>3.997250</td><td>←</td><td>PSH, ACK · Len 628</td><td class="m">3138</td><td class="m">3366</td><td>dados: avança o Seq de B em 628</td></tr><tr><td>44</td><td>3.997368</td><td>→</td><td>ACK</td><td class="m">3366</td><td class="m">3766</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>45</td><td>3.999409</td><td>←</td><td>PSH, ACK · Len 44</td><td class="m">3766</td><td class="m">3366</td><td>dados: avança o Seq de B em 44</td></tr><tr><td>46</td><td>3.999509</td><td>→</td><td>ACK</td><td class="m">3366</td><td class="m">3810</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>47</td><td>4.003284</td><td>→</td><td>PSH, ACK · Len 596</td><td class="m">3366</td><td class="m">3810</td><td>dados: avança o Seq de A em 596</td></tr><tr><td>48</td><td>4.005564</td><td>←</td><td>ACK</td><td class="m">3810</td><td class="m">3962</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr><tr><td>49</td><td>4.016940</td><td>←</td><td>PSH, ACK · Len 108</td><td class="m">3810</td><td class="m">3962</td><td>dados: avança o Seq de B em 108</td></tr><tr><td>50</td><td>4.017059</td><td>→</td><td>ACK</td><td class="m">3962</td><td class="m">3918</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>51</td><td>4.018203</td><td>←</td><td>PSH, ACK · Len 92</td><td class="m">3918</td><td class="m">3962</td><td>dados: avança o Seq de B em 92</td></tr><tr><td>52</td><td>4.018306</td><td>→</td><td>ACK</td><td class="m">3962</td><td class="m">4010</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>53</td><td>4.050730</td><td>←</td><td>PSH, ACK · Len 220</td><td class="m">4010</td><td class="m">3962</td><td>dados: avança o Seq de B em 220</td></tr><tr><td>54</td><td>4.050733</td><td>←</td><td>PSH, ACK · Len 44</td><td class="m">4230</td><td class="m">3962</td><td>dados: avança o Seq de B em 44</td></tr><tr><td>55</td><td>4.050861</td><td>→</td><td>ACK</td><td class="m">3962</td><td class="m">4274</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>56</td><td>4.050991</td><td>←</td><td>PSH, ACK · Len 52</td><td class="m">4274</td><td class="m">3962</td><td>dados: avança o Seq de B em 52</td></tr><tr><td>57</td><td>4.051077</td><td>→</td><td>ACK</td><td class="m">3962</td><td class="m">4326</td><td>ACK puro: Len 0, não avança o Seq de A</td></tr><tr><td>58</td><td>5.196363</td><td>→</td><td>PSH, ACK · Len 36</td><td class="m">3962</td><td class="m">4326</td><td>dados: avança o Seq de A em 36</td></tr><tr><td>59</td><td>5.198667</td><td>←</td><td>ACK</td><td class="m">4326</td><td class="m">3998</td><td>ACK puro: Len 0, não avança o Seq de B</td></tr></tbody></table></div></div></details>
   </section>
 
@@ -1494,8 +1448,8 @@ router ospf 1
       <li><b>§3 O ciclo completo do pacote</b><span>Cenário do slide, com os MACs. → <a href="#ch2--caminho">Cap. 2 · caminho</a></span></li>
     </ul>
   </section>
-  <section class="sub" id="f-md-est--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
+  <section class="sub" id="f-md-est--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
     <p>Confere com o slide. Acrescenta “zero overhead” e “sequestro de rotas”, que não estão no slide mas estão certos. Bom para revisar o passo a passo do pacote depois de entendê-lo no capítulo 2.</p>
   </section>
 </section>
@@ -1514,10 +1468,9 @@ router ospf 1
       <li><b>§3.3–3.5 Pacotes, DR/BDR, áreas</b><span>→ <a href="#ch3--dr">Cap. 3 · por dentro do OSPF</a></span></li>
     </ul>
   </section>
-  <section class="sub" id="f-md-din--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
+  <section class="sub" id="f-md-din--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
     <p>Mais completa que o slide em DR/BDR (multicast 224.0.0.5 e 224.0.0.6, critério do Router ID) e em contagem ao infinito. Isso é conhecimento padrão, mas não está no slide: use como complemento. O exemplo de Dijkstra do slide (p. 18) não está aqui; ele está no <a href="#ch3--dijkstra">laboratório</a>.</p>
-    <div class="note bad"><b class="t">Problemas</b><ul class="plain"><li>Fórmulas LaTeX corrompidas (<code>ext{…}</code>, <code>rac</code>, <code>ightarrow</code>).</li></ul></div>
   </section>
 </section>
 
@@ -1534,11 +1487,12 @@ router ospf 1
       <li><b>§4 TTL e traceroute</b><span>→ <a href="#ch5--ttl">TTL</a> · <a href="#ch5--icmp">ICMP</a></span></li>
       <li><b>§5 ICMP</b><span>Tabela tipo/código. → <a href="#ch5--icmp">Cap. 5 · ICMP</a></span></li>
       <li><b>§6 Opções e IPsec</b><span>→ <a href="#ch5--opcoes">opções</a> · <a href="#ch5--ipsec">IPsec</a></span></li>
+      <li><b>§7 NAT</b><span>Estático, dinâmico e PAT. → <a href="#ch5--nat">Cap. 5 · NAT</a></span></li>
     </ul>
   </section>
-  <section class="sub" id="f-md-l3--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
-    <div class="note bad"><b class="t">Problemas</b><ul class="plain"><li><b>Falta o NAT inteiro</b>, que está nos slides (p. 8–9) e caiu na Q8 de 2025. → <a href="#ch5--nat">Cap. 5 · NAT</a></li><li>Fórmulas LaTeX corrompidas.</li></ul></div>
+  <section class="sub" id="f-md-l3--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
+    <p>Para a P2, leia junto com o deck de camada 3: a nota segue a mesma ordem e acrescenta a tabela completa de tipos e códigos ICMP.</p>
   </section>
 </section>
 
@@ -1554,18 +1508,12 @@ router ospf 1
       <li><b>§2 TCP × UDP</b><span>→ <a href="#ch6--tcpudp">Cap. 6 · TCP × UDP</a></span></li>
       <li><b>§3 Cabeçalhos e flags</b><span>→ <a href="#ch6--cabecalhos">Cap. 6 · cabeçalhos</a></span></li>
       <li><b>§4 Handshake e encerramento</b><span>→ <a href="#ch6--handshake">Cap. 6 · handshake</a></span></li>
-      <li><b>§5 Regras de Seq/Ack e exemplo</b><span>As três regras estão certas; o exemplo, não. → <a href="#ch6--seq">Cap. 6 · sequenciamento</a></span></li>
+      <li><b>§5 Regras de Seq/Ack e exemplo</b><span>As três regras, o diálogo A ↔ B do professor e o início da captura SSH. → <a href="#ch6--seq">Cap. 6 · sequenciamento</a></span></li>
     </ul>
   </section>
-  <section class="sub" id="f-md-l4--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
-    <div class="note bad"><b class="t">Problemas</b><ul class="plain">
-      <li><b>§5.2, o exemplo do professor reescrito errado.</b> A nota dá Len 21 para “Oi, tudo bem?” (o Len 21 é da captura SSH) e termina em Ack 37. No PDF, os Lens são 13, 20 e 15 e os Acks são 14, 21 e <b>29</b>.</li>
-      <li>§5: porta do cliente 49379; na captura é 49378.</li>
-      <li>§3.2, Window Size: “o host <i>transmissor</i> tem capacidade de aceitar”. Quem anuncia a janela é o host que <b>vai receber</b> os dados (o que envia aquele segmento anuncia quanto ele próprio aceita).</li>
-      <li>§2: “100% confiável” é exagero; o TCP garante entrega enquanto a conexão existir, retransmitindo.</li>
-      <li>Fórmulas LaTeX corrompidas.</li>
-    </ul></div>
+  <section class="sub" id="f-md-l4--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
+    <p>Estude as regras aqui e pratique no simulador do <a href="#ch6--seq">capítulo 6</a>, que tem o diálogo e a captura completa linha a linha.</p>
   </section>
 </section>
 
@@ -1582,9 +1530,9 @@ router ospf 1
       <li><b>§4 HSRP, VRRP, GLBP</b><span>→ <a href="#ch7--vrrp">VRRP/HSRP</a> · <a href="#ch7--glbp">GLBP</a> · <a href="#ch7--comparacao">quadro</a></span></li>
     </ul>
   </section>
-  <section class="sub" id="f-md-lan--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
-    <div class="note bad"><b class="t">Problemas</b><ul class="plain"><li>VRRP “IETF / IEEE”: é só IETF (o slide diz IEEE).</li><li>Spine-leaf, ACLs no core, 802.1X e PoE: nada disso está no slide. Trate como extra.</li><li>§2.2 chama o modelo de 2 camadas de “collapsed core” (distribuição + núcleo juntos); o slide o descreve como core + acesso. É o mesmo desenho visto de outro ângulo.</li></ul></div>
+  <section class="sub" id="f-md-lan--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
+    <p>Spine-leaf, ACLs no core, 802.1X e PoE não estão nos slides: trate como complemento.</p>
   </section>
 </section>
 
@@ -1603,10 +1551,9 @@ router ospf 1
       <li><b>Bloco 5 · LAN/HA</b><span>Plana × 3 camadas, VSS, VRRP, GLBP, quadro FHRP. → <a href="#ch7">Cap. 7</a></span></li>
     </ul>
   </section>
-  <section class="sub" id="f-md-ex--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
-    <p>Os exercícios não são do professor: foram gerados a partir dos slides. Os blocos 2, 3 e 4 têm o formato das questões de conta da prova. Nenhum exercício de NAT.</p>
-    <div class="note bad"><b class="t">Problemas</b><ul class="plain"><li>1.1: o diagrama ASCII está embaralhado; use a lista de endereços das interfaces.</li><li>2.1: o desenho do grafo também se perdeu; a lista de arestas está certa.</li></ul></div>
+  <section class="sub" id="f-md-ex--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
+    <p>As respostas estão em <a href="#f-md-res">resolucao-exercicios-p2.md</a>. Os exercícios não são do professor: foram gerados a partir dos slides. Os blocos 2, 3 e 4 têm o formato das questões de conta da prova. Nenhum exercício de NAT.</p>
   </section>
 </section>
 
@@ -1619,10 +1566,10 @@ router ospf 1
     <div class="sub-head"><h2>O que há dentro</h2></div>
     <ul class="outline"><li><b>Blocos 1 a 5</b><span>Uma resolução por exercício. → <a href="notebook-redes-p2-exercicios.html">caderno de exercícios</a></span></li></ul>
   </section>
-  <section class="sub" id="f-md-res--use" data-nav="Como usar e problemas">
-    <div class="sub-head"><h2>Como usar e problemas</h2></div>
+  <section class="sub" id="f-md-res--use" data-nav="Como usar">
+    <div class="sub-head"><h2>Como usar</h2></div>
     <p><b>Confere:</b> 1.1–1.5, 2.1–2.5, 3.1–3.5, 4.1–4.5 e 5.1–5.4, inclusive o MF = 1 no último subfragmento (3.2) e o empate de DR resolvido pelo Router ID (2.4).</p>
-    <div class="note bad"><b class="t">Problemas</b><ul class="plain"><li>5.5: VRRP “IETF / IEEE” (é IETF); as portas e endereços multicast não estão em nenhuma fonte da pasta além do quadro do slide.</li><li>4.4: o fast retransmit está certo, mas não está nos slides nem no Tanenbaum 4ª ed.</li></ul></div>
+    <p>O exercício 4.4 (fast retransmit) vai além dos slides e do Tanenbaum 4ª ed.</p>
   </section>
 </section>
 
@@ -1929,12 +1876,15 @@ $$('pre.code').forEach(pre => {
 const GROUPS = { start: ['Início', 'Início'], chapters: ['Capítulos', 'Capítulos'], exams: ['Provas e listas', 'Provas e listas'], ref: ['Referência', 'Referência'], files: ['Arquivos de P2/', 'Arquivos de P2/'] };
 const navLabel = sec => sec.getAttribute('data-nav-' + NB.lang) || sec.dataset.nav;
 const pages = $$('.page');
+/* File explainer pages (data-file) stay out of the sidebar and the pager: they are reached from the
+   source lines that cite them (and from the folder tree, when the start page has one). */
+const navPages = pages.filter(p => !p.dataset.file);
 const tree = $('#tree');
 const side = $('#side');
 const studied = new Set(store.get('redesp2-studied', []));
 const labels = [], groupHeads = [];
 const groups = [];
-pages.forEach(p => {
+navPages.forEach(p => {
   let g = groups.find(x => x.key === p.dataset.group);
   if (!g) { g = { key: p.dataset.group, pages: [] }; groups.push(g); }
   g.pages.push(p);
@@ -2027,10 +1977,10 @@ function renderChrome(){
     const t = a.dataset.target;
     a.classList.toggle('on', t === current.id || t === currentHash);
   });
-  const i = pages.indexOf(current);
+  const i = navPages.indexOf(current);
   pager.textContent = '';
-  if (pages[i-1]) pager.appendChild(pagerLink(pages[i-1], 'prev'));
-  if (pages[i+1]) pager.appendChild(pagerLink(pages[i+1], 'next'));
+  if (i >= 0 && navPages[i-1]) pager.appendChild(pagerLink(navPages[i-1], 'prev'));
+  if (i >= 0 && navPages[i+1]) pager.appendChild(pagerLink(navPages[i+1], 'next'));
   const g = GROUPS[current.dataset.group];
   crumb.textContent = '';
   crumb.append(L(g[0], g[1]) + ' / ', el('b', '', navLabel(current)));
