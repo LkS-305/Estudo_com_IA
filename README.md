@@ -29,8 +29,15 @@ Estudo_com_IA/
     ├── P1/
     │   ├── notebook-redes-p1.html
     │   └── Redes P1 · Glossário, conexão e roteamento.html
-    └── P1_pratica/
-        ├── guia_p1_pratica_redes.html
-        ├── lab06_ospf.html
-        └── lab07_guia.html
+    ├── P1_pratica/
+    │   ├── guia_p1_pratica_redes.html
+    │   ├── lab06_ospf.html
+    │   └── lab07_guia.html
+    └── P2/
+        ├── notebook-redes-p2.html
+        └── notebook-redes-p2-exercicios.html
 ```
+
+A P2 de Redes tem dois arquivos: `notebook-redes-p2.html` traz a teoria e a prova antiga resolvida, e
+`notebook-redes-p2-exercicios.html` traz as listas resolvidas e o treino de sequenciamento TCP. Os dois
+precisam ficar na mesma pasta, porque um aponta para o outro.
