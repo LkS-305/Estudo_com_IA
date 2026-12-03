@@ -33,11 +33,17 @@ Estudo_com_IA/
     │   ├── guia_p1_pratica_redes.html
     │   ├── lab06_ospf.html
     │   └── lab07_guia.html
-    └── P2/
-        ├── notebook-redes-p2.html
-        └── notebook-redes-p2-exercicios.html
+    ├── P2/
+    │   ├── notebook-redes-p2.html
+    │   └── notebook-redes-p2-exercicios.html
+    └── P2_pratica/
+        └── guia_p2_pratica_redes.html
 ```
 
 A P2 de Redes tem dois arquivos: `notebook-redes-p2.html` traz a teoria e a prova antiga resolvida, e
 `notebook-redes-p2-exercicios.html` traz as listas resolvidas e o treino de sequenciamento TCP. Os dois
 precisam ficar na mesma pasta, porque um aponta para o outro.
+
+O guia da P2 prática de Redes (`guia_p2_pratica_redes.html`) cobre o HSRP (gabarito da aula e os 5 cenários
+resolvidos, com laboratório de failover e corretor de comandos) e resume a P1 prática com links para
+`P1_pratica/`. Mantenha as duas pastas lado a lado para os links funcionarem.
