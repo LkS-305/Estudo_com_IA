@@ -17,8 +17,10 @@ Estudo_com_IA/
 │   │   └── arquitetura_notebook.html
 │   ├── P2/
 │   │   └── arquitetura_notebook_p2.html
-│   └── P3/
-│       └── arquitetura_notebook_p3.html
+│   ├── P3/
+│   │   └── arquitetura_notebook_p3.html
+│   └── Tarefa_Paralelismo/
+│       └── paralelismo_estudo_dirigido.html
 ├── Automatos/
 │   ├── P1/
 │   │   └── automatos_notebook.html
@@ -39,6 +41,11 @@ Estudo_com_IA/
     └── P2_pratica/
         └── guia_p2_pratica_redes.html
 ```
+
+A P3 de Arquitetura cobre os caps. 5 e 6 dos slides (hierarquia de memória e E/S) e é guiada pelos exemplos
+dos slides, já que a prova segue os slides e não o livro; o que vem só do livro fica marcado como extra.
+O paralelismo (cap. 7) não cai na P3: virou uma tarefa à parte, em `Tarefa_Paralelismo/`. Mantenha `P3/` e
+`Tarefa_Paralelismo/` lado a lado para o link entre os dois cadernos funcionar.
 
 A P2 de Redes tem dois arquivos: `notebook-redes-p2.html` traz a teoria e a prova antiga resolvida, e
 `notebook-redes-p2-exercicios.html` traz as listas resolvidas e o treino de sequenciamento TCP. Os dois

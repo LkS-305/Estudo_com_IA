@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arquitetura · P3 · Memória, E/S e paralelismo</title>
-<meta name="description" content="Caderno de estudo para a P3 de Arquitetura de Sistemas Computacionais: capítulos 5, 6 e 7 dos slides — hierarquia de memória, cache, memória virtual e TLB, barramentos e DMA, multiprocessadores e paralelismo — com a P3 anterior resolvida, listas e simuladores.">
+<title>Arquitetura · P3 · Memória e E/S</title>
+<meta name="description" content="Caderno de estudo para a P3 de Arquitetura de Sistemas Computacionais: capítulos 5 e 6 dos slides — hierarquia de memória, cache, memória virtual e TLB, barramentos, polling, interrupção e DMA — guiado pelos exemplos dos slides, com a P3 anterior resolvida, listas e simuladores. O que vem só do livro fica marcado como extra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -428,7 +428,7 @@ svg.dp .vt{font-size:10px;fill:var(--accent);font-weight:600}
 </style>
 
 <style>
-/* P3: memória, E/S e paralelismo — a teal accent to tell it apart from the P2 notebook */
+/* P3: memória e E/S — a teal accent to tell it apart from the P2 notebook */
 :root{ --accent:#17666B; --accent-soft:#D6ECEB; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --accent:#5FC2BE; --accent-soft:#12312F; } }
 :root[data-theme="dark"]{ --accent:#5FC2BE; --accent-soft:#12312F; }
@@ -455,29 +455,19 @@ table.cstate tr.setcur td:first-child{color:var(--accent);font-weight:700}
 .tl th.rl{width:auto;padding:3px 8px;text-align:left;font-weight:500;white-space:nowrap}
 .tl td.C{background:var(--surface-2)} .tl td.D{background:var(--accent-soft);font-weight:700}
 .tl td.x{background:var(--danger-soft);color:var(--danger)} .tl td.B{color:var(--ink)} .tl td.i{color:var(--muted)}
-.mtgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.mtgrid h4{margin:0 0 4px;font-size:13px}
-.mtcol{display:flex;flex-direction:column;gap:2px}
-.mtrow{display:grid;grid-template-columns:repeat(var(--w),1fr);gap:2px}
-.mtrow span{height:12px;border-radius:2px;background:var(--surface-2)}
-.mtrow span.t0{background:var(--accent)} .mtrow span.t1{background:var(--amber)} .mtrow span.t2{background:var(--blue)} .mtrow span.t3{background:var(--danger)}
-.mtkey{display:flex;gap:12px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted);margin:6px 0}
-.mtkey i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
-.cells{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.cells span{font:12px var(--mono);min-width:42px;text-align:center;padding:4px 2px;border-radius:4px;background:var(--surface-2);border:1px solid var(--rule)}
-.cells span.dst{background:var(--accent-soft);border-color:var(--accent)}
-.cells span.src{background:var(--amber-soft)}
-.cells span.done{opacity:.45}
-.cells span small{display:block;color:var(--muted);font-size:10px}
 svg.chart{width:100%;height:auto;max-width:640px;display:block}
 .sigrow{font:12px var(--mono)}
 .verdict.ok,.verdict.bad{font-size:14px}
+/* slides first: book-only content is boxed and dashed */
+.chip.ext{background:transparent;color:var(--muted);border:1px dashed var(--rule-strong)}
+.note.ext{background:transparent;border:1.5px dashed var(--rule-strong)}
+.note.ext b.t{color:var(--muted)}
 </style>
 
 <script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('arqp3-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR'})();</script>
 <div class="app">
 <aside class="side" id="side">
-  <div class="brand">Arquitetura/P3/<strong>Arquitetura · P3 · Memória, E/S e paralelismo</strong></div>
+  <div class="brand">Arquitetura/P3/<strong>Arquitetura · P3 · Memória e E/S</strong></div>
   <input class="search" id="search" type="search" placeholder="Buscar no caderno" aria-label="Buscar no caderno">
   <div class="search-count" id="searchCount"></div>
   <nav class="tree" id="tree" aria-label="Sumário"></nav>
@@ -494,9 +484,24 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
 <section class="page" id="start" data-group="start" data-k="→" data-nav="Comece aqui">
   <p class="eyebrow">Arquitetura de Sistemas Computacionais · P3</p>
-  <h1>Memória, E/S e paralelismo: caderno da P3</h1>
-  <p class="lead">Este caderno segue os <b>capítulos 5, 6 e 7 dos slides do professor</b> (pasta <code>P3/Conteudo/</code>): hierarquia de memória e cache, memória virtual e TLB, barramentos e DMA, multiprocessadores e paralelismo. A numeração é a dos slides. O livro (Patterson &amp; Hennessy, 5ª ed.) numera de outro jeito: o cap. 7 dos slides é o <b>cap. 6 do livro</b>, e o cap. 6 dos slides (E/S) <b>não tem capítulo próprio na 5ª edição</b>. Cada seção diz de que lâmina veio e onde o assunto está no livro, ou avisa que ele não está lá.</p>
+  <h1>Memória e E/S: caderno da P3</h1>
+  <p class="lead">Este caderno segue os <b>capítulos 5 e 6 dos slides do professor</b> (pasta <code>P3/Conteudo/</code>): hierarquia de memória e cache, memória virtual e TLB, barramentos, polling, interrupção e DMA. O cap. 6 (armazenamento e E/S) foi concluído em aula e está aqui inteiro. A numeração é a das lâminas dos PDFs.</p>
+  <div class="note warn"><b class="t">A prova segue os slides, não o livro</b><p>O professor enfatizou que a P3 cobra o que está nos slides e do jeito que os slides resolvem. Por isso o eixo deste caderno são os <a href="#start--exemplos">exemplos dos slides</a>: cada um resolvido passo a passo e carregado num widget. O que vem só do livro continua aqui, mas em caixas tracejadas marcadas <b>fora dos slides</b>: leia depois, se sobrar tempo.</p></div>
+  <div class="note"><b class="t">Paralelismo não cai na P3</b><p>O cap. 7 dos slides (multicores, multiprocessadores e clusters) virou uma tarefa à parte. O estudo está no caderno <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">Estudo dirigido: paralelismo</a>, na pasta <code>Tarefa_Paralelismo/</code>. A coerência de cache continua aqui porque está nos slides do cap. 5 (lâminas 83–90).</p></div>
   <p>O que a P3 anterior cobrou é quase tudo conta e desenho: rastrear uma cache, calcular CPI com L2, calcular a latência de uma transferência DMA e desenhar o DMA e a memória virtual. Cada um desses procedimentos tem um widget no ponto do capítulo onde o assunto é ensinado, já carregado com os números da prova.</p>
+
+  <section class="sub" id="start--legenda" data-nav="Como ler">
+    <div class="sub-head"><h2>Como ler</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>marca</th><th>quer dizer</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip slides">exemplo dos slides</span></td><td>a seção resolve um exemplo que está nas lâminas, com os números delas. É o que mais cai.</td></tr>
+        <tr><td><span class="chip exam">P3 anterior</span></td><td>a seção é cobrada por uma questão da prova antiga (o chip leva à resolução).</td></tr>
+        <tr><td><span class="chip ext">tem extra do livro</span></td><td>a seção tem uma caixa <b>fora dos slides</b>: conteúdo só do livro, para consulta.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note ext"><b class="t">Fora dos slides · livro</b><p>Assim fica uma caixa com conteúdo que só está no livro (Patterson &amp; Hennessy, 5ª ed.). Não é o que a prova cobra.</p></div>
+  </section>
 
   <section class="sub" id="start--prova" data-nav="O que a P3 anterior cobrou">
     <div class="sub-head"><h2>O que a P3 anterior cobrou</h2></div>
@@ -511,8 +516,38 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
         <tr><td>4</td><td><b>CPI com cache L2</b>: CPI base 1, 5 GHz, memória 50 ns, miss 5% → L2 de 20 ns e miss global 2%. Quanto mais rápido?</td><td>conta</td><td>só anotações na margem</td><td><a href="#p3ant--q4">resolução</a> · <a href="#mem--multi">caches multinível</a></td></tr>
       </tbody>
     </table></div>
-    <div class="note warn"><b class="t">O padrão</b><p>Duas questões são cópias dos exemplos dos slides com números trocados: a <b>Q4 é o exemplo dos slides 49–53</b> (que é o do livro, p. 410) e a <b>Q2 é o exemplo 2 dos slides 18–19</b> com DMA em volta. A Q3a é o rastreamento dos slides 9–14 e 41–44 com uma cache 2-way. Treine os exemplos dos slides até sair de cabeça e troque os números.</p></div>
-    <div class="note bad"><b class="t">Não cobertos pelo livro</b><p>Q1 e Q2 (barramentos, handshake, DMA, modos de DMA) vêm do cap. 6 dos slides, que vem da 4ª edição. <b>Nada disso está no PDF da 5ª edição</b>; só os slides cobrem. Estude por <a href="#es">E/S</a> neste caderno.</p></div>
+    <div class="note warn"><b class="t">O padrão</b><p>As questões são os exemplos dos slides com números trocados: a <b>Q4 é o exemplo dos slides 49–53</b>, a <b>Q2 é o exemplo 2 dos slides 18–19</b> com DMA em volta, a Q3a é o rastreamento dos slides 9–14 e 41–44 com uma cache 2-way, e a Q1 é o controlador do slide 37. Treine os <a href="#start--exemplos">exemplos dos slides</a> até sair de cabeça e troque os números.</p></div>
+  </section>
+
+  <section class="sub" id="start--exemplos" data-nav="Exemplos dos slides">
+    <div class="sub-head"><h2>Exemplos dos slides</h2></div>
+    <p class="src">todos os exemplos resolvidos das lâminas dos caps. 5 e 6, conferidos à mão e por script</p>
+    <p>Faça cada um no papel, do jeito que a lâmina faz, e só depois confira a resposta e abra o widget. Os enunciados da prova saem daqui.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>lâminas</th><th>exemplo</th><th>resposta dos slides</th><th>estude em</th></tr></thead>
+      <tbody>
+        <tr><td>5 · sl. 6</td><td>memória de 16 palavras, cache direta de 4 linhas: onde ficam X6 e X10?</td><td>ambos na linha 2 (tags 01 e 10)</td><td><a href="#mem--direta">seção</a> · <a href="#" data-load="addrTool:sl6">abrir</a></td></tr>
+        <tr><td>5 · sl. 9–14</td><td>cache direta de 8 blocos de 1 palavra: 22, 26, 22, 26, 16, 3, 16, 18</td><td>3 hits, 5 misses; o 18 substitui o 26 na linha 010</td><td><a href="#mem--exemplo">seção</a> · <a href="#" data-load="simTool:sl9">abrir</a></td></tr>
+        <tr><td>5 · sl. 16–17</td><td>64 linhas de 16 bytes: para qual linha vai o endereço 1200?</td><td>bloco 300, linha 44</td><td><a href="#mem--endereco">seção</a> · <a href="#" data-load="addrTool:sl17">abrir</a></td></tr>
+        <tr><td>5 · sl. 20</td><td>write-through: CPI base 1, 10% de stores, 100 ciclos por escrita</td><td>CPI = 11</td><td><a href="#mem--escrita">seção</a></td></tr>
+        <tr><td>5 · sl. 22–24</td><td>Intrinsity FastMATH: campos do endereço e taxas de miss</td><td>tag 18, índice 8, palavra 4, byte 2; miss I 0,4%, D 11,4%, média 3,2%</td><td><a href="#mem--escrita">seção</a> · <a href="#" data-load="addrTool:fast">abrir</a></td></tr>
+        <tr><td>5 · sl. 27–32</td><td>bloco de 4 palavras, 1 + 15 + 1 ciclos: DRAM de 1 palavra, de 4 palavras e entrelaçada</td><td>65, 17 e 20 ciclos; 0,25, 0,94 e 0,8 B/ciclo</td><td><a href="#mem--dram">seção</a> · <a href="#" data-load="dramTool:sl27">abrir</a></td></tr>
+        <tr><td>5 · sl. 35–36</td><td>miss I 2%, D 4%, penalty 100, CPI base 2, 36% loads/stores</td><td>CPI real 5,44; cache perfeita 2,72× mais rápida</td><td><a href="#mem--cpi">seção</a> · <a href="#" data-load="cpiTool:sl36">abrir</a></td></tr>
+        <tr><td>5 · sl. 41–44</td><td>blocos 0, 8, 0, 6, 8 em cache de 4 linhas: direta, 2-way LRU, totalmente associativa</td><td>0, 1 e 2 hits</td><td><a href="#mem--assoc">seção</a> · <a href="#" data-load="simTool:sl42">direta</a> · <a href="#" data-load="simTool:sl43">2-way</a> · <a href="#" data-load="simTool:sl44">total</a></td></tr>
+        <tr><td>5 · sl. 45</td><td>D-cache de 64 KB, SPEC2000: miss por associatividade</td><td>10,3%, 8,6%, 8,3%, 8,1% (1, 2, 4, 8 vias)</td><td><a href="#mem--assoc">seção</a></td></tr>
+        <tr><td>5 · sl. 49–53</td><td>CPI base 1, 4 GHz, miss L1 2%, memória 100 ns; L2 de 5 ns com miss global 0,5%</td><td>CPI 9 → 3,4; 2,6× mais rápido</td><td><a href="#mem--multi">seção</a> · <a href="#" data-load="cpiTool:sl53">abrir</a></td></tr>
+        <tr><td>5 · sl. 70</td><td>TLB, tabela de páginas e cache: quais combinações de hit/miss são possíveis?</td><td>as 3 com page fault e algum hit são impossíveis</td><td><a href="#mem--matriz">seção</a></td></tr>
+        <tr><td>5 · sl. 78</td><td>cache do controle por FSM: direta, write-back, 16 KB, blocos de 16 bytes</td><td>tag 18, índice 10, offset 4</td><td><a href="#mem--fsm">seção</a> · <a href="#" data-load="addrTool:fsm">abrir</a></td></tr>
+        <tr><td>5 · sl. 84</td><td>dois núcleos com caches write-through: A lê X, B lê X, A escreve 1</td><td>a cache de B fica com o valor velho (0)</td><td><a href="#mem--coerencia">seção</a> · <a href="#" data-load="snoopTool:sl84">abrir</a></td></tr>
+        <tr><td>6 · sl. 12–14</td><td>ler 1 palavra: síncrono de 50 ns × assíncrono com handshake de 40 ns, memória de 200 ns</td><td>300 ns, 13,3 MB/s × 360 ns, 11,1 MB/s</td><td><a href="#es--sinc">seção</a> · <a href="#" data-load="busTool:sl13">abrir</a></td></tr>
+        <tr><td>6 · sl. 16–17</td><td>exemplo 1: 256 palavras em blocos de 4, barramento de 64 bits a 200 MHz</td><td>45 ciclos por bloco, 2880 ciclos, 71,11 MB/s</td><td><a href="#es--blocos">seção</a> · <a href="#" data-load="busBlockTool:ex1">abrir</a></td></tr>
+        <tr><td>6 · sl. 18–19</td><td>exemplo 2: blocos de 16 palavras, 200 ns e depois 20 ns, com sobreposição</td><td>57 ciclos por bloco, 912 ciclos, 224,56 MB/s</td><td><a href="#es--blocos">seção</a> · <a href="#" data-load="busBlockTool:ex2">abrir</a></td></tr>
+        <tr><td>6 · sl. 29–32</td><td>polling a 400 ciclos, CPU de 500 MHz: mouse, floppy, disco</td><td>0,002%, 2%, 20%</td><td><a href="#es--polling">seção</a> · <a href="#" data-load="ioTool:hd">abrir</a></td></tr>
+        <tr><td>6 · sl. 34–35</td><td>o mesmo disco por interrupção, 500 ciclos, ativo 5% do tempo</td><td>25% enquanto transfere, 1,25% na média</td><td><a href="#es--int">seção</a> · <a href="#" data-load="ioTool:int">abrir</a></td></tr>
+        <tr><td>6 · sl. 38–39</td><td>DMA: setup 1000 ciclos, interrupção 500, blocos de 8 KB a 4 MB/s</td><td>0,15% da CPU (o slide arredonda para 0,2%)</td><td><a href="#es--dma">seção</a> · <a href="#" data-load="ioTool:dma">abrir</a></td></tr>
+      </tbody>
+    </table></div>
+    <p>Além das contas, os slides têm figuras que a prova pede para desenhar: o controlador DMA (cap. 6, sl. 37), o handshake como duas máquinas de estados (sl. 9–11), a tradução pela tabela de páginas (cap. 5, sl. 56–60) e o fluxo TLB → cache (sl. 68). Redesenhe cada uma de memória.</p>
   </section>
 
   <section class="sub" id="start--ordem" data-nav="Ordem de estudo">
@@ -522,17 +557,18 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
       <li><a href="#mem--assoc">Associatividade e LRU</a> e a <a href="#p3ant--q3a">Q3a</a>. Depois os <a href="#mem--3c">3 Cs</a>.</li>
       <li><a href="#mem--cpi">Desempenho da cache (CPI real)</a>, <a href="#mem--multi">caches multinível</a> e a <a href="#p3ant--q4">Q4</a>. Decore a forma: CPI = base + miss L1 × pen. L2 + miss global × pen. memória.</li>
       <li><a href="#mem--dram">Memória principal (65 / 17 / 20 ciclos)</a>: o mesmo raciocínio de "endereço + acesso + transferência" volta no cap. 6.</li>
-      <li><a href="#mem--vm">Memória virtual</a>, <a href="#mem--tlb">TLB</a> e a <a href="#mem--matriz">tabela de combinações</a>, depois o desenho da <a href="#p3ant--q3b">Q3b</a>.</li>
+      <li><a href="#mem--vm">Memória virtual</a>, <a href="#mem--tlb">TLB</a> e a <a href="#mem--matriz">tabela de combinações</a>, depois o desenho da <a href="#p3ant--q3b">Q3b</a>. Feche o cap. 5 com <a href="#mem--fsm">FSM</a> e <a href="#mem--coerencia">coerência</a>.</li>
       <li><a href="#es--sinc">Barramento síncrono × assíncrono</a>, o <a href="#es--handshake">handshake de 7 passos</a> e os <a href="#es--blocos">exemplos 1 e 2 de blocos</a>.</li>
       <li><a href="#es--polling">Polling</a>, <a href="#es--int">interrupção</a>, <a href="#es--dma">DMA</a>, os <a href="#es--modos">3 modos do DMA</a> e a <a href="#es--dmaconta">conta da Q2</a>. Desenhe o controlador e o diagrama de tempo da <a href="#p3ant--q1">Q1</a> no papel.</li>
-      <li><a href="#par--amdahl">Lei de Amdahl</a>, <a href="#par--reducao">redução de soma</a>, <a href="#mem--coerencia">coerência</a> e <a href="#par--roofline">roofline</a>: as contas do cap. 7. Depois a teoria: <a href="#par--mt">multithreading</a>, <a href="#par--flynn">Flynn</a>, <a href="#par--gpu">GPU</a>, <a href="#par--redes">redes</a>.</li>
+      <li>A tabela de <a href="#start--exemplos">exemplos dos slides</a> inteira, no papel, sem olhar as respostas.</li>
       <li>A <a href="#p3ant">P3 anterior</a> inteira, de novo, sem abrir as resoluções; depois os <a href="#p3ant--teoria">treinos dissertativos</a>.</li>
     </ol>
   </section>
 
   <section class="sub" id="start--mapa" data-nav="Slides → livro">
-    <div class="sub-head"><h2>Onde cada parte dos slides está no livro</h2></div>
+    <div class="sub-head"><h2>Onde cada parte dos slides está no livro</h2><span class="chip ext">só para consulta</span></div>
     <p class="src">conferido no texto do PDF da 5ª ed. · nos caps. 5 e 6 do livro, <b>página do PDF = página impressa + 23</b></p>
+    <p>Use o livro só para tirar dúvida de um slide. Ele numera de outro jeito: o cap. 6 dos slides (E/S) vem da 4ª edição e <b>não tem capítulo próprio na 5ª</b>.</p>
     <div class="tbl"><table>
       <thead><tr><th>Slides</th><th>Assunto</th><th>5ª ed. (impressa / PDF)</th><th>Neste caderno</th></tr></thead>
       <tbody>
@@ -548,58 +584,47 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
         <tr><td>5 · sl. 78–82</td><td>controle da cache com FSM</td><td>§5.9, p. 461–465 / 484–488</td><td><a href="#mem--fsm">Memória</a></td></tr>
         <tr><td>5 · sl. 83–90</td><td>coerência, snooping, diretório, consistência</td><td>§5.10, p. 466–470 / 489–493</td><td><a href="#mem--coerencia">Memória</a></td></tr>
         <tr><td><b>6 · sl. 1–43</b></td><td><b>barramentos, handshake, arbitração, polling, interrupção, DMA</b></td><td><b>não está</b> (é o cap. 6 da 4ª ed.). Na 5ª: disco e flash em §5.2 (p. 381–383); RAID em §5.11 e redes em §6.9, só online; "interrupção" e "DMA" só no glossário</td><td><a href="#es">E/S</a></td></tr>
-        <tr><td>7 · sl. 2–8</td><td>paralelismo, Amdahl, 90× com 100 proc.</td><td>§6.1–6.2, p. 502–507 / 525–530</td><td><a href="#par--amdahl">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 9–13</td><td>memória compartilhada, UMA/NUMA, redução</td><td>§6.5, p. 519–523 / 542–546</td><td><a href="#par--smp">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 14–18</td><td>clusters, passagem de mensagens</td><td>§6.7, p. 531–535 / 554–558</td><td><a href="#par--msg">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 19–22</td><td>multithreading fino, grosso, SMT</td><td>§6.4, p. 516–518 / 539–541</td><td><a href="#par--mt">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 24–28</td><td>Flynn, SIMD, vetor, DAXPY</td><td>§6.3, p. 509–515 / 532–538</td><td><a href="#par--flynn">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 29–33</td><td>GPUs</td><td>§6.6, p. 524–530 / 547–553</td><td><a href="#par--gpu">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 34–36</td><td>redes de interconexão</td><td>§6.8, p. 536–539 / 559–562</td><td><a href="#par--redes">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 37–41</td><td>benchmarks, roofline, Opteron X2 × X4</td><td>§6.10, p. 541–549 / 564–572</td><td><a href="#par--roofline">Paralelismo</a></td></tr>
-        <tr><td>7 · sl. 42–44</td><td>falácias e armadilhas</td><td>§6.13, p. 558–560 / 581–583</td><td><a href="#par--falacias">Paralelismo</a></td></tr>
       </tbody>
     </table></div>
   </section>
 
   <section class="sub" id="start--correcoes" data-nav="Correções nas fontes">
     <div class="sub-head"><h2>Correções nas fontes</h2></div>
-    <p>Todo exemplo dos slides, das três listas e da prova foi refeito à mão e por script (os mesmos motores que rodam os widgets; 124.913 verificações). O que não fecha:</p>
+    <p>Todo exemplo dos slides, das duas listas e da prova foi refeito à mão e por script (os mesmos motores que rodam os widgets; 124.729 verificações). O que não fecha:</p>
     <div class="tbl"><table>
       <thead><tr><th>Arquivo · lugar</th><th>O que está escrito</th><th>O certo</th></tr></thead>
       <tbody>
         <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Exercício 1</td><td>0x000012B4 cai na <b>linha 171</b> (índice <code>00 1010 1011</code>)</td><td>Os bits [13:4] de 0x12B4 são <code>01 0010 1011</code> = 0x12B = <b>linha 299</b>. Tag 0, palavra 1 estão certos. <a href="#" data-load="addrTool:l5e1">conferir</a></td></tr>
-        <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Ex. 4 · slides 16–17</td><td>"endereço 1200 (palavra da MP)" → bloco 300, linha 44; e ao lado a divisão 22/6/2/2 bits</td><td>A conta 300 mod 64 = 44 está certa <b>se 1200 for endereço de palavra</b>. O livro (p. 390) usa o mesmo exemplo com <b>endereço de byte</b>: bloco 1200/16 = 75, linha 75 mod 64 = 11. A divisão 22/6/2/2 é de endereço de byte, então mistura as duas convenções. Na prova, diga qual você está usando. <a href="#mem--endereco">ver os dois</a></td></tr>
-        <tr><td>Os três <code>_exercicios.md</code></td><td>"Slides 49 a 51 do Capítulo 6", "Slides 72 e 73 do Capítulo 7"…</td><td>Os números de slide citados nas listas <b>não batem com os PDFs</b> (o cap. 6 tem 43 lâminas, o cap. 7 tem 44). Este caderno usa a numeração dos PDFs; cada exercício abaixo diz a lâmina real.</td></tr>
-        <tr><td>Slides cap. 7 · sl. 13</td><td>última linha anotada: "half%2 = 1 &amp;&amp; Pn==0 → P0 sum[0] = sum[0] + sum[0]"</td><td>Quando half chega a 1, o laço termina (<code>until (half == 1)</code>) e essa linha <b>não executa</b>. Se executasse, dobraria a soma. <a href="#par--reducao">rodar o código</a></td></tr>
-        <tr><td>Slides cap. 7 · sl. 39</td><td>"desempenho de pico de 16 GB/seg"</td><td>O pico de ponto flutuante é <b>16 GFLOPs/s</b>; 16 GB/s é a banda de memória. A cumeeira = 16/16 = 1 FLOP/byte.</td></tr>
-        <tr><td>Slides cap. 7 · sl. 40</td><td>"seus kernels precisam ter um ganho de desempenho maior que 1"</td><td>Precisam ter <b>intensidade aritmética</b> maior que 1 (livro p. 545).</td></tr>
+        <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Ex. 4 · slides 16–17</td><td>"endereço 1200 (palavra da MP)" → bloco 300, linha 44; e ao lado a divisão 22/6/2/2 bits</td><td>A conta 300 mod 64 = 44 está certa <b>se 1200 for endereço de palavra</b>, que é a leitura dos slides. A divisão 22/6/2/2 é de endereço de byte, então o slide mistura as duas convenções. Na prova, siga o slide (palavra) e diga que está usando endereço de palavra. <a href="#mem--endereco">ver</a></td></tr>
+        <tr><td>Os <code>_exercicios.md</code></td><td>"Slides 49 a 51 do Capítulo 6"…</td><td>Os números de slide citados nas listas <b>não batem com os PDFs</b> (o cap. 6 tem 43 lâminas). Este caderno usa a numeração dos PDFs; cada exercício abaixo diz a lâmina real.</td></tr>
         <tr><td>Slides cap. 6 · sl. 39 · <a href="#f-ex6">lista 6 ex. 6</a></td><td>fração da CPU = 1,5 × 10⁻³ = 0,2%</td><td>1,5 × 10⁻³ = <b>0,15%</b>; o slide arredondou. A lista diz "0,15% a 0,2%", o que está certo.</td></tr>
-        <tr><td><a href="#f-ex7">capitulo7_exercicios.md</a> · Ex. 1</td><td>f = 0,999, sequencial 0,1%</td><td>Exato: f = 0,99888, sequencial = <b>0,112%</b>. O slide 8 e o livro também arredondam para 0,1%; escreva os dois na prova.</td></tr>
       </tbody>
     </table></div>
-    <p>O resto confere: os traços de cache dos slides 9–14 e 41–44, as contas de DRAM (65/17/20), CPI (5,44 e 2,72), multinível (9 → 3,4), barramentos (300/360 ns, 45 e 57 ciclos), polling (0,002%, 2%, 20%), interrupção (25% → 1,25%), Amdahl, redução para 8 processadores, roofline e DAXPY (578 × 6 instruções).</p>
+    <p>O resto confere: os traços de cache dos slides 9–14 e 41–44, as contas de DRAM (65/17/20), CPI (5,44 e 2,72), multinível (9 → 3,4), barramentos (300/360 ns, 45 e 57 ciclos), polling (0,002%, 2%, 20%), interrupção (25% → 1,25%) e DMA (0,15%).</p>
   </section>
 
   <section class="sub" id="start--pasta" data-nav="O que há na pasta">
     <div class="sub-head"><h2>O que há na pasta</h2></div>
 <div class="dirtree">Arquitetura_de_Sistemas/
-<span class="d">├──</span> <a href="#f-livro">Computer Organization and Design (5th Edition).pdf</a>  <span class="d">o livro; cap. 5 e cap. 6</span>
-<span class="d">└──</span> P3/
-    <span class="d">├──</span> Conteudo/
-    <span class="d">│   ├──</span> <a href="#f-s5">Capitulo 5 Hierarquia de Memória_25.pdf</a>          <span class="d">91 lâminas</span>
-    <span class="d">│   ├──</span> <a href="#f-s6">Capitulo 6 Armazenamento Topicos ES_25.pdf</a>       <span class="d">43 lâminas</span>
-    <span class="d">│   ├──</span> <a href="#f-s7">Capítulo 7 Multicores, Multiprocessors e Clusters_25.pdf</a>  <span class="d">44 lâminas</span>
-    <span class="d">│   ├──</span> <a href="#f-res5">capitulo5_resumo.md</a> · <a href="#f-ex5">capitulo5_exercicios.md</a>
-    <span class="d">│   ├──</span> <a href="#f-res6">capitulo6_resumo.md</a> · <a href="#f-ex6">capitulo6_exercicios.md</a>
-    <span class="d">│   ├──</span> <a href="#f-res7">capitulo7_resumo.md</a> · <a href="#f-ex7">capitulo7_exercicios.md</a>
-    <span class="d">│   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
-    <span class="d">└──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno</span></div>
+<span class="d">├──</span> <a href="#f-livro">Computer Organization and Design (5th Edition).pdf</a>  <span class="d">o livro: só para consulta</span>
+<span class="d">├──</span> P3/
+<span class="d">│   ├──</span> Conteudo/
+<span class="d">│   │   ├──</span> <a href="#f-s5">Capitulo 5 Hierarquia de Memória_25.pdf</a>          <span class="d">91 lâminas</span>
+<span class="d">│   │   ├──</span> <a href="#f-s6">Capitulo 6 Armazenamento Topicos ES_25.pdf</a>       <span class="d">43 lâminas</span>
+<span class="d">│   │   ├──</span> Capítulo 7 Multicores, Multiprocessors e Clusters_25.pdf  <span class="d">não cai na P3</span>
+<span class="d">│   │   ├──</span> <a href="#f-res5">capitulo5_resumo.md</a> · <a href="#f-ex5">capitulo5_exercicios.md</a>
+<span class="d">│   │   ├──</span> <a href="#f-res6">capitulo6_resumo.md</a> · <a href="#f-ex6">capitulo6_exercicios.md</a>
+<span class="d">│   │   ├──</span> capitulo7_resumo.md · capitulo7_exercicios.md       <span class="d">não cai na P3</span>
+<span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
+<span class="d">│   └──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno</span>
+<span class="d">└──</span> Tarefa_Paralelismo/
+    <span class="d">└──</span> <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">paralelismo_estudo_dirigido.html</a>       <span class="d">o cap. 7, como tarefa à parte</span></div>
     <p>O que a P1 e a P2 já cobriram (desempenho e CPI, pipeline, exceções) está nos cadernos <a href="../P1/arquitetura_notebook.html">da P1</a> e <a href="../P2/arquitetura_notebook_p2.html">da P2</a>.</p>
   </section>
 </section>
 
 <section class="page" id="mem" data-group="chapters" data-k="5" data-nav="Hierarquia de memória">
-  <p class="eyebrow">Capítulo 5 dos slides · livro cap. 5</p>
+  <p class="eyebrow">Capítulo 5 dos slides · 91 lâminas</p>
   <h1>Hierarquia de memória</h1>
   <p class="lead">Memória rápida é pequena e cara; memória grande é lenta. A cache dá a ilusão de uma memória grande e rápida porque os programas têm <b>localidade</b>. Este capítulo é o maior da P3 e o que mais tem conta: dividir endereço, rastrear cache, calcular CPI, traduzir endereço virtual.</p>
 
@@ -638,7 +663,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--direta" data-exam="#p3ant--q3a" data-nav="Cache mapeada diretamente">
-    <div class="sub-head"><h2>Cache mapeada diretamente</h2></div>
+    <div class="sub-head"><h2>Cache mapeada diretamente</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 6–8 · livro §5.3, p. 383–386 · <a href="#f-res5">capitulo5_resumo.md</a> §2.1</p>
     <p>Cada bloco da memória só pode ir para <b>uma</b> linha da cache:</p>
     <div class="eq">linha = (endereço do bloco) mod (nº de linhas da cache)</div>
@@ -649,7 +674,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--exemplo" data-exam="#p3ant--q3a" data-nav="Exemplo: 22, 26, 22, 26, 16, 3, 16, 18">
-    <div class="sub-head"><h2>Exemplo: 22, 26, 22, 26, 16, 3, 16, 18</h2></div>
+    <div class="sub-head"><h2>Exemplo: 22, 26, 22, 26, 16, 3, 16, 18</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 9–14 · livro p. 386–387 (Fig. 5.9) · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 2</p>
     <p>Cache direta, <b>8 blocos de 1 palavra</b>, endereços de palavra de 5 bits: índice = 3 bits de baixo, tag = 2 bits de cima. Para cada acesso: escreva o endereço em binário, separe tag | índice, olhe a linha; se V = 1 e a tag bate, é hit; senão é miss e o bloco entra (substituindo o que estava).</p>
     <div class="tbl"><table>
@@ -670,22 +695,21 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--endereco" data-nav="Divisão do endereço e blocos grandes">
-    <div class="sub-head"><h2>Divisão do endereço e blocos grandes</h2></div>
+    <div class="sub-head"><h2>Divisão do endereço e blocos grandes</h2><span class="chip slides">exemplo dos slides</span><span class="chip ext">tem extra do livro</span></div>
     <p class="src">slides 15–18 · livro §5.3, p. 388–391 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 1 e 4</p>
     <p>Do bit menos significativo para o mais significativo:</p>
     <ul class="plain"><li>offset do byte = log₂(bytes/palavra) (só com endereço de byte)</li><li>offset da palavra = log₂(palavras/bloco)</li><li>índice = log₂(nº de conjuntos), e nº de conjuntos = blocos / vias</li><li>tag = o resto</li></ul>
-    <p>Com blocos de várias palavras: <b>endereço do bloco = ⌊endereço / tamanho do bloco⌋</b> (tamanho em palavras se o endereço é de palavra, em bytes se é de byte). Total de bits da cache = linhas × (bits de dado + bits de tag + 1 de validade). No exemplo do livro (p. 390), 16 KiB de dados com blocos de 4 palavras custam 2¹⁰ × (128 + 18 + 1) = 147 Kibits.</p>
-    <div class="two">
-      <div><h4>Slides 16–17 (endereço de palavra)</h4><p>64 linhas de 16 bytes = 4 palavras. Palavra 1200 → bloco 1200/4 = <b>300</b> → linha 300 mod 64 = <b>44</b>.</p><p><button class="btn" type="button" data-load="addrTool:sl17">abrir</button></p></div>
-      <div><h4>Livro p. 390 (endereço de byte)</h4><p>Mesma cache. Byte 1200 → bloco 1200/16 = <b>75</b> → linha 75 mod 64 = <b>11</b>. O bloco 75 contém os bytes 1200 a 1215.</p><p><button class="btn" type="button" data-load="addrTool:book1200">abrir</button></p></div>
-    </div>
-    <div class="note warn"><b class="t">Cuidado</b><p>Os dois exemplos têm o mesmo enunciado e respostas diferentes porque "endereço 1200" significa coisas diferentes. A divisão 22/6/2/2 do slide 17 é para endereço de byte de 32 bits. Na prova, escreva "endereço de palavra" ou "endereço de byte" antes de dividir.</p></div>
+    <p>Com blocos de várias palavras: <b>endereço do bloco = ⌊endereço / tamanho do bloco⌋</b> (tamanho em palavras se o endereço é de palavra, em bytes se é de byte). Total de bits da cache = linhas × (bits de dado + bits de tag + 1 de validade).</p>
+    <h4>Slides 16–17: para qual linha vai o endereço 1200?</h4>
+    <p>64 linhas de 16 bytes = 4 palavras de 32 bits. Lendo 1200 como <b>endereço de palavra</b>, como o professor faz: bloco = 1200 / 4 = <b>300</b> → linha = 300 mod 64 = <b>44</b>. <button class="btn" type="button" data-load="addrTool:sl17">abrir no divisor</button></p>
+    <div class="note warn"><b class="t">Cuidado</b><p>A divisão 22/6/2/2 bits que aparece no slide 17 é a de um endereço de <b>byte</b> de 32 bits (tag 22, índice 6, palavra 2, byte 2). Na prova, siga a conta do slide e escreva "endereço de palavra" antes de dividir.</p></div>
+    <div class="note ext"><b class="t">Fora dos slides · livro p. 390–391</b><p>O livro faz o mesmo exemplo com <b>endereço de byte</b>: bloco = 1200 / 16 = 75 → linha 75 mod 64 = <b>11</b> (o bloco 75 tem os bytes 1200 a 1215). Mesma pergunta, resposta diferente, porque "endereço 1200" muda de sentido. O livro também conta o tamanho total: 16 KiB de dados com blocos de 4 palavras custam 2¹⁰ × (128 + 18 + 1) = 147 Kibits. <button class="btn" type="button" data-load="addrTool:book1200">abrir a versão do livro</button></p></div>
     <div class="tool addr" id="addrTool" data-preset="l5e1"></div>
     <p><b>Tamanho do bloco</b> (slide 18): bloco maior aproveita a localidade espacial e reduz a taxa de miss, mas numa cache de tamanho fixo há menos blocos, mais competição e mais "poluição"; e a miss penalty cresce. A partir de certo ponto a taxa de miss volta a subir (livro Fig. 5.11, p. 392).</p>
   </section>
 
   <section class="sub" id="mem--escrita" data-nav="Misses e escritas">
-    <div class="sub-head"><h2>Misses e escritas</h2></div>
+    <div class="sub-head"><h2>Misses e escritas</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 19–24 · livro §5.3, p. 392–397 · <a href="#f-res5">capitulo5_resumo.md</a> §3</p>
     <p><b>Miss</b> (slide 19): o pipeline para (stall), o bloco vem do nível de baixo; miss de instrução reinicia a busca, miss de dado completa o acesso.</p>
     <div class="two">
@@ -696,7 +720,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--dram" data-nav="Memória principal e banda">
-    <div class="sub-head"><h2>Memória principal e banda</h2></div>
+    <div class="sub-head"><h2>Memória principal e banda</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 25–33 · a conta não está na 5ª ed. (ideia em §5.2 p. 379–380 e §5.4 p. 398) · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 5</p>
     <p>Bloco de 4 palavras, barramento de 1 palavra: <b>1 ciclo</b> para mandar o endereço, <b>15 ciclos</b> por acesso à DRAM, <b>1 ciclo</b> por transferência.</p>
     <div class="tbl"><table>
@@ -712,7 +736,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--cpi" data-nav="Desempenho: CPI com stalls">
-    <div class="sub-head"><h2>Desempenho: CPI com stalls</h2></div>
+    <div class="sub-head"><h2>Desempenho: CPI com stalls</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 34–37 · livro §5.4, p. 398–401 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 6</p>
     <div class="eq">ciclos de stall / instrução = miss I-cache × penalty + (% loads/stores) × miss D-cache × penalty</div>
     <div class="eq">CPI real = CPI base + ciclos de stall / instrução</div>
@@ -722,7 +746,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--assoc" data-exam="#p3ant--q3a" data-nav="Associatividade e substituição">
-    <div class="sub-head"><h2>Associatividade e substituição</h2></div>
+    <div class="sub-head"><h2>Associatividade e substituição</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 38–47 · livro §5.4, p. 402–409 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 3 · <a href="#f-res5">resumo</a> §2.2–2.3</p>
     <div class="two">
       <div><h4>n-way set associative</h4><p>A cache tem conjuntos de n linhas. <b>conjunto = bloco mod nº de conjuntos</b>; dentro do conjunto, o bloco vai em qualquer via. n comparadores de tag em paralelo.</p></div>
@@ -744,7 +768,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--multi" data-exam="#p3ant--q4" data-nav="Caches multinível">
-    <div class="sub-head"><h2>Caches multinível</h2></div>
+    <div class="sub-head"><h2>Caches multinível</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 48–54 · livro §5.4, p. 410–412 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 7</p>
     <p>A L1 é pequena e rápida; os misses da L1 vão para a L2, maior e mais lenta mas muito mais rápida que a memória; os misses da L2 vão para a memória.</p>
     <div class="eq">CPI = CPI base + (miss L1 / instr.) × penalty até a L2 + (miss global / instr.) × penalty até a memória</div>
@@ -788,7 +812,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--matriz" data-nav="TLB, tabela e cache: o que é possível">
-    <div class="sub-head"><h2>TLB, tabela e cache: o que é possível</h2></div>
+    <div class="sub-head"><h2>TLB, tabela e cache: o que é possível</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slide 70 · livro Fig. 5.32, p. 443 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 9</p>
     <p>A regra que resolve todas: <b>se a página não está na memória (miss na tabela), nada dela pode estar na TLB nem na cache</b>. Das 8 combinações, as 3 com page fault e algum hit são impossíveis.</p>
     <div class="tool tlbm" id="tlbTool"></div>
@@ -816,10 +840,10 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--fsm" data-nav="Controle da cache com FSM">
-    <div class="sub-head"><h2>Controle da cache com FSM</h2></div>
+    <div class="sub-head"><h2>Controle da cache com FSM</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 78–82 · livro §5.9, p. 461–465</p>
     <p>Cache do exemplo (slide 78): direta, <b>write-back</b>, write allocate, blocos de 4 palavras (16 bytes), 16 KB = 1024 blocos, endereço de byte de 32 bits (tag 18, índice 10, offset 4), bit de validade e dirty bit por bloco, <b>blocking</b> (a CPU espera o acesso terminar). Interface (slide 79): CPU ↔ cache com 32 bits de dados e sinais Read/Write, Valid, Ready; cache ↔ memória com 128 bits (um bloco) e vários ciclos por acesso.</p>
-    <p>A FSM tem 4 estados (livro Fig. 5.40):</p>
+    <p>A FSM tem 4 estados (slide 81):</p>
     <ul class="plain">
       <li><b>Idle</b>: espera um pedido válido da CPU → Compare Tag.</li>
       <li><b>Compare Tag</b>: hit → marca Ready (na escrita, liga dirty) → Idle. Miss com bloco limpo → Allocate; miss com bloco sujo → Write-Back.</li>
@@ -830,8 +854,8 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--coerencia" data-nav="Coerência de cache">
-    <div class="sub-head"><h2>Coerência de cache</h2></div>
-    <p class="src">slides 83–90 · livro §5.10, p. 466–470 · <a href="#f-res5">capitulo5_resumo.md</a> §6 · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 3 e 10</p>
+    <div class="sub-head"><h2>Coerência de cache</h2><span class="chip slides">exemplo dos slides</span></div>
+    <p class="src">slides 83–90 · livro §5.10, p. 466–470 · <a href="#f-res5">capitulo5_resumo.md</a> §6</p>
     <p>Três fontes de inconsistência (slide 83): <b>migração de processos</b> (o processo volta em outro processador e a cache antiga ficou com os dados), <b>E/S</b> que escreve direto na memória (o <a href="#es--dmacache">DMA</a>), e <b>compartilhamento de dados</b> entre núcleos.</p>
     <p>Slide 84: dois núcleos, caches write-through. A lê X (0), B lê X (0), A escreve 1. Agora a cache de A e a memória têm 1, mas <b>a cache de B ainda tem 0</b>: B lê um valor velho.</p>
     <p><b>Coerência</b> (slide 85): uma leitura devolve o valor escrito mais recentemente. (1) P escreve X e depois lê X: lê o que escreveu. (2) P1 escreve X, P2 lê X bem depois: lê o valor de P1. (3) Escritas na mesma posição são <b>serializadas</b>: todos veem na mesma ordem.</p>
@@ -844,8 +868,8 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="mem--ex" data-nav="Exercícios">
-    <div class="sub-head"><h2>Exercícios</h2></div>
-    <p>Da <a href="#f-ex5">lista do cap. 5</a> (com a correção do Ex. 1) e do livro. Resolva no papel antes de abrir.</p>
+    <div class="sub-head"><h2>Exercícios</h2><span class="chip ext">tem extra do livro</span></div>
+    <p>Da <a href="#f-ex5">lista do cap. 5</a> (com a correção do Ex. 1) e dos exemplos dos slides. O exercício 5.4 e o fim do 5.6 vêm do livro e estão marcados. Resolva no papel antes de abrir.</p>
     <details class="sol"><summary><span class="q">5.1</span> Cache direta de 16 KB, blocos de 4 palavras, endereço de byte de 32 bits: campos, e onde cai 0x000012B4?</summary><div class="body">
       <p class="solsrc">lista 5, Ex. 1 · <a href="#" data-load="addrTool:l5e1">abrir no divisor</a></p>
       <p>Bloco = 16 bytes; 16 KB / 16 = 1024 linhas. Byte 2 bits, palavra 2, índice 10, tag 32 − 14 = 18.</p>
@@ -855,7 +879,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
     <details class="sol"><summary><span class="q">5.3</span> 0, 8, 0, 6, 8 em direta, 2-way e totalmente associativa (4 blocos, LRU), com os 3 Cs.</summary><div class="body">
       <p class="solsrc">slides 41–44 · lista 5, Ex. 3 e 10</p>
       <p>Direta: 0 hits (0 e 8 compulsórios, 0 conflito, 6 compulsório, 8 conflito). 2-way: 1 hit (o 0); o 6 expulsa o 8 (LRU) e o 8 expulsa o 0. Totalmente associativa: 2 hits. Os misses de conflito somem com mais associatividade.</p></div></details>
-    <details class="sol"><summary><span class="q">5.4</span> Livro ex. 5.2.1–5.2.2: 3, 180, 43, 2, 191, 88, 190, 14, 181, 44, 186, 253 (endereços de palavra) em cache direta de 16 blocos de 1 palavra, e de 8 blocos de 2 palavras.</summary><div class="body">
+    <details class="sol"><summary><span class="q">5.4</span> <span class="chip ext">fora dos slides</span> Livro ex. 5.2.1–5.2.2: 3, 180, 43, 2, 191, 88, 190, 14, 181, 44, 186, 253 (endereços de palavra) em cache direta de 16 blocos de 1 palavra, e de 8 blocos de 2 palavras.</summary><div class="body">
       <p class="solsrc">livro p. 484 · <a href="#" data-load="simTool:b52">16×1</a> · <a href="#" data-load="simTool:b52b">8×2</a></p>
       <p>16×1: linhas 3, 4, 11, 2, 15, 8, 14, 14, 5, 12, 10, 13: <b>nenhum hit</b> (190 e 14 caem ambos na linha 14, mas são blocos diferentes). 8×2: blocos 1, 90, 21, 1, 95, 44, 95, 7, 90, 22, 93, 126; hits no 2 (bloco 1), no 190 (bloco 95) e no 181 (bloco 90): <b>3 hits</b>.</p></div></details>
     <details class="sol"><summary><span class="q">5.5</span> Penalty e banda para bloco de 4 palavras com 1 + 15 + 1 ciclos: DRAM de 1 palavra, de 4 palavras e entrelaçada.</summary><div class="body">
@@ -863,13 +887,13 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
       <p>65 ciclos (0,25 B/ciclo), 17 (0,94), 20 (0,8).</p></div></details>
     <details class="sol"><summary><span class="q">5.6</span> I-miss 2%, D-miss 4%, penalty 100, CPI base 2, 36% loads/stores: CPI real?</summary><div class="body">
       <p class="solsrc">slides 35–36 · lista 5, Ex. 6</p>
-      <p>2 + 0,02×100 + 0,36×0,04×100 = 2 + 2 + 1,44 = <b>5,44</b>; a CPU ideal é 2,72× mais rápida. O livro continua (p. 401): se o pipeline melhorar e o CPI base cair de 2 para 1 com a mesma memória, o CPI vira 1 + 3,44 = 4,44, a cache perfeita passa a ser 4,44× mais rápida, e a fração do tempo em stall sobe de 3,44/5,44 = 63% para 3,44/4,44 = 77%. E se o clock dobrasse com a memória igual? A penalty vira 200 ciclos: CPI = 2 + 4 + 2,88 = 8,88 ciclos curtos = 4,44 ciclos antigos: ganho de só 5,44/4,44 = 1,23×.</p></div></details>
+      <p>2 + 0,02×100 + 0,36×0,04×100 = 2 + 2 + 1,44 = <b>5,44</b>; a CPU ideal é 2,72× mais rápida.</p><div class="note ext"><b class="t">Fora dos slides · livro p. 401</b><p>O livro continua: se o pipeline melhorar e o CPI base cair de 2 para 1 com a mesma memória, o CPI vira 1 + 3,44 = 4,44, a cache perfeita passa a ser 4,44× mais rápida, e a fração do tempo em stall sobe de 3,44/5,44 = 63% para 3,44/4,44 = 77%. E se o clock dobrasse com a memória igual? A penalty vira 200 ciclos: CPI = 2 + 4 + 2,88 = 8,88 ciclos curtos = 4,44 ciclos antigos: ganho de só 5,44/4,44 = 1,23×.</p></div></div></details>
     <details class="sol"><summary><span class="q">5.7</span> L1 + L2: 4 GHz, CPI 1, miss L1 2%, memória 100 ns, L2 5 ns, global 0,5%.</summary><div class="body">
       <p class="solsrc">slides 49–53 · lista 5, Ex. 7 · <a href="#" data-load="cpiTool:sl53">abrir</a></p>
       <p>Só L1: 1 + 0,02×400 = 9. Com L2: 1 + 0,02×20 + 0,005×400 = 3,4. Ganho 9/3,4 = 2,6.</p></div></details>
     <details class="sol"><summary><span class="q">5.8</span> Virtual 32 bits, físico 30 bits (1 GB), página 4 KB: offset, VPN, PPN e nº de PTEs. Quanto ocupa a tabela com PTEs de 4 bytes?</summary><div class="body">
       <p class="solsrc">lista 5, Ex. 8 · <a href="#" data-load="vmTool:l5e8">abrir</a></p>
-      <p>12, 20, 18, 2²⁰ PTEs. Tabela = 2²⁰ × 4 B = 4 MiB por processo (livro p. 436): por isso existem tabelas em vários níveis.</p></div></details>
+      <p>12, 20, 18, 2²⁰ PTEs. Tabela = 2²⁰ × 4 B = 4 MiB por processo.</p><div class="note ext"><b class="t">Fora dos slides · livro p. 436</b><p>Por esse tamanho existem tabelas de páginas em vários níveis.</p></div></div></details>
     <details class="sol"><summary><span class="q">5.9</span> Possível ou impossível: cache hit, TLB hit, page table miss? E cache miss, TLB hit, page table hit?</summary><div class="body">
       <p class="solsrc">slide 70 · lista 5, Ex. 9</p>
       <p>Impossível: com a página fora da memória não há tradução na TLB nem dado na cache. A segunda é possível: tradução na TLB, bloco ainda não está na cache.</p></div></details>
@@ -880,10 +904,10 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 </section>
 
 <section class="page" id="es" data-group="chapters" data-k="6" data-nav="Armazenamento e E/S">
-  <p class="eyebrow">Capítulo 6 dos slides · não está na 5ª ed. do livro</p>
+  <p class="eyebrow">Capítulo 6 dos slides · 43 lâminas · concluído em aula</p>
   <h1>Armazenamento e E/S</h1>
-  <p class="lead">Como a CPU, a memória e os dispositivos conversam: barramentos síncronos e assíncronos, o handshake, quem ganha o barramento, e as três formas de fazer E/S: polling, interrupção e DMA. A Q1 e a Q2 da P3 anterior saíram daqui.</p>
-  <div class="note bad"><b class="t">Fora do livro</b><p>Este capítulo dos slides é o cap. 6 da <b>4ª edição</b>. Na 5ª edição (o seu PDF), barramento, handshake, arbitração, polling, interrupção e DMA <b>não aparecem</b>, a não ser no glossário e na seção online §6.9. O livro só cobre disco e flash (§5.2, p. 381–383) e confiabilidade (§5.5). Para a prova, os slides e este caderno são a fonte.</p></div>
+  <p class="lead">Como a CPU, a memória e os dispositivos conversam: barramentos síncronos e assíncronos, o handshake, quem ganha o barramento, e as três formas de fazer E/S: polling, interrupção e DMA. A Q1 e a Q2 da P3 anterior saíram daqui. O professor terminou este capítulo inteiro em aula, das medidas de E/S às conclusões (lâminas 1–43).</p>
+  <div class="note"><b class="t">Só os slides cobrem</b><p>Este capítulo dos slides é o cap. 6 da <b>4ª edição</b>. Na 5ª edição (o seu PDF), barramento, handshake, arbitração, polling, interrupção e DMA <b>não aparecem</b>, a não ser no glossário e na seção online §6.9. Aqui não há o que buscar no livro: estude pelos slides e pelos exemplos deles, que estão todos abaixo.</p></div>
 
   <section class="sub" id="es--medidas" data-nav="Medidas e barramentos">
     <div class="sub-head"><h2>Medidas e barramentos</h2></div>
@@ -898,7 +922,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="es--sinc" data-exam="#p3ant--q2" data-nav="Síncrono × assíncrono">
-    <div class="sub-head"><h2>Síncrono × assíncrono</h2></div>
+    <div class="sub-head"><h2>Síncrono × assíncrono</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 6–14 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 1</p>
     <div class="two">
       <div><h4>Síncrono</h4><p>Tem um <b>clock</b> e um protocolo fixo em relação a ele. <b>+</b> fácil de implementar, máquina de estados pequena, rápido. <b>−</b> todo dispositivo precisa rodar no mesmo clock (para não ter wait states) e o <b>clock skew</b> impede fios longos em frequência alta.</p></div>
@@ -920,7 +944,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="es--blocos" data-exam="#p3ant--q2" data-nav="Banda: transferência em blocos">
-    <div class="sub-head"><h2>Banda: transferência em blocos</h2></div>
+    <div class="sub-head"><h2>Banda: transferência em blocos</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 15–19 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 2 e 3</p>
     <p>Para aumentar a banda (slide 15): barramento <b>mais largo</b>, linhas de endereço e dados <b>separadas</b>, e <b>transferência em blocos</b> (um endereço, vários dados).</p>
     <p><b>Exemplo 1</b> (slides 16–17): memória com blocos de 4 palavras de 32 bits; barramento síncrono de 200 MHz (5 ns), 64 bits por ciclo; endereço 1 ciclo; 2 ciclos entre operações; acesso às 4 palavras 200 ns; ler 256 palavras.</p>
@@ -949,7 +973,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="es--polling" data-nav="E/S por polling">
-    <div class="sub-head"><h2>E/S por polling</h2></div>
+    <div class="sub-head"><h2>E/S por polling</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 27–32 · <a href="#f-res6">capitulo6_resumo.md</a> §4.1 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 4</p>
     <p>A CPU verifica o registrador de status de tempos em tempos: se pronto, faz a operação; se erro, trata. Tempo previsível e hardware barato (bom para embarcado pequeno), mas desperdiça CPU no resto.</p>
     <div class="eq">fração da CPU = (consultas/s × ciclos por consulta) / clock</div>
@@ -962,14 +986,14 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   </section>
 
   <section class="sub" id="es--int" data-nav="E/S por interrupção">
-    <div class="sub-head"><h2>E/S por interrupção</h2></div>
+    <div class="sub-head"><h2>E/S por interrupção</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 33–35 · <a href="#f-res6">capitulo6_resumo.md</a> §4.2 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 5</p>
     <p>O controlador avisa a CPU quando está pronto ou quando há erro. Parece uma exceção, mas <b>não é sincronizada</b> com a instrução: a rotina de tratamento roda entre instruções, e a causa costuma identificar o dispositivo. Dispositivos mais urgentes têm <b>prioridade</b> maior.</p>
     <p>Slides 34–35: o mesmo disco (250 K transferências/s), 500 ciclos por transferência: 125 × 10⁶ ciclos/s = <b>25%</b> enquanto transfere. Mas o disco só transfere 5% do tempo: média 25% × 5% = <b>1,25%</b>. Com polling a CPU pagaria os 20% sempre, porque teria que consultar mesmo quando o disco está parado.</p>
   </section>
 
   <section class="sub" id="es--dma" data-exam="#p3ant--q1" data-nav="DMA">
-    <div class="sub-head"><h2>DMA</h2></div>
+    <div class="sub-head"><h2>DMA</h2><span class="chip slides">exemplo dos slides</span></div>
     <p class="src">slides 36–39 · <a href="#f-res6">capitulo6_resumo.md</a> §4.3 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 6</p>
     <p>Para dispositivos de banda alta, até a interrupção por palavra pesa. O <b>controlador DMA</b> (acesso direto à memória) assume o barramento e move o bloco inteiro entre dispositivo e memória sem a CPU (slide 36):</p>
     <ol class="plain">
@@ -1080,189 +1104,6 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
     <details class="sol"><summary><span class="q">6.8</span> Por que daisy chain não é justo? Qual esquema o PCI usa?</summary><div class="body">
       <p class="solsrc">slides 21–22 · lista 6, Ex. 8</p>
       <p>O grant passa primeiro pelos dispositivos de prioridade alta; se eles pedem sempre, o grant nunca chega ao último. O PCI usa arbitração centralizada paralela: request/grant separados por dispositivo e um árbitro central.</p></div></details>
-  </section>
-</section>
-
-<section class="page" id="par" data-group="chapters" data-k="7" data-nav="Multicores e clusters">
-  <p class="eyebrow">Capítulo 7 dos slides · livro cap. 6</p>
-  <h1>Multicores, multiprocessadores e clusters</h1>
-  <p class="lead">Desempenho com vários processadores: quanto dá para ganhar (Amdahl), como os processadores se comunicam (memória compartilhada ou mensagens), como o hardware intercala threads, e como medir se um programa é limitado pela memória ou pelo cálculo (roofline). No livro, isto é o <b>capítulo 6</b>.</p>
-
-  <section class="sub" id="par--intro" data-nav="Por que paralelismo">
-    <div class="sub-head"><h2>Por que paralelismo</h2></div>
-    <p class="src">slides 2–5 · livro §6.1–6.2, p. 502–505 · <a href="#f-res7">capitulo7_resumo.md</a> §1</p>
-    <p><b>Multiprocessadores</b> buscam escalabilidade, disponibilidade e eficiência energética; <b>clusters</b> são computadores ligados por rede, com paralelismo em nível de job (alto throughput para jobs independentes). <b>Processamento paralelo</b> é um programa único rodando em vários processadores; um <b>multicore</b> é um chip com vários processadores (cores).</p>
-    <p>Software <b>sequencial</b> ou <b>concorrente</b> pode rodar em hardware <b>serial</b> ou <b>paralelo</b> (slide 3): MatLab multiplicando matrizes é sequencial; o Windows é concorrente; os dois rodam tanto num Pentium 4 de um core quanto num Xeon quad-core. O difícil é o <b>software</b> (slide 5): particionar o trabalho, coordenar, e pagar o overhead de comunicação.</p>
-  </section>
-
-  <section class="sub" id="par--amdahl" data-nav="Lei de Amdahl">
-    <div class="sub-head"><h2>Lei de Amdahl</h2></div>
-    <p class="src">slides 6–8 · livro §6.2, p. 505–507 · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 1</p>
-    <div class="eq">T<sub>depois</sub> = T<sub>afetado</sub> / quantidade de melhoria + T<sub>não afetado</sub></div>
-    <div class="eq">speedup = 1 / ((1 − f) + f / P)  ·  f = fração paralelizável, P = processadores</div>
-    <p>Slide 8: speedup de 90 com 100 processadores. 90 = 1 / ((1 − f) + f/100) → 1 − 0,99 f = 1/90 → f = 0,99888. A parte sequencial pode ser só <b>0,1%</b> (exatamente 0,112%). Com 2% sequencial, o speedup cai para 33,6.</p>
-    <p>A curva mostra por que: o speedup nunca passa de 1 / (1 − f), por mais processadores que haja.</p>
-    <div class="tool amdahl" id="amdahlTool"></div>
-  </section>
-
-  <section class="sub" id="par--smp" data-nav="Memória compartilhada">
-    <div class="sub-head"><h2>Memória compartilhada (SMP)</h2></div>
-    <p class="src">slides 9–10 · livro §6.5, p. 519–521 · <a href="#f-res7">capitulo7_resumo.md</a> §2.1</p>
-    <p>Um <b>SMP</b> (shared memory multiprocessor) oferece <b>um único espaço de endereços físico</b> para todos os processadores; variáveis compartilhadas são sincronizadas por <b>locks</b>.</p>
-    <div class="two">
-      <div><h4>UMA</h4><p>Acesso uniforme: todo acesso à memória leva mais ou menos o mesmo tempo, qualquer que seja o processador e a palavra.</p></div>
-      <div><h4>NUMA</h4><p>Acesso não uniforme: espaço de endereços único, mas alguns acessos (à memória local) são muito mais rápidos que outros (à memória de outro nó).</p></div>
-    </div>
-    <p>Quando cada processador tem cache, volta o problema da <a href="#mem--coerencia">coerência</a> (slides 83–90 do cap. 5).</p>
-  </section>
-
-  <section class="sub" id="par--reducao" data-nav="Redução de soma">
-    <div class="sub-head"><h2>Redução de soma</h2></div>
-    <p class="src">slides 11–13 · livro §6.5, p. 521–523 · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 2</p>
-    <p>Somar 100.000 números em 100 processadores UMA (slide 11): cada processador soma os seus 1000 (<code>sum[Pn]</code>), e depois as somas parciais são combinadas por <b>redução</b>: metade dos processadores soma pares, depois um quarto, e assim por diante, com uma barreira <code>synch()</code> entre os passos.</p>
-<pre class="code" data-lang="c">half = 8;                         /* 8 processadores */
-repeat
-  synch();                        /* espera as somas parciais */
-  if (half%2 != 0 &amp;&amp; Pn == 0)
-    sum[0] = sum[0] + sum[half-1]; /* half ímpar: P0 pega o elemento que sobrou */
-  half = half/2;                  /* linha divisória de quem soma */
-  if (Pn &lt; half) sum[Pn] = sum[Pn] + sum[Pn+half];
-until (half == 1);                /* soma final em sum[0] */</pre>
-    <p>Com 8 processadores: half = 4 (P0–P3 somam sum[i+4]), half = 2 (P0, P1), half = 1 (P0). São log₂ 8 = 3 passos. A linha extra que o slide 13 anota depois de half = 1 não roda: o laço já terminou.</p>
-    <div class="tool reduce" id="reduceTool"></div>
-  </section>
-
-  <section class="sub" id="par--msg" data-nav="Clusters e passagem de mensagens">
-    <div class="sub-head"><h2>Clusters e passagem de mensagens</h2></div>
-    <p class="src">slides 14–18, 23 · livro §6.7, p. 531–535 · <a href="#f-res7">capitulo7_resumo.md</a> §2.3</p>
-    <p>Cada processador tem seu <b>espaço de endereços privado</b>; a comunicação é por <b>send/receive</b>, de modo que quem envia sabe quando enviou e quem recebe sabe quando chegou (slide 14). Um <b>cluster</b> é uma rede de computadores independentes, cada um com memória e SO próprios, ligados por E/S (Ethernet, switch): bom para tarefas independentes (web, banco de dados, simulação), alta disponibilidade e escalabilidade; contra: custo de administração e interconexão de banda baixa (slide 15). <b>Grid</b> (slide 23): computadores separados ligados por rede de longa distância, aproveitando tempo ocioso (SETI@home, World Community Grid).</p>
-<pre class="code" data-lang="c">limit = 100; half = 100;          /* 100 processadores */
-repeat
-  half = (half+1)/2;              /* divisória entre quem envia e quem recebe */
-  if (Pn &gt;= half &amp;&amp; Pn &lt; limit) send(Pn - half, sum);
-  if (Pn &lt; (limit/2)) sum = sum + receive();
-  limit = half;                   /* limite superior de quem envia */
-until (half == 1);</pre>
-    <p>Diferença para a versão compartilhada: não há <code>synch()</code>, porque <b>send/receive já sincronizam</b>; e o (half+1)/2 trata P ímpar sem caso especial. No slide 18 com 4 processadores: half = 2, P2 e P3 enviam para P0 e P1; depois half = 1, P1 envia para P0. No simulador acima, troque para <i>passagem de mensagens</i>.</p>
-  </section>
-
-  <section class="sub" id="par--mt" data-nav="Multithreading no hardware">
-    <div class="sub-head"><h2>Multithreading no hardware</h2></div>
-    <p class="src">slides 19–22 · livro §6.4, p. 516–518 (Fig. 6.5) · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 8</p>
-    <p>Vários threads no mesmo processador: replica registradores e PC, troca de thread rápido, compartilha unidades funcionais e caches.</p>
-    <div class="tbl"><table>
-      <thead><tr><th>tipo</th><th>quando troca</th><th>a favor</th><th>contra</th></tr></thead>
-      <tbody>
-        <tr><td><b>Granulação fina</b></td><td>a cada ciclo, intercalando threads (pula os parados)</td><td>esconde stalls curtos e longos</td><td>atrasa cada thread individual</td></tr>
-        <tr><td><b>Granulação grossa</b></td><td>só em stall longo (ex.: miss na L2)</td><td>hardware mais simples; thread individual não perde</td><td>não esconde stalls curtos (ex.: hazards de dados); custo de reiniciar o pipeline</td></tr>
-        <tr><td><b>SMT</b> (simultâneo)</td><td>não troca: num processador superescalar com escalonamento dinâmico, instruções de threads diferentes saem no mesmo ciclo</td><td>usa as vagas de emissão que um thread sozinho deixaria vazias</td><td>hardware mais complexo; ex.: Pentium 4 HT (2 threads, registradores duplicados, unidades e caches compartilhadas)</td></tr>
-      </tbody>
-    </table></div>
-    <p>O slide 22 (Fig. 6.5 do livro) desenha as vagas de emissão ao longo do tempo. O widget gera esse desenho a partir de 4 threads: cada número é um grupo de instruções que podem sair juntas, <code>sN</code> é uma espera de N ciclos (um miss).</p>
-    <div class="tool mt" id="mtTool"></div>
-  </section>
-
-  <section class="sub" id="par--flynn" data-nav="Flynn, SIMD e vetores">
-    <div class="sub-head"><h2>Flynn, SIMD e vetores</h2></div>
-    <p class="src">slides 24–28 · livro §6.3, p. 509–515 · <a href="#f-res7">capitulo7_resumo.md</a> §4 · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 6 e 7</p>
-    <div class="tbl"><table>
-      <thead><tr><th></th><th>dados: único</th><th>dados: múltiplo</th></tr></thead>
-      <tbody>
-        <tr><th>instruções: única</th><td><b>SISD</b>: Intel Pentium 4</td><td><b>SIMD</b>: instruções SSE do x86</td></tr>
-        <tr><th>instruções: múltiplas</th><td><b>MISD</b>: nenhum exemplo hoje</td><td><b>MIMD</b>: Intel Xeon e5345</td></tr>
-      </tbody>
-    </table></div>
-    <p><b>SPMD</b> (single program, multiple data): o jeito normal de programar um MIMD: um programa só, com desvios condicionais para cada processo.</p>
-    <p><b>SIMD</b> (slide 25): opera sobre os elementos de um vetor de dados (MMX/SSE: vários dados num registrador de 128 bits); todos executam a mesma instrução ao mesmo tempo, cada um com seu endereço de dado. Sincronização simples, menos hardware de controle, bom para muito paralelismo de dados.</p>
-    <p><b>Processador vetorial</b> (slides 26–28): unidades funcionais muito pipelinadas, registradores vetoriais. Extensão vetorial do MIPS: 32 registradores vetoriais de 64 elementos de 64 bits; <code>lv</code>/<code>sv</code>, <code>addv.d</code>, <code>addvs.d</code>, <code>mulvs.d</code>. Reduz muito o número de buscas de instrução, diminui hazards de controle (menos laços) e aproveita interleaving e burst da memória.</p>
-    <div class="two">
-      <div><h4>DAXPY escalar (Y = a·X + Y)</h4><pre class="code" data-lang="mips">      l.d   $f0,a($sp)
-      addiu r4,$s0,#512
-loop: l.d   $f2,0($s0)
-      mul.d $f2,$f2,$f0
-      l.d   $f4,0($s1)
-      add.d $f4,$f4,$f2
-      s.d   $f4,0($s1)
-      addiu $s0,$s0,#8
-      addiu $s1,$s1,#8
-      subu  $t0,r4,$s0
-      bne   $t0,$zero,loop</pre><p>2 + 9 × 64 = <b>578</b> instruções executadas.</p></div>
-      <div><h4>DAXPY vetorial</h4><pre class="code" data-lang="mips">l.d     $f0,a($sp)
-lv      $v1,0($s0)
-mulvs.d $v2,$v1,$f0
-lv      $v3,0($s1)
-addv.d  $v4,$v2,$v3
-sv      $v4,0($s1)</pre><p><b>6</b> instruções: quase 100× menos buscas, e nenhum desvio.</p></div>
-    </div>
-  </section>
-
-  <section class="sub" id="par--gpu" data-nav="GPUs">
-    <div class="sub-head"><h2>GPUs</h2></div>
-    <p class="src">slides 29–33 · livro §6.6, p. 524–530 · <a href="#f-res7">capitulo7_resumo.md</a> §5</p>
-    <ul class="plain">
-      <li><b>Origem</b> (slide 29): frame buffer com geração de endereços para vídeo → placas 3D para PC e consoles → processadores orientados a gráficos 3D (vértices, pixels, sombreamento, textura, rasterização).</li>
-      <li><b>Arquitetura</b> (slide 31): processamento com muito paralelismo de dados; <b>muito multithreaded</b>, trocando de thread para <b>esconder a latência da memória</b> em vez de depender de caches multinível; memória gráfica grande e de banda alta. Tendência: sistemas heterogêneos, CPU para código sequencial e GPU para o paralelo. APIs: DirectX, OpenGL, Cg, HLSL, <b>CUDA</b>.</li>
-      <li><b>NVIDIA Tesla</b> (slide 32): streaming multiprocessors, cada um com 8 streaming processors.</li>
-      <li><b>Classificação</b> (slide 33): não encaixa bem em SIMD/MIMD. A execução condicional por thread parece MIMD, mas com perda de desempenho. Entre os tipos de paralelismo (instrução × dados, estático × dinâmico), a GPU Tesla fica em paralelismo de dados dinâmico; SIMD/vetor é paralelismo de dados estático; VLIW e superescalar são paralelismo de instruções estático e dinâmico.</li>
-    </ul>
-  </section>
-
-  <section class="sub" id="par--redes" data-nav="Redes de interconexão">
-    <div class="sub-head"><h2>Redes de interconexão</h2></div>
-    <p class="src">slides 34–36 · livro §6.8, p. 536–539 · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 9</p>
-    <p>Topologias (slide 34): barramento, anel, malha 2D, n-cubo, totalmente conectada; redes multiestágio (slide 35): crossbar (n² switches, qualquer combinação de mensagens) e Omega (menos switches, mas nem toda combinação). Características (slide 36): latência por mensagem com a rede vazia, throughput (banda do enlace, banda total, <b>banda de bisseção</b>), atrasos de congestionamento, custo, potência, roteabilidade no silício.</p>
-    <p>Banda total = enlaces × banda do enlace; bisseção = enlaces cortados ao dividir a rede em duas metades iguais, no pior corte (livro p. 537).</p>
-    <div class="tool topo" id="topoTool"></div>
-  </section>
-
-  <section class="sub" id="par--roofline" data-nav="Benchmarks e roofline">
-    <div class="sub-head"><h2>Benchmarks e roofline</h2></div>
-    <p class="src">slides 37–41 · livro §6.10, p. 541–549 · <a href="#f-res7">capitulo7_resumo.md</a> §6 · <a href="#f-ex7">capitulo7_exercicios.md</a> Ex. 4 e 5</p>
-    <p><b>Benchmarks</b> (slide 37): Linpack (álgebra linear), SPECrate (vários programas SPEC em paralelo), SPLASH (memória compartilhada), NAS (dinâmica de fluidos), PARSEC (Pthreads e OpenMP).</p>
-    <div class="eq">intensidade aritmética = operações de ponto flutuante / bytes lidos da memória (FLOPs/byte)</div>
-    <div class="eq">GFLOPs/s atingível = min(banda de pico da memória × intensidade, pico de ponto flutuante)</div>
-    <p>O telhado tem uma rampa (limitado pela memória) e uma parte plana (limitado pelo cálculo); a <b>cumeeira</b> (ridge point) = pico FP / banda é onde as duas se encontram. Cumeeira à direita: só kernels de intensidade alta chegam ao pico. Cumeeira à esquerda: quase todo kernel chega.</p>
-    <p>Slide 39 (Opteron X2, pico 16 GFLOPs/s, banda 16 GB/s, cumeeira 1): kernel 1 com 0,5 FLOP/B fica em 8 GFLOPs/s (memória); kernel 2 com 4 FLOP/B fica em 16 (cálculo). Slide 40 (Opteron X4, ~4× o pico, mesma memória): a cumeeira vai de 1 para 5. O kernel 1 <b>não ganha nada</b>; só kernels com intensidade acima de 1 ganham.</p>
-    <div class="tool roof" id="rooflineTool"></div>
-  </section>
-
-  <section class="sub" id="par--falacias" data-nav="Falácias e conclusões">
-    <div class="sub-head"><h2>Falácias e conclusões</h2></div>
-    <p class="src">slides 42–44 · livro §6.13–6.14, p. 558–561</p>
-    <ul class="plain">
-      <li><b>Falácia: Amdahl não vale para computadores paralelos.</b> Há casos de speedup linear, mas só com <b>escalamento fraco</b> (o problema cresce junto com o número de processadores).</li>
-      <li><b>Falácia: o desempenho de pico acompanha o observado.</b> Vendedores gostam; é preciso conhecer os gargalos (o roofline mostra quais).</li>
-      <li><b>Armadilha: não projetar o software para multiprocessador.</b> Exemplo: um lock único para um recurso composto serializa acessos que poderiam ser paralelos.</li>
-      <li>Conclusão: o difícil é o software paralelo e a arquitetura adequada; a favor, o ambiente de software mudando e processadores no mesmo chip com interconexão de baixa latência e alta banda.</li>
-    </ul>
-  </section>
-
-  <section class="sub" id="par--ex" data-nav="Exercícios">
-    <div class="sub-head"><h2>Exercícios</h2></div>
-    <details class="sol"><summary><span class="q">7.1</span> Speedup 90 com 100 processadores: qual a fração sequencial máxima? E o speedup com 2% sequencial?</summary><div class="body">
-      <p class="solsrc">slides 7–8 · lista 7, Ex. 1</p>
-      <p>0,112% (≈ 0,1%); 1 / (0,02 + 0,98/100) = 33,6.</p></div></details>
-    <details class="sol"><summary><span class="q">7.2</span> Rode a redução compartilhada com 6 processadores. Quais somas acontecem em cada passo?</summary><div class="body">
-      <p class="solsrc">slides 12–13 · <a href="#par--reducao">simulador</a></p>
-      <p>half = 6 é par → half = 3: P0 += s3, P1 += s4, P2 += s5. half = 3 é ímpar: P0 += s2; half = 1: P0 += s1. Fim. O caso ímpar é exatamente para não perder o s2.</p></div></details>
-    <details class="sol"><summary><span class="q">7.3</span> Snooping write-invalidate com write-through: A lê X, B lê X, A escreve 1, B lê X.</summary><div class="body">
-      <p class="solsrc">lista 7, Ex. 3 · <a href="#" data-load="snoopTool:l7e3">abrir</a></p>
-      <p>Na escrita de A, B vê a escrita no barramento e invalida sua cópia; a memória vai a 1. Na leitura, B tem miss e pega 1. Sem o protocolo (slide 84), B leria 0.</p></div></details>
-    <details class="sol"><summary><span class="q">7.4</span> Roofline: pico 16 GFLOPs/s, banda 16 GB/s, kernels de 0,5 e 4 FLOP/B. E no X4 (pico 80)?</summary><div class="body">
-      <p class="solsrc">slides 39–40 · lista 7, Ex. 4 e 5 · <a href="#" data-load="rooflineTool:x2">X2</a> · <a href="#" data-load="rooflineTool:x4">X4</a></p>
-      <p>X2: 8 (memória) e 16 (cálculo), cumeeira 1. X4: 8 e 64, cumeeira 5: o kernel 1 não ganha, o kernel 2 ganha 4×.</p></div></details>
-    <details class="sol"><summary><span class="q">7.5</span> Classifique em Flynn: Pentium 4, SSE/AVX, cluster, Core i7 quad-core.</summary><div class="body">
-      <p class="solsrc">slide 24 · lista 7, Ex. 6</p>
-      <p>SISD, SIMD, MIMD, MIMD.</p></div></details>
-    <details class="sol"><summary><span class="q">7.6</span> Quantas instruções o DAXPY executa para 64 elementos em MIPS escalar e vetorial?</summary><div class="body">
-      <p class="solsrc">slide 27 · lista 7, Ex. 7 · livro p. 511</p>
-      <p>578 e 6.</p></div></details>
-    <details class="sol"><summary><span class="q">7.7</span> 16 processadores: enlaces e diâmetro de anel, malha 4×4 e totalmente conectada.</summary><div class="body">
-      <p class="solsrc">slide 34 · lista 7, Ex. 9 · <a href="#par--redes">calculadora</a></p>
-      <p>Anel: 16 enlaces, diâmetro 8. Malha: 24 enlaces, diâmetro 6. Totalmente conectada: 120 enlaces, diâmetro 1.</p></div></details>
-    <details class="sol"><summary><span class="q">7.8</span> Granulação fina, grossa e SMT: qual esconde stalls curtos? Qual precisa de processador superescalar?</summary><div class="body">
-      <p class="solsrc">slides 19–22 · lista 7, Ex. 8</p>
-      <p>Fina e SMT escondem stalls curtos; a grossa só troca em stall longo. SMT precisa de superescalar com escalonamento dinâmico, para que instruções de threads diferentes saiam no mesmo ciclo.</p></div></details>
   </section>
 </section>
 
@@ -1451,7 +1292,7 @@ sv      $v4,0($s1)</pre><p><b>6</b> instruções: quase 100× menos buscas, e ne
 <section class="page" id="f-s5" data-group="files" data-file="1" data-nav="Cap. 5 slides (PDF)">
   <p class="eyebrow">P3/Conteudo/Capitulo 5 Hierarquia de Memória_25.pdf</p>
   <h1>Slides do cap. 5: hierarquia de memória</h1>
-  <div class="filehead"><span>português</span><span>3,3 MB</span><span>91 lâminas</span><span>Ricardo Pannain</span></div>
+  <div class="filehead"><span>português</span><span>3,3 MB</span><span>91 lâminas</span></div>
   <p class="lead">A fonte principal do cap. 5 e de três das quatro questões da P3 anterior (Q3a, Q3b, Q4). Segue o cap. 5 do livro na ordem, com dois acréscimos da 4ª edição: as contas de memória principal (slides 25–32) e as fontes de inconsistência (slide 83).</p>
   <section class="sub" id="f-s5--dentro" data-nav="O que tem dentro">
     <div class="sub-head"><h2>O que tem dentro</h2></div>
@@ -1500,33 +1341,6 @@ sv      $v4,0($s1)</pre><p><b>6</b> instruções: quase 100× menos buscas, e ne
     <div class="sub-head"><h2>Como usar</h2></div>
     <p>Refaça os exemplos dos slides 12–19 e 29–39 nas calculadoras até conseguir montá-los do zero; a Q2 da P3 combinou três deles. O slide 37 é a base do desenho da Q1.</p>
     <div class="note bad"><b class="t">Problemas</b><p>Slide 39: 1,5 × 10⁻³ é 0,15%, não 0,2% (arredondamento). Slide 37 chama o modo transparente de "prioridades iguais"; na prática o DMA só usa ciclos que a CPU deixou livres. A lâmina 26 (sistema de E/S do PC) é só figura.</p></div>
-  </section>
-</section>
-
-<section class="page" id="f-s7" data-group="files" data-file="1" data-nav="Cap. 7 slides (PDF)">
-  <p class="eyebrow">P3/Conteudo/Capítulo 7 Multicores, Multiprocessors e Clusters_25.pdf</p>
-  <h1>Slides do cap. 7: multicores, multiprocessadores e clusters</h1>
-  <div class="filehead"><span>português</span><span>1,9 MB</span><span>44 lâminas</span></div>
-  <p class="lead">Corresponde ao cap. 6 do livro (5ª ed.). Não caiu na P3 anterior, mas tem contas (Amdahl, redução, roofline) e muita teoria.</p>
-  <section class="sub" id="f-s7--dentro" data-nav="O que tem dentro">
-    <div class="sub-head"><h2>O que tem dentro</h2></div>
-    <ul class="outline">
-      <li><b>sl. 2–5</b><span>introdução, concorrência × paralelismo, dificuldades. → <a href="#par--intro">Por que paralelismo</a></span></li>
-      <li><b>sl. 6–8</b><span>Amdahl, 90× com 100 processadores. → <a href="#par--amdahl">Amdahl</a></span></li>
-      <li><b>sl. 9–13</b><span>SMP, UMA/NUMA, redução de soma. → <a href="#par--smp">SMP</a>, <a href="#par--reducao">redução</a></span></li>
-      <li><b>sl. 14–18, 23</b><span>clusters, passagem de mensagens, grid. → <a href="#par--msg">Mensagens</a></span></li>
-      <li><b>sl. 19–22</b><span>multithreading fino, grosso, SMT. → <a href="#par--mt">Multithreading</a></span></li>
-      <li><b>sl. 24–28</b><span>Flynn, SIMD, vetor, DAXPY. → <a href="#par--flynn">Flynn</a></span></li>
-      <li><b>sl. 29–33</b><span>GPUs. → <a href="#par--gpu">GPUs</a></span></li>
-      <li><b>sl. 34–36</b><span>redes de interconexão. → <a href="#par--redes">Redes</a></span></li>
-      <li><b>sl. 37–41</b><span>benchmarks, roofline, Opteron. → <a href="#par--roofline">Roofline</a></span></li>
-      <li><b>sl. 42–44</b><span>falácias, armadilhas, conclusões. → <a href="#par--falacias">Falácias</a></span></li>
-    </ul>
-  </section>
-  <section class="sub" id="f-s7--uso" data-nav="Como usar">
-    <div class="sub-head"><h2>Como usar</h2></div>
-    <p>As contas são poucas e rápidas; o volume é de teoria. Use os <a href="#p3ant--teoria">treinos dissertativos</a> e as tabelas de comparação do capítulo.</p>
-    <div class="note bad"><b class="t">Problemas</b><p>Slide 13: a última linha anotada (half%2 = 1 → sum[0] += sum[0]) não executa; o laço terminou. Slide 39: "pico de 16 GB/seg" deveria ser 16 GFLOPs/s. Slide 40: "ganho de desempenho maior que 1" deveria ser "intensidade aritmética maior que 1". Lâminas 22, 30, 32, 35 e 41 são só figura.</p></div>
   </section>
 </section>
 
@@ -1625,53 +1439,6 @@ sv      $v4,0($s1)</pre><p><b>6</b> instruções: quase 100× menos buscas, e ne
   </section>
 </section>
 
-<section class="page" id="f-res7" data-group="files" data-file="1" data-nav="capitulo7_resumo.md">
-  <p class="eyebrow">P3/Conteudo/capitulo7_resumo.md</p>
-  <h1>Resumo do cap. 7</h1>
-  <div class="filehead"><span>português</span><span>7 KB</span><span>Markdown com LaTeX</span></div>
-  <p class="lead">Resumo em seis seções: Amdahl, modelos de memória, multithreading, Flynn, GPU e roofline.</p>
-  <section class="sub" id="f-res7--dentro" data-nav="O que tem dentro">
-    <div class="sub-head"><h2>O que tem dentro</h2></div>
-    <ul class="outline">
-      <li><b>§1 Amdahl</b><span>fórmula e o 0,1%. → <a href="#par--amdahl">Amdahl</a></span></li>
-      <li><b>§2 Modelos de memória</b><span>SMP, UMA/NUMA, redução, clusters. → <a href="#par--smp">SMP</a>, <a href="#par--msg">mensagens</a></span></li>
-      <li><b>§3 Multithreading</b><span>fino, grosso, SMT. → <a href="#par--mt">Multithreading</a></span></li>
-      <li><b>§4 Flynn e vetores</b><span>tabela SISD…MIMD, DAXPY. → <a href="#par--flynn">Flynn</a></span></li>
-      <li><b>§5 GPUs</b><span>multithreading massivo, SMs. → <a href="#par--gpu">GPUs</a></span></li>
-      <li><b>§6 Roofline</b><span>intensidade aritmética, cumeeira. → <a href="#par--roofline">Roofline</a></span></li>
-    </ul>
-  </section>
-  <section class="sub" id="f-res7--uso" data-nav="Como usar">
-    <div class="sub-head"><h2>Como usar</h2></div>
-    <p>Não cobre redes de interconexão, benchmarks nem falácias: veja as seções do caderno.</p>
-    <div class="note"><b class="t">Conferido</b><p>Nada errado.</p></div>
-  </section>
-</section>
-
-<section class="page" id="f-ex7" data-group="files" data-file="1" data-nav="capitulo7_exercicios.md">
-  <p class="eyebrow">P3/Conteudo/capitulo7_exercicios.md</p>
-  <h1>Lista do cap. 7</h1>
-  <div class="filehead"><span>português</span><span>14 KB</span><span>10 exercícios com gabarito</span></div>
-  <p class="lead">Amdahl, redução, coerência, roofline, Flynn, DAXPY, multithreading, redes e migração de processos.</p>
-  <section class="sub" id="f-ex7--dentro" data-nav="O que tem dentro">
-    <div class="sub-head"><h2>O que tem dentro</h2></div>
-    <ul class="outline">
-      <li><b>Ex. 1</b><span>Amdahl 90× / 100. Certo (arredondado). → <a href="#par--amdahl">Amdahl</a></span></li>
-      <li><b>Ex. 2</b><span>redução com 8 processadores. Certo. → <a href="#par--reducao">Redução</a></span></li>
-      <li><b>Ex. 3, 10</b><span>snooping write-invalidate; migração de processos. → <a href="#mem--coerencia">Coerência</a></span></li>
-      <li><b>Ex. 4–5</b><span>roofline X2 e X4. Certos. → <a href="#par--roofline">Roofline</a></span></li>
-      <li><b>Ex. 6–7</b><span>Flynn; DAXPY 578 × 6. Certos. → <a href="#par--flynn">Flynn</a></span></li>
-      <li><b>Ex. 8</b><span>multithreading. → <a href="#par--mt">Multithreading</a></span></li>
-      <li><b>Ex. 9</b><span>topologias para 16 nós. Certo (os números são do livro §6.8; o slide 34 só tem a figura). → <a href="#par--redes">Redes</a></span></li>
-    </ul>
-  </section>
-  <section class="sub" id="f-ex7--uso" data-nav="Como usar">
-    <div class="sub-head"><h2>Como usar</h2></div>
-    <p>Ex. 2 e 3 rodam nos simuladores de redução e de snooping.</p>
-    <div class="note bad"><b class="t">Problemas</b><p>Ex. 1: f = 0,99888 e sequencial 0,112%; a lista arredonda para 0,999 e 0,1%. Números de slide citados ("Slides 72 e 73", "Slides 91 e 92") não existem no PDF de 44 lâminas; Ex. 3 e 10 citam "Capítulo 5 / Capítulo 7" com slides 36–39 que não correspondem.</p></div>
-  </section>
-</section>
-
 <section class="page" id="f-prova" data-group="files" data-file="1" data-nav="p3_antiga/ (3 fotos)">
   <p class="eyebrow">P3/Conteudo/p3_antiga/</p>
   <h1>P3 anterior (fotos)</h1>
@@ -1695,14 +1462,13 @@ sv      $v4,0($s1)</pre><p><b>6</b> instruções: quase 100× menos buscas, e ne
   <p class="eyebrow">Arquitetura_de_Sistemas/Computer Organization and Design - The Hardware-Software Interface (5th Edition).pdf</p>
   <h1>Patterson &amp; Hennessy, 5ª edição</h1>
   <div class="filehead"><span>inglês</span><span>30,6 MB</span><span>texto extraível</span><span>PDF = página impressa + 23 nos caps. 5 e 6</span></div>
-  <p class="lead">O livro-texto. Para a P3 servem o <b>cap. 5</b> (Large and Fast: Exploiting Memory Hierarchy) e o <b>cap. 6</b> (Parallel Processors from Client to Cloud). A numeração dos capítulos é diferente da dos slides.</p>
+  <p class="lead">O livro-texto. Para a P3 serve o <b>cap. 5</b> (Large and Fast: Exploiting Memory Hierarchy), <b>só para consulta</b>: o professor avisou que a prova segue os slides e os exemplos deles, não o livro. O que o caderno traz só do livro está em caixas tracejadas marcadas <b>fora dos slides</b>. O cap. 6 do livro (Parallel Processors) é o paralelismo, que virou tarefa à parte e não cai na P3.</p>
   <section class="sub" id="f-livro--dentro" data-nav="O que usar">
-    <div class="sub-head"><h2>O que usar</h2></div>
+    <div class="sub-head"><h2>O que usar</h2><span class="chip ext">só para consulta</span></div>
     <ul class="outline">
       <li><b>§5.1–5.4</b><span>p. 374–418: caches, desempenho, associatividade, multinível. → <a href="#mem">cap. 5 dos slides</a></span></li>
       <li><b>§5.7</b><span>p. 427–454: memória virtual e TLB (Fig. 5.32 = combinações). → <a href="#mem--vm">Memória virtual</a></span></li>
       <li><b>§5.8–5.10</b><span>p. 454–470: framework, 3 Cs, FSM, coerência. → <a href="#mem--3c">3 Cs</a>, <a href="#mem--coerencia">coerência</a></span></li>
-      <li><b>§6.1–6.10</b><span>p. 502–549: o cap. 7 dos slides inteiro. → <a href="#par">cap. 7 dos slides</a></span></li>
       <li><b>exercícios 5.2, 5.7, 5.11, 5.13</b><span>p. 484–493: rastreamento de cache e de TLB, bons para treinar a Q3. → <a href="#mem--ex">exercícios</a></span></li>
     </ul>
   </section>
@@ -1797,7 +1563,7 @@ $$('pre.code').forEach(pre => {
 });
 
 /* ---------------- navigation tree ---------------- */
-const GROUPS = { start: ['Início', 'Início'], chapters: ['Capítulos 5–7 · slides', 'Capítulos 5–7 · slides'], exams: ['Provas e exercícios', 'Provas e exercícios'], files: ['Arquivos usados', 'Arquivos usados'] };
+const GROUPS = { start: ['Início', 'Início'], chapters: ['Capítulos 5–6 · slides', 'Capítulos 5–6 · slides'], exams: ['Provas e exercícios', 'Provas e exercícios'], files: ['Arquivos usados', 'Arquivos usados'] };
 const navLabel = sec => sec.getAttribute('data-nav-' + NB.lang) || sec.dataset.nav;
 const pages = $$('.page');
 /* File explainer pages (data-file) stay out of the sidebar and the pager: they are reached from the
@@ -1902,8 +1668,8 @@ function renderChrome(){
   });
   const i = navPages.indexOf(current);
   pager.textContent = '';
-  if (i >= 0 && navPages[i-1]) pager.appendChild(pagerLink(navPages[i-1], 'prev'));
-  if (i >= 0 && navPages[i+1]) pager.appendChild(pagerLink(navPages[i+1], 'next'));
+  if (i >= 0 && navPages[i - 1]) pager.appendChild(pagerLink(navPages[i - 1], 'prev'));
+  if (i >= 0 && navPages[i + 1]) pager.appendChild(pagerLink(navPages[i + 1], 'next'));
   const g = GROUPS[current.dataset.group];
   crumb.textContent = '';
   crumb.append(L(g[0], g[1]) + ' / ', el('b', '', navLabel(current)));
@@ -2442,158 +2208,6 @@ root.IO = { syncRead, asyncRead, HANDSHAKE, busBlock, polling, interrupt, dmaOve
 </script>
 
 <script>
-/* Parallel engine (cap. 7 dos slides) — Amdahl, redução de soma, roofline, redes, multithreading. */
-(function (root) {
-"use strict";
-
-/* Amdahl em termos de speedup (slide 6): S = 1 / ((1 − f) + f / P) */
-function amdahl(f, P) { return 1 / ((1 - f) + f / P); }
-/* fração paralelizável para atingir S com P processadores: f = (1 − 1/S) / (1 − 1/P) */
-function fracFor(S, P) { return (1 - 1 / S) / (1 - 1 / P); }
-
-/* Redução em memória compartilhada (slides 12–13, livro p. 521), executada exatamente como o código:
-   half = P; repeat { synch(); if (half%2 != 0 && Pn == 0) sum[0] += sum[half-1];
-                      half = half/2; if (Pn < half) sum[Pn] += sum[Pn+half]; } until (half == 1); */
-function reduceShared(vals) {
-  const sum = vals.slice();
-  const P = sum.length;
-  let half = P;
-  const rounds = [];
-  if (P < 2) return { rounds, sum, total: sum[0] };
-  do {
-    const r = { halfBefore: half, odd: null, ops: [] };
-    if (half % 2 !== 0) { r.odd = [0, half - 1, sum[0], sum[half - 1]]; sum[0] = sum[0] + sum[half - 1]; }
-    half = Math.floor(half / 2);
-    r.half = half;
-    const before = sum.slice();
-    for (let pn = 0; pn < half; pn++) { r.ops.push([pn, pn + half, before[pn], before[pn + half]]); sum[pn] = before[pn] + before[pn + half]; }
-    r.after = sum.slice();
-    rounds.push(r);
-  } while (half !== 1);
-  return { rounds, sum, total: sum[0] };
-}
-
-/* Redução por passagem de mensagens (slides 17–18, livro p. 532):
-   limit = P; half = P; repeat { half = (half+1)/2; if (Pn >= half && Pn < limit) send(Pn − half, sum);
-                                 if (Pn < limit/2) sum += receive(); limit = half; } until (half == 1) */
-function reduceMsg(vals) {
-  const sum = vals.slice();
-  const P = sum.length;
-  let limit = P, half = P;
-  const rounds = [];
-  if (P < 2) return { rounds, sum, total: sum[0] };
-  do {
-    half = Math.floor((half + 1) / 2);
-    const sends = [], idle = [];
-    for (let pn = half; pn < limit; pn++) sends.push([pn, pn - half, sum[pn]]);
-    const recv = [];
-    for (let pn = 0; pn < Math.floor(limit / 2); pn++) recv.push(pn);
-    const msgs = {};
-    sends.forEach(([from, to, v]) => { msgs[to] = (msgs[to] || []).concat([[from, v]]); });
-    const before = sum.slice();
-    recv.forEach(pn => { const m = (msgs[pn] || [])[0]; if (m) sum[pn] = before[pn] + m[1]; });
-    for (let pn = 0; pn < half; pn++) if (recv.indexOf(pn) < 0) idle.push(pn);
-    rounds.push({ half, limit, sends, recv, idle, after: sum.slice() });
-    limit = half;
-  } while (half !== 1);
-  return { rounds, sum, total: sum[0] };
-}
-
-/* Roofline (slides 38–40): desempenho atingível = min(pico FP, BW × intensidade) */
-function roofline(peak, bw, ai) {
-  const mem = bw * ai;
-  const att = Math.min(peak, mem);
-  return { mem, att, ridge: peak / bw, bound: mem < peak ? 'memória' : (mem > peak ? 'computação' : 'cumeeira') };
-}
-
-/* Topologias (slide 34, livro §6.8): enlaces de rede, diâmetro e largura de bisseção (em enlaces). */
-function topology(kind, N) {
-  const sq = Math.round(Math.sqrt(N)), lg = Math.round(Math.log2(N));
-  switch (kind) {
-    case 'bus': return { ok: true, links: 1, diameter: 1, bisection: 1, note: 'um meio compartilhado: só uma transmissão por vez' };
-    case 'ring': return { ok: N >= 3, links: N, diameter: Math.floor(N / 2), bisection: 2 };
-    case 'mesh': return { ok: sq * sq === N, links: 2 * sq * (sq - 1), diameter: 2 * (sq - 1), bisection: sq, note: 'N precisa ser quadrado perfeito' };
-    case 'cube': return { ok: Math.pow(2, lg) === N, links: N * lg / 2, diameter: lg, bisection: N / 2, note: 'N precisa ser potência de 2' };
-    case 'full': return { ok: true, links: N * (N - 1) / 2, diameter: 1, bisection: (N / 2) * (N / 2) };
-  }
-  return { ok: false };
-}
-
-/* DAXPY (slide 27): instruções executadas */
-function daxpy(n) { return { scalar: 2 + 9 * n, vector: 6, ratio: (2 + 9 * n) / 6 }; }
-
-/* Multithreading (slides 19–22, livro Fig. 6.5). Cada thread é uma lista de tokens:
-   número k (1..width) = grupo de k instruções que podem sair juntas; 's3' = espera de 3 ciclos (ex.: miss).
-   Modos: 'none' (superescalar sem MT, só a thread 0), 'coarse', 'fine', 'smt'. */
-function parseThread(str) {
-  return String(str).trim().split(/[\s,]+/).filter(Boolean).map(t => /^s\d+$/i.test(t) ? { stall: +t.slice(1) } : { n: +t });
-}
-function mt(threads, mode, cfg) {
-  const width = cfg.width || 4, cycles = cfg.cycles || 14, longStall = cfg.longStall || 2, switchCost = cfg.switchCost == null ? 1 : cfg.switchCost;
-  const T = threads.map(s => ({ toks: parseThread(s), i: 0, left: 0, ready: 0 }));
-  T.forEach(th => { advance(th, 0); });
-  function advance(th, now) {
-    /* moves past stall tokens, setting readiness */
-    while (th.i < th.toks.length && th.left === 0) {
-      const tk = th.toks[th.i];
-      if (tk.stall != null) { th.ready = Math.max(th.ready, now) + tk.stall; th.lastStall = tk.stall; th.i++; }
-      else { th.left = tk.n; th.i++; }
-    }
-  }
-  const done = th => th.left === 0 && th.i >= th.toks.length;
-  const grid = [];
-  let cur = 0, rr = 0, switching = 0;
-  const pool = mode === 'none' ? [T[0]] : T;
-  for (let c = 0; c < cycles; c++) {
-    const row = [];
-    const ready = th => !done(th) && th.ready <= c && th.left > 0;
-    if (mode === 'none') {
-      const th = T[0];
-      if (ready(th)) { for (let k = 0; k < th.left; k++) row.push(0); th.left = 0; advance(th, c + 1); }
-    } else if (mode === 'fine') {
-      for (let k = 0; k < pool.length; k++) {
-        const idx = (rr + k) % pool.length, th = pool[idx];
-        if (ready(th)) { for (let j = 0; j < th.left; j++) row.push(idx); th.left = 0; advance(th, c + 1); rr = idx + 1; break; }
-      }
-      if (!row.length) rr = (rr + 1) % pool.length;
-    } else if (mode === 'coarse') {
-      if (switching > 0) { switching--; }
-      else {
-        let th = pool[cur];
-        if (!ready(th) && (done(th) || th.ready - c >= longStall)) {
-          /* troca de thread só em espera longa */
-          let found = -1;
-          for (let k = 1; k <= pool.length; k++) { const j = (cur + k) % pool.length; if (ready(pool[j])) { found = j; break; } }
-          if (found >= 0 && found !== cur) { cur = found; if (switchCost > 0) { switching = switchCost - 1; grid.push(row); continue; } th = pool[cur]; }
-        }
-        if (ready(th)) { for (let j = 0; j < th.left; j++) row.push(cur); th.left = 0; advance(th, c + 1); }
-      }
-    } else { /* smt */
-      let free = width;
-      for (let k = 0; k < pool.length && free > 0; k++) {
-        const idx = (rr + k) % pool.length, th = pool[idx];
-        if (ready(th)) {
-          const take = Math.min(free, th.left);
-          for (let j = 0; j < take; j++) row.push(idx);
-          free -= take; th.left -= take;
-          if (th.left === 0) advance(th, c + 1);
-        }
-      }
-      rr = (rr + 1) % pool.length;
-    }
-    grid.push(row);
-  }
-  const used = grid.reduce((s, r) => s + r.length, 0);
-  const perThread = threads.map((_, i) => grid.reduce((s, r) => s + r.filter(x => x === i).length, 0));
-  return { grid, used, slots: width * cycles, util: used / (width * cycles), perThread, width };
-}
-
-root.PAR = { amdahl, fracFor, reduceShared, reduceMsg, roofline, topology, daxpy, mt, parseThread };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-</script>
-
-<script>
 /* Content as data: every preset the widgets open with, with the source it came from and the answer
    that source states. tests/test_content.js recomputes each `expect` with the engines. */
 (function (root) {
@@ -2720,17 +2334,7 @@ const DMA = [
     expect: { tBus: 315 } }
 ];
 
-const ROOF = [
-  { id: 'x2', name: 'Opteron X2 (slide 39)', src: 'Cap. 7 slide 39 · livro p. 545', peak: 16, bw: 16, kernels: [0.5, 4], expect: { ridge: 1, att: [8, 16] } },
-  { id: 'x4', name: 'Opteron X4 (slide 40)', src: 'Cap. 7 slide 40 · livro p. 546', peak: 80, bw: 16, kernels: [0.5, 4], expect: { ridge: 5, att: [8, 64] } }
-];
-
-const MT = [
-  { id: 'fig', name: '4 threads, 4 vias', src: 'Cap. 7 slide 22 · livro Fig. 6.5 p. 518 (padrões do caderno)',
-    threads: ['2 1 s1 3 s4 2 4 1 s2 2 3 1', '3 s2 1 2 s3 4 2 1 3', '1 1 s5 2 3 2 1', '2 2 s1 1 s2 3 1 2'] }
-];
-
-root.LIB = { ADDR, SIM, DRAM, CPI, VM, SNOOP, BUS1, BUSBLOCK, IOOV, DMA, ROOF, MT };
+root.LIB = { ADDR, SIM, DRAM, CPI, VM, SNOOP, BUS1, BUSBLOCK, IOOV, DMA };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2740,7 +2344,7 @@ root.LIB = { ADDR, SIM, DRAM, CPI, VM, SNOOP, BUS1, BUSBLOCK, IOOV, DMA, ROOF, M
 "use strict";
 const NB = window.__nb;
 const { el } = NB;
-const MEM = window.MEM, IO = window.IO, PAR = window.PAR, LIB = window.LIB;
+const MEM = window.MEM, IO = window.IO, LIB = window.LIB;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const n = (x, d) => NB.num(x, d == null ? 3 : d);
 const pct = (x, d) => NB.num(x * 100, d == null ? 3 : d) + '%';
@@ -3459,210 +3063,6 @@ function dmaWidget(host) {
   return { load };
 }
 
-/* =====================================================================
-   Amdahl
-   ===================================================================== */
-function amdahlWidget(host) {
-  host.innerHTML = '';
-  head(host, 'Lei de Amdahl');
-  const ctl = el('div', 'ctl'); host.appendChild(ctl);
-  const f = {};
-  f.f = numField(ctl, 'fração paralelizável', '%', 99.9, compute);
-  f.P = numField(ctl, 'processadores', 'P', 100, compute);
-  const ctl2 = el('div', 'ctl'); host.appendChild(ctl2);
-  f.S = numField(ctl2, 'speedup desejado', 'inverso', 90, inverse);
-  const inv = el('div'); host.appendChild(inv);
-  const out = el('div'); host.appendChild(out); const err = el('p', 'err'); host.appendChild(err);
-  const fig = el('div'); host.appendChild(fig);
-  function inverse() {
-    const S = +f.S.value, P = +f.P.value;
-    if (!(S >= 1 && P > 1)) { inv.innerHTML = '<p class="err">Speedup ≥ 1 e P > 1.</p>'; return; }
-    if (S > P) { inv.innerHTML = '<p class="err">Com ' + P + ' processadores o speedup máximo é ' + P + '.</p>'; return; }
-    const fr = PAR.fracFor(S, P);
-    inv.innerHTML = '<p>Para ' + n(S) + '× com ' + n(P, 0) + ' processadores: 1 − 1/' + n(S) + ' = ' + n(1 - 1 / S, 6) + '; 1 − 1/' + n(P, 0) + ' = ' + n(1 - 1 / P, 6) + '; f = ' + n(1 - 1 / S, 6) + ' / ' + n(1 - 1 / P, 6) + ' = <b>' + n(fr, 6) + '</b>. Sequencial no máximo <b>' + pct(1 - fr, 3) + '</b>. <button class="btn" type="button">usar este f</button></p>';
-    inv.querySelector('button').addEventListener('click', () => { f.f.value = +(fr * 100).toFixed(6); compute(); });
-  }
-  function compute() {
-    const fr = +f.f.value / 100, P = +f.P.value;
-    if (!(fr >= 0 && fr <= 1 && P >= 1)) { err.textContent = 'Fração de 0 a 100% e P ≥ 1.'; out.innerHTML = ''; fig.innerHTML = ''; return; }
-    err.textContent = '';
-    const S = PAR.amdahl(fr, P), lim = fr < 1 ? 1 / (1 - fr) : Infinity;
-    out.innerHTML = '<div class="eq">S = 1 / ((1 − ' + n(fr, 6) + ') + ' + n(fr, 6) + ' / ' + n(P, 0) + ') = 1 / (' + n(1 - fr, 6) + ' + ' + n(fr / P, 6) + ') = ' + n(S, 3) + '</div>' +
-      readout([['speedup', n(S, 3) + '×'], ['eficiência', pct(S / P, 1), 'S / P'], ['limite (P → ∞)', lim === Infinity ? '∞' : n(lim, 1) + '×', '1 / (1 − f)']]);
-    /* chart: speedup vs P, log2 x from 1 to 1024 */
-    const W = 600, H = 240, x0 = 50, y0 = 210, pw = 530, ph = 190, maxP = 1024;
-    const yMax = Math.min(maxP, lim === Infinity ? maxP : Math.max(lim * 1.1, 4));
-    const X = p => x0 + Math.log2(p) / Math.log2(maxP) * pw, Y = s => y0 - Math.min(s, yMax) / yMax * ph;
-    let g = '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + pw) + '" y2="' + y0 + '" stroke="var(--rule-strong)"/><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + (y0 - ph) + '" stroke="var(--rule-strong)"/>';
-    for (let p = 1; p <= maxP; p *= 4) g += '<text x="' + X(p) + '" y="' + (y0 + 16) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + p + '</text>';
-    [0, 0.5, 1].forEach(t => { const s = yMax * t; g += '<text x="' + (x0 - 6) + '" y="' + (Y(s) + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + n(s, 0) + '</text>'; });
-    let d = '', dl = '';
-    for (let i = 0; i <= 100; i++) { const p = Math.pow(2, i / 100 * Math.log2(maxP)); d += (i ? ' L' : 'M') + X(p).toFixed(1) + ',' + Y(PAR.amdahl(fr, p)).toFixed(1); if (p <= yMax) dl += (dl ? ' L' : 'M') + X(p).toFixed(1) + ',' + Y(p).toFixed(1); }
-    g += '<path d="' + dl + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/><path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.4"/>';
-    if (lim !== Infinity && lim <= yMax) g += '<line x1="' + x0 + '" y1="' + Y(lim) + '" x2="' + (x0 + pw) + '" y2="' + Y(lim) + '" stroke="var(--amber)" stroke-dasharray="2 3"/><text x="' + (x0 + pw) + '" y="' + (Y(lim) - 5) + '" text-anchor="end" font-size="10" fill="var(--amber)">limite ' + n(lim, 1) + '×</text>';
-    if (P <= maxP) g += '<circle cx="' + X(P) + '" cy="' + Y(S) + '" r="5" fill="var(--accent)"/>';
-    g += '<text x="' + (x0 + pw / 2) + '" y="' + (y0 + 30) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">processadores (escala log) · tracejado = speedup linear</text>';
-    fig.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + (H + 6) + '" role="img" aria-label="Speedup em função do número de processadores"><g font-family="var(--mono)" fill="var(--ink)">' + g + '</g></svg>';
-  }
-  compute(); inverse();
-  return { load: () => { compute(); return true; } };
-}
-
-/* =====================================================================
-   Redução de soma
-   ===================================================================== */
-function reduceWidget(host) {
-  host.innerHTML = '';
-  head(host, 'Redução de soma · rodando o código');
-  let mode = 'shared';
-  const segRow = el('div'); segRow.style.marginBottom = '10px'; host.appendChild(segRow);
-  segCtl(segRow, [['shared', 'memória compartilhada (half)'], ['msg', 'passagem de mensagens']], mode, v => { mode = v; run(); }, 'Versão');
-  const ctl = el('div', 'ctl'); host.appendChild(ctl);
-  const f = {};
-  f.P = numField(ctl, 'processadores', '2 a 32', 8, run);
-  f.vals = numField(ctl, 'somas parciais', 'vazio = 1, 2, 3, …', '', run, { text: true, wide: true });
-  const st = stepper(host, k => draw(k));
-  const panel = el('div', 'step-panel'); host.appendChild(panel);
-  const cells = el('div'); host.appendChild(cells);
-  const err = el('p', 'err'); host.appendChild(err);
-  let R = null, vals = [];
-  function run() {
-    const P = Math.round(+f.P.value);
-    if (!(P >= 2 && P <= 32)) { err.textContent = 'De 2 a 32 processadores.'; R = null; panel.innerHTML = ''; cells.innerHTML = ''; return; }
-    const given = f.vals.value.trim() ? f.vals.value.split(/[\s,;]+/).filter(Boolean).map(Number) : null;
-    if (given && (given.length !== P || given.some(v => !Number.isFinite(v)))) { err.textContent = 'Dê exatamente ' + P + ' números, ou deixe vazio.'; R = null; return; }
-    err.textContent = '';
-    vals = given || Array.from({ length: P }, (_, i) => i + 1);
-    R = mode === 'shared' ? PAR.reduceShared(vals) : PAR.reduceMsg(vals);
-    st.reset(R.rounds.length + 1, 0);
-  }
-  function draw(k) {
-    if (!R) return;
-    const P = vals.length;
-    let cur = vals.slice(), dst = new Set(), src = new Set(), done = new Set(), text = '', sub = '';
-    if (k === 0) { text = 'Cada processador já tem sua soma parcial sum[Pn].'; sub = mode === 'shared' ? 'half = ' + P : 'limit = ' + P + ', half = ' + P; }
-    else {
-      const r = R.rounds[k - 1];
-      cur = r.after;
-      if (mode === 'shared') {
-        sub = 'synch(); half era ' + r.halfBefore + (r.odd ? ' (ímpar: P0 soma sum[' + r.odd[1] + '])' : ' (par)') + '; half = ' + r.half;
-        text = (r.odd ? 'P0: sum[0] += sum[' + r.odd[1] + '] (' + r.odd[2] + ' + ' + r.odd[3] + '). ' : '') + r.ops.map(o => 'P' + o[0] + ': sum[' + o[0] + '] += sum[' + o[1] + ']').join(' · ');
-        r.ops.forEach(o => { dst.add(o[0]); src.add(o[1]); }); if (r.odd) { dst.add(0); src.add(r.odd[1]); }
-        for (let i = r.half; i < P; i++) if (!src.has(i)) done.add(i);
-      } else {
-        sub = 'half = ' + r.half + ', limit = ' + r.limit + ' → depois limit = ' + r.half;
-        text = r.sends.map(s => 'P' + s[0] + ' send(P' + s[1] + ', ' + s[2] + ')').join(' · ') + (r.idle.length ? ' · sem par nesta rodada: ' + r.idle.map(x => 'P' + x).join(', ') : '');
-        r.sends.forEach(s => { src.add(s[0]); dst.add(s[1]); });
-        for (let i = r.limit; i < P; i++) done.add(i);
-      }
-    }
-    panel.innerHTML = '<div class="sp-h">' + (k === 0 ? 'início' : 'rodada ' + k + ' de ' + R.rounds.length) + ' · ' + esc(sub) + '</div><p class="sp-p">' + esc(text) + '</p>' + (k === R.rounds.length ? '<p class="sp-p"><b>sum[0] = ' + R.total + '</b> (soma direta: ' + vals.reduce((a, b) => a + b, 0) + ') · ' + R.rounds.length + ' rodadas para ' + P + ' processadores</p>' : '');
-    cells.innerHTML = '<div class="cells">' + cur.map((v, i) => '<span class="' + (dst.has(i) ? 'dst' : src.has(i) ? 'src' : done.has(i) ? 'done' : '') + '">' + v + '<small>P' + i + '</small></span>').join('') + '</div><p class="kbd-note">verde = recebe/soma · amarelo = é lido/envia · apagado = já saiu da redução</p>';
-  }
-  run();
-  return { load: () => { run(); return true; } };
-}
-
-/* =====================================================================
-   Multithreading
-   ===================================================================== */
-function mtWidget(host) {
-  host.innerHTML = '';
-  head(host, 'Multithreading · vagas de emissão');
-  const p = LIB.MT[0], f = {};
-  const ctl = el('div', 'ctl'); host.appendChild(ctl);
-  f.t = p.threads.map((s, i) => numField(ctl, 'thread ' + 'ABCD'[i], 'grupos e sN', s, draw, { text: true, wide: true }));
-  const ctl2 = el('div', 'ctl'); host.appendChild(ctl2);
-  f.w = numField(ctl2, 'largura de emissão', 'vias', 4, draw);
-  f.c = numField(ctl2, 'ciclos mostrados', '', 14, draw);
-  const out = el('div'); host.appendChild(out); const err = el('p', 'err'); host.appendChild(err);
-  function draw() {
-    const th = f.t.map(i => i.value);
-    const w = Math.round(+f.w.value), C = Math.round(+f.c.value);
-    if (!(w >= 1 && w <= 8 && C >= 4 && C <= 40)) { err.textContent = 'Largura de 1 a 8; de 4 a 40 ciclos.'; out.innerHTML = ''; return; }
-    const bad = th.find(s => !/^\s*((\d+|s\d+)[\s,]*)*$/i.test(s) || PAR.parseThread(s).some(t => t.n != null && !(t.n >= 1 && t.n <= w)));
-    if (bad != null) { err.textContent = 'Cada thread: números de 1 a ' + w + ' (instruções que saem juntas) e sN (espera de N ciclos), separados por espaço.'; out.innerHTML = ''; return; }
-    err.textContent = '';
-    const modes = [['none', 'superescalar sem MT'], ['coarse', 'granulação grossa'], ['fine', 'granulação fina'], ['smt', 'SMT']];
-    let h = '<div class="mtkey">' + ['A', 'B', 'C', 'D'].map((t, i) => '<span><i class="t' + i + '" style="background:var(' + ['--accent', '--amber', '--blue', '--danger'][i] + ')"></i>thread ' + t + '</span>').join('') + '<span>cinza = vaga vazia · cada linha é um ciclo</span></div><div class="mtgrid">';
-    modes.forEach(([m, t]) => {
-      const r = PAR.mt(th, m, { width: w, cycles: C });
-      h += '<div><h4>' + t + '</h4><div class="mtcol" style="--w:' + w + '">' + r.grid.map(row => '<div class="mtrow">' + Array.from({ length: w }, (_, i) => '<span' + (row[i] != null ? ' class="t' + row[i] + '"' : '') + '></span>').join('') + '</div>').join('') + '</div><p class="kbd-note">' + r.used + ' de ' + r.slots + ' vagas (' + pct(r.util, 0) + ')</p></div>';
-    });
-    out.innerHTML = h + '</div>';
-  }
-  draw();
-  return { load: () => { draw(); return true; } };
-}
-
-/* =====================================================================
-   Topologias
-   ===================================================================== */
-function topoWidget(host) {
-  host.innerHTML = '';
-  head(host, 'Redes de interconexão');
-  const ctl = el('div', 'ctl'); host.appendChild(ctl);
-  const N = numField(ctl, 'nós', 'N', 16, draw);
-  const out = el('div'); host.appendChild(out); const err = el('p', 'err'); host.appendChild(err);
-  function draw() {
-    const k = Math.round(+N.value);
-    if (!(k >= 2 && k <= 4096)) { err.textContent = 'De 2 a 4096 nós.'; out.innerHTML = ''; return; }
-    err.textContent = '';
-    const rows = [['bus', 'barramento'], ['ring', 'anel'], ['mesh', 'malha 2D (√N × √N)'], ['cube', 'n-cubo (log₂ N dimensões)'], ['full', 'totalmente conectada']];
-    out.innerHTML = '<div class="tbl"><table><thead><tr><th>topologia</th><th class="r">enlaces</th><th class="r">diâmetro</th><th class="r">bisseção</th></tr></thead><tbody>' +
-      rows.map(([id, t]) => { const r = PAR.topology(id, k); return '<tr><td>' + t + (r.note && !r.ok ? ' <span class="kind">(' + r.note + ')</span>' : '') + '</td>' + (r.ok ? '<td class="r">' + n(r.links, 0) + '</td><td class="r">' + r.diameter + '</td><td class="r">' + n(r.bisection, 0) + '</td>' : '<td class="r">—</td><td class="r">—</td><td class="r">—</td>') + '</tr>'; }).join('') +
-      '</tbody></table></div><p class="kbd-note">enlaces de rede entre nós (sem contar os enlaces nó ↔ switch) · diâmetro = maior distância em saltos · bisseção = enlaces cortados ao dividir em duas metades</p>';
-  }
-  draw();
-  return { load: () => { draw(); return true; } };
-}
-
-/* =====================================================================
-   Roofline
-   ===================================================================== */
-function rooflineWidget(host) {
-  host.innerHTML = '';
-  head(host, 'Roofline');
-  presetRow(host, LIB.ROOF, id => load(id));
-  const ctl = el('div', 'ctl'); host.appendChild(ctl);
-  const f = {};
-  f.peak = numField(ctl, 'pico de ponto flutuante', 'GFLOPs/s', 16, draw);
-  f.bw = numField(ctl, 'banda de pico', 'GB/s', 16, draw);
-  f.k = numField(ctl, 'intensidade dos kernels', 'FLOPs/byte, vírgula', '0.5, 4', draw, { text: true, wide: true });
-  const src = el('p', 'src'); host.appendChild(src);
-  const fig = el('div'); host.appendChild(fig);
-  const out = el('div'); host.appendChild(out); const err = el('p', 'err'); host.appendChild(err);
-  function load(id) {
-    const p = LIB.ROOF.find(x => x.id === id); if (!p) return false;
-    f.peak.value = p.peak; f.bw.value = p.bw; f.k.value = p.kernels.join(', '); src.textContent = p.name + ' · ' + p.src; draw(); return true;
-  }
-  function draw() {
-    const peak = +f.peak.value, bw = +f.bw.value;
-    const ks = f.k.value.split(/[\s,;]+/).filter(Boolean).map(s => +s.replace(',', '.'));
-    if (!(peak > 0 && bw > 0) || ks.some(x => !(x > 0))) { err.textContent = 'Pico, banda e intensidades > 0 (use ponto ou vírgula entre números: 0.5, 4).'; out.innerHTML = ''; fig.innerHTML = ''; return; }
-    err.textContent = '';
-    const ridge = peak / bw;
-    const W = 600, H = 260, x0 = 55, y0 = 225, pw = 520, ph = 205;
-    const xmin = 1 / 8, xmax = Math.max(32, ridge * 4, ...ks.map(x => x * 2));
-    const ymin = Math.min(0.5, bw * xmin), ymax = peak * 4;
-    const lx = v => Math.log2(v);
-    const X = v => x0 + (lx(v) - lx(xmin)) / (lx(xmax) - lx(xmin)) * pw, Y = v => y0 - (lx(v) - lx(ymin)) / (lx(ymax) - lx(ymin)) * ph;
-    let g = '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + pw) + '" y2="' + y0 + '" stroke="var(--rule-strong)"/><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + (y0 - ph) + '" stroke="var(--rule-strong)"/>';
-    for (let v = xmin; v <= xmax + 1e-9; v *= 2) g += '<text x="' + X(v) + '" y="' + (y0 + 14) + '" text-anchor="middle" font-size="9.5" fill="var(--muted)">' + (v < 1 ? '1/' + Math.round(1 / v) : v) + '</text>';
-    for (let v = Math.pow(2, Math.ceil(lx(ymin))); v <= ymax; v *= 2) g += '<text x="' + (x0 - 6) + '" y="' + (Y(v) + 3) + '" text-anchor="end" font-size="9.5" fill="var(--muted)">' + (v < 1 ? n(v, 2) : v) + '</text>';
-    const xr = Math.max(xmin, Math.min(xmax, ridge));
-    g += '<path d="M' + X(xmin) + ',' + Y(bw * xmin) + ' L' + X(xr) + ',' + Y(Math.min(peak, bw * xr)) + ' L' + X(xmax) + ',' + Y(peak) + '" fill="none" stroke="var(--accent)" stroke-width="2.6"/>';
-    g += '<line x1="' + X(xr) + '" y1="' + Y(peak) + '" x2="' + X(xr) + '" y2="' + y0 + '" stroke="var(--amber)" stroke-dasharray="3 3"/><text x="' + (X(xr) + 4) + '" y="' + (Y(peak) - 6) + '" font-size="10" fill="var(--amber)">cumeeira = ' + n(ridge, 2) + '</text>';
-    ks.forEach((ai, i) => { const r = PAR.roofline(peak, bw, ai); g += '<line x1="' + X(ai) + '" y1="' + y0 + '" x2="' + X(ai) + '" y2="' + Y(r.att) + '" stroke="var(--muted)" stroke-dasharray="2 3"/><circle cx="' + X(ai) + '" cy="' + Y(r.att) + '" r="5" fill="var(--danger)"/><text x="' + (X(ai) + 6) + '" y="' + (Y(r.att) + 14) + '" font-size="10">k' + (i + 1) + '</text>'; });
-    g += '<text x="' + (x0 + pw / 2) + '" y="' + (y0 + 30) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">intensidade aritmética (FLOPs/byte, log)</text><text x="12" y="' + (y0 - ph / 2) + '" font-size="10.5" fill="var(--muted)" transform="rotate(-90 12 ' + (y0 - ph / 2) + ')" text-anchor="middle">GFLOPs/s (log)</text>';
-    fig.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + (H + 10) + '" role="img" aria-label="Roofline: rampa da memória e teto do processador"><g font-family="var(--mono)" fill="var(--ink)">' + g + '</g></svg>';
-    out.innerHTML = '<div class="tbl"><table><thead><tr><th>kernel</th><th>intensidade</th><th>banda × intensidade</th><th>atingível</th><th>limitado por</th></tr></thead><tbody>' +
-      ks.map((ai, i) => { const r = PAR.roofline(peak, bw, ai); return '<tr><td>k' + (i + 1) + '</td><td>' + n(ai) + '</td><td>' + n(bw) + ' × ' + n(ai) + ' = ' + n(r.mem) + '</td><td><b>' + n(r.att) + '</b> GFLOPs/s</td><td>' + r.bound + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  }
-  load(host.dataset.preset || 'x2');
-  return { load };
-}
-
 /* ---------- mount ---------- */
 mount('addrTool', addrWidget);
 mount('simTool', simWidget);
@@ -3677,11 +3077,6 @@ mount('busBlockTool', busBlockWidget);
 mount('ioTool', ioWidget);
 mount('dmaModesTool', dmaModesWidget);
 mount('dmaTool', dmaWidget);
-mount('amdahlTool', amdahlWidget);
-mount('reduceTool', reduceWidget);
-mount('mtTool', mtWidget);
-mount('topoTool', topoWidget);
-mount('rooflineTool', rooflineWidget);
 
 /* ---------- deep links: the data-load attribute is "widget id:preset id" ---------- */
 document.addEventListener('click', e => {
