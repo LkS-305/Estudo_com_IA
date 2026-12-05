@@ -553,7 +553,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   <section class="sub" id="start--ordem" data-nav="Ordem de estudo">
     <div class="sub-head"><h2>Ordem de estudo</h2></div>
     <ol class="plain">
-      <li><a href="#mem--direta">Cache mapeada diretamente</a> e <a href="#mem--endereco">divisão do endereço</a>: tudo o resto do cap. 5 usa tag, índice e offset. Faça o <a href="#mem--exemplo">exemplo 22, 26, 22…</a> no simulador até sair sem olhar.</li>
+      <li><a href="#mem--direta">Cache mapeada diretamente</a> e <a href="#mem--endereco">divisão do endereço</a>: tudo o resto do cap. 5 usa tag, índice e offset. Faça o <a href="#mem--exemplo">exemplo 22, 26, 22…</a> no simulador até sair sem olhar. Para ver para que serve cada campo, abra a <a href="divisao_de_bits.html">página da divisão dos bits</a>.</li>
       <li><a href="#mem--assoc">Associatividade e LRU</a> e a <a href="#p3ant--q3a">Q3a</a>. Depois os <a href="#mem--3c">3 Cs</a>.</li>
       <li><a href="#mem--cpi">Desempenho da cache (CPI real)</a>, <a href="#mem--multi">caches multinível</a> e a <a href="#p3ant--q4">Q4</a>. Decore a forma: CPI = base + miss L1 × pen. L2 + miss global × pen. memória.</li>
       <li><a href="#mem--dram">Memória principal (65 / 17 / 20 ciclos)</a>: o mesmo raciocínio de "endereço + acesso + transferência" volta no cap. 6.</li>
@@ -616,7 +616,8 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 <span class="d">│   │   ├──</span> <a href="#f-res6">capitulo6_resumo.md</a> · <a href="#f-ex6">capitulo6_exercicios.md</a>
 <span class="d">│   │   ├──</span> capitulo7_resumo.md · capitulo7_exercicios.md       <span class="d">não cai na P3</span>
 <span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
-<span class="d">│   └──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno</span>
+<span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno</span>
+<span class="d">│   └──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">a divisão do endereço, visual</span>
 <span class="d">└──</span> Tarefa_Paralelismo/
     <span class="d">└──</span> <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">paralelismo_estudo_dirigido.html</a>       <span class="d">o cap. 7, como tarefa à parte</span></div>
     <p>O que a P1 e a P2 já cobriram (desempenho e CPI, pipeline, exceções) está nos cadernos <a href="../P1/arquitetura_notebook.html">da P1</a> e <a href="../P2/arquitetura_notebook_p2.html">da P2</a>.</p>
@@ -697,6 +698,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   <section class="sub" id="mem--endereco" data-nav="Divisão do endereço e blocos grandes">
     <div class="sub-head"><h2>Divisão do endereço e blocos grandes</h2><span class="chip slides">exemplo dos slides</span><span class="chip ext">tem extra do livro</span></div>
     <p class="src">slides 15–18 · livro §5.3, p. 388–391 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 1 e 4</p>
+    <div class="note"><b class="t">Página visual</b><p>A <a href="divisao_de_bits.html">página da divisão dos bits</a> mostra cada campo do endereço colorido, o que ele faz na cache e a memória virtual cortando o mesmo endereço duas vezes, com os exemplos dos slides carregados.</p></div>
     <p>Do bit menos significativo para o mais significativo:</p>
     <ul class="plain"><li>offset do byte = log₂(bytes/palavra) (só com endereço de byte)</li><li>offset da palavra = log₂(palavras/bloco)</li><li>índice = log₂(nº de conjuntos), e nº de conjuntos = blocos / vias</li><li>tag = o resto</li></ul>
     <p>Com blocos de várias palavras: <b>endereço do bloco = ⌊endereço / tamanho do bloco⌋</b> (tamanho em palavras se o endereço é de palavra, em bytes se é de byte). Total de bits da cache = linhas × (bits de dado + bits de tag + 1 de validade).</p>
@@ -785,7 +787,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="mem--vm" data-exam="#p3ant--q3b" data-nav="Memória virtual">
     <div class="sub-head"><h2>Memória virtual</h2></div>
-    <p class="src">slides 55–61 · livro §5.7, p. 427–437 · <a href="#f-res5">capitulo5_resumo.md</a> §5 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 8</p>
+    <p class="src">slides 55–61 · livro §5.7, p. 427–437 · <a href="#f-res5">capitulo5_resumo.md</a> §5 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 8 · <a href="divisao_de_bits.html#vm">VPN, PPN e cache, bit a bit</a></p>
     <p>A memória principal vira uma "cache" do disco, gerenciada pela CPU (hardware) e pelo sistema operacional. Cada programa tem seu espaço de endereços virtual, protegido dos outros. O "bloco" se chama <b>página</b> e o "miss" se chama <b>page fault</b>.</p>
     <div class="eq">endereço virtual = [ nº da página virtual (VPN) | offset ] → tabela de páginas → [ nº da página física (PPN) | offset ]</div>
     <ul class="plain">

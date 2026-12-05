@@ -18,7 +18,8 @@ Estudo_com_IA/
 │   ├── P2/
 │   │   └── arquitetura_notebook_p2.html
 │   ├── P3/
-│   │   └── arquitetura_notebook_p3.html
+│   │   ├── arquitetura_notebook_p3.html
+│   │   └── divisao_de_bits.html
 │   └── Tarefa_Paralelismo/
 │       └── paralelismo_estudo_dirigido.html
 ├── Automatos/
@@ -44,6 +45,8 @@ Estudo_com_IA/
 
 A P3 de Arquitetura cobre os caps. 5 e 6 dos slides (hierarquia de memória e E/S) e é guiada pelos exemplos
 dos slides, já que a prova segue os slides e não o livro; o que vem só do livro fica marcado como extra.
+`divisao_de_bits.html` mostra visualmente como o endereço se divide em tag, índice e offsets (e em VPN, PPN e
+offset na memória virtual), para que serve cada campo e onde o acesso cai na cache, com os exemplos dos slides.
 O paralelismo (cap. 7) não cai na P3: virou uma tarefa à parte, em `Tarefa_Paralelismo/`. Mantenha `P3/` e
 `Tarefa_Paralelismo/` lado a lado para o link entre os dois cadernos funcionar.
 

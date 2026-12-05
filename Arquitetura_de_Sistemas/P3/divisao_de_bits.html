@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitetura · P3 · Divisão dos bits do endereço</title>
+<meta name="description" content="Visualização da divisão do endereço em tag, índice e offsets na cache e em VPN, PPN e offset na memória virtual, com os exemplos dos slides do cap. 5.">
+<script>
+  (function () { try { var t = localStorage.getItem('arqp3bits-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
+<style>
+:root{
+  --bg:#F7F6F2; --surface:#FFFFFF; --surface-2:#EFEDE6; --ink:#1D2125; --ink-2:#3E444A; --muted:#6A7178;
+  --rule:#DDD9CF; --rule-strong:#B9B3A6; --accent:#17666B; --accent-soft:#D6ECEB;
+  --ok:#2F6B3A; --ok-soft:#DCEEDC; --danger:#A3362B; --danger-soft:#F6DCD7;
+  /* field colours: one per address field */
+  --f-tag:#2E5E8F;   --f-tag-soft:#DCE6F1;
+  --f-idx:#17666B;   --f-idx-soft:#D3EBE9;
+  --f-word:#8F5C0E;  --f-word-soft:#F5E6CA;
+  --f-byte:#6B4C9A;  --f-byte-soft:#E7DEF3;
+  --f-vpn:#9A3E5C;   --f-vpn-soft:#F4DCE4;
+  --f-ppn:#2F6B3A;   --f-ppn-soft:#DCEEDC;
+  --f-poff:#56606A;  --f-poff-soft:#E4E7EA;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Liberation Mono", monospace;
+}
+:root[data-theme="dark"]{
+  --bg:#14171A; --surface:#1B1F23; --surface-2:#242A30; --ink:#E8E6E1; --ink-2:#C9C6BF; --muted:#9AA1A8;
+  --rule:#2F363D; --rule-strong:#4A535C; --accent:#5FC2BE; --accent-soft:#12312F;
+  --ok:#7CC98A; --ok-soft:#173222; --danger:#F08A7E; --danger-soft:#3A1D1A;
+  --f-tag:#86B4E0;  --f-tag-soft:#1A2A3A;
+  --f-idx:#5FC2BE;  --f-idx-soft:#12312F;
+  --f-word:#E4AB52; --f-word-soft:#3A2B12;
+  --f-byte:#B79BE0; --f-byte-soft:#2A2238;
+  --f-vpn:#E58AA8;  --f-vpn-soft:#3A1C27;
+  --f-ppn:#7CC98A;  --f-ppn-soft:#173222;
+  --f-poff:#A9B3BC; --f-poff-soft:#2A3036;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171A; --surface:#1B1F23; --surface-2:#242A30; --ink:#E8E6E1; --ink-2:#C9C6BF; --muted:#9AA1A8;
+    --rule:#2F363D; --rule-strong:#4A535C; --accent:#5FC2BE; --accent-soft:#12312F;
+    --ok:#7CC98A; --ok-soft:#173222; --danger:#F08A7E; --danger-soft:#3A1D1A;
+    --f-tag:#86B4E0;  --f-tag-soft:#1A2A3A;
+    --f-idx:#5FC2BE;  --f-idx-soft:#12312F;
+    --f-word:#E4AB52; --f-word-soft:#3A2B12;
+    --f-byte:#B79BE0; --f-byte-soft:#2A2238;
+    --f-vpn:#E58AA8;  --f-vpn-soft:#3A1C27;
+    --f-ppn:#7CC98A;  --f-ppn-soft:#173222;
+    --f-poff:#A9B3BC; --f-poff-soft:#2A3036;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top-in .brand{font:600 13px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.top-in nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.top-in nav a{font:500 13px var(--sans);text-decoration:none;color:var(--ink-2);padding:4px 9px;border-radius:6px}
+.top-in nav a:hover{background:var(--surface-2)}
+.iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 10px;font:500 13px var(--sans);cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+.lead{font-size:17.5px;color:var(--ink-2);max-width:820px}
+section.block{margin-top:40px;padding-top:8px}
+.src{font:12.5px var(--mono);color:var(--muted);margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.note{padding:12px 16px;border-radius:8px;background:var(--surface-2);margin:12px 0;font-size:15px}
+.note b.t{display:block;font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;color:var(--accent)}
+.note.ext{background:transparent;border:1.5px dashed var(--rule-strong)}
+.note.ext b.t{color:var(--muted)}
+.note.warn{background:var(--f-word-soft)} .note.warn b.t{color:var(--f-word)}
+
+/* presets */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.chipbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 11px;font:500 13px var(--sans);cursor:pointer}
+.chipbtn:hover{border-color:var(--accent)}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.chipbtn.ext{border-style:dashed;color:var(--muted)}
+.chipbtn.ext.on{color:var(--bg);background:var(--muted);border-color:var(--muted)}
+.plabel{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin:14px 0 6px}
+.ctl label{display:flex;flex-direction:column;gap:3px;font:500 12.5px var(--sans);color:var(--muted)}
+.ctl input,.ctl select{font:14px var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--rule-strong);border-radius:6px;padding:6px 8px;min-width:90px}
+.ctl input.wide{min-width:280px;width:100%}
+.ctl label.grow{flex:1 1 300px}
+.seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink-2);font:500 13px var(--sans);padding:6px 11px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule-strong)}
+.seg button.on{background:var(--accent);color:var(--bg)}
+.btn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:6px;padding:6px 12px;font:500 13.5px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.err{color:var(--danger);font-weight:600;margin:6px 0}
+
+/* the bit strip */
+.stripwrap{overflow-x:auto;padding:6px 2px 4px;margin:10px 0}
+.strip{display:inline-flex;gap:6px;align-items:flex-start}
+.fgrp{display:flex;flex-direction:column;align-items:stretch;transition:opacity .15s}
+.fgrp .nums{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);padding:0 1px;min-height:15px}
+.fgrp .cells{display:flex;box-shadow:inset 0 0 0 2px var(--fc);border-radius:6px;overflow:hidden;background:var(--fs)}
+.fgrp .cells span{width:22px;height:32px;display:flex;align-items:center;justify-content:center;font:600 15px var(--mono);color:var(--fc)}
+.fgrp .cells span+span{box-shadow:inset 1px 0 0 color-mix(in srgb, var(--fc) 30%, transparent)}
+.fgrp .cells span.fix{box-shadow:inset 0 -5px 0 var(--f-poff)}
+.vmrow .strip{gap:0}
+.vmrow .fgrp+.fgrp .cells{border-top-left-radius:0;border-bottom-left-radius:0}
+.vmrow .fgrp:not(:last-child) .cells{border-top-right-radius:0;border-bottom-right-radius:0}
+.fgrp.fx-pad .cells,.fgrp.fx-pad .cells span{box-shadow:none;background:transparent}
+.fgrp .brace{margin-top:4px;border-top:2px solid var(--fc);text-align:center;padding-top:3px}
+.fgrp .brace b{display:block;font:700 13px var(--sans);color:var(--fc)}
+.fgrp .brace small{display:block;font:12px var(--mono);color:var(--muted)}
+.fgrp .brace i{display:block;font:normal 12.5px var(--mono);color:var(--ink)}
+.strip.focus .fgrp{opacity:.3}
+.strip.focus .fgrp.hl{opacity:1}
+.fx-tag{--fc:var(--f-tag);--fs:var(--f-tag-soft)}
+.fx-idx{--fc:var(--f-idx);--fs:var(--f-idx-soft)}
+.fx-word{--fc:var(--f-word);--fs:var(--f-word-soft)}
+.fx-byte{--fc:var(--f-byte);--fs:var(--f-byte-soft)}
+.fx-vpn{--fc:var(--f-vpn);--fs:var(--f-vpn-soft)}
+.fx-ppn{--fc:var(--f-ppn);--fs:var(--f-ppn-soft)}
+.fx-poff{--fc:var(--f-poff);--fs:var(--f-poff-soft)}
+.fx-pad{--fc:var(--rule);--fs:transparent}
+.fgrp.zero .cells{box-shadow:none;border:2px dashed var(--fc);background:transparent}
+.fgrp.zero .cells span{width:auto;padding:0 8px;font:500 12px var(--sans);color:var(--muted)}
+
+/* field cards */
+.fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.fcard{border:1px solid var(--rule);border-left:5px solid var(--fc);border-radius:8px;padding:10px 12px;background:var(--surface);cursor:default}
+.fcard.zero{opacity:.65;border-left-style:dashed}
+.fcard h4{margin:0;font-size:15px;color:var(--fc)}
+.fcard .q{font-size:14px;margin:4px 0 6px;color:var(--ink)}
+.fcard .calc{font:12.5px var(--mono);color:var(--ink-2);margin:0}
+.fcard .val{font:13px var(--mono);margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--rule);overflow-wrap:anywhere}
+.fcard .use{font-size:13px;color:var(--muted);margin:6px 0 0}
+
+/* derivation */
+ol.steps{margin:8px 0;padding-left:22px;font-size:15px}
+ol.steps li{margin:3px 0}
+ol.steps code{background:var(--surface-2);padding:1px 5px;border-radius:4px}
+
+/* cache drawing */
+.cachewrap{overflow-x:auto;margin:10px 0}
+table.cache{border-collapse:separate;border-spacing:0;font:13px var(--mono)}
+table.cache th{font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;text-align:center;white-space:nowrap}
+table.cache th.way{border-bottom:2px solid var(--rule-strong)}
+table.cache td{padding:0;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.cache td.set{padding:4px 10px 4px 4px;text-align:right;color:var(--muted)}
+table.cache td.cell{padding:4px 7px;text-align:center;border-left:1px solid var(--rule)}
+table.cache td.cell.v0{color:var(--muted)}
+table.cache td.gap{border-left:12px solid var(--bg)}
+table.cache tr.sel td{background:var(--f-idx-soft)}
+table.cache tr.sel td.set{color:var(--f-idx);font-weight:700}
+table.cache td.tagc{color:var(--f-tag)}
+table.cache td.hit{background:var(--ok-soft)!important;font-weight:700}
+table.cache td.fill{background:var(--f-word-soft)!important}
+table.cache td.wsel{outline:2px solid var(--f-word);outline-offset:-2px;font-weight:700}
+table.cache tr.dots td{color:var(--muted);text-align:center;border-bottom:0}
+table.cache td.arrow{padding:4px 8px;color:var(--f-idx);font-weight:700;border-bottom:0;background:transparent!important}
+.words{display:flex;gap:2px;justify-content:center}
+.words s{display:inline-block;text-decoration:none;min-width:14px;padding:0 3px;border:1px solid var(--rule);border-radius:3px;font-size:11px;color:var(--muted)}
+.words s.on{border-color:var(--f-word);color:var(--f-word);font-weight:700;background:var(--f-word-soft)}
+.cmp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cmp div{border:1px solid var(--rule);border-radius:8px;padding:6px 10px;font:13px var(--mono);background:var(--surface)}
+.cmp div.yes{border-color:var(--ok);background:var(--ok-soft)}
+.cmp div.no{border-color:var(--rule-strong)}
+.verdict{padding:10px 14px;border-radius:8px;margin:10px 0;font-size:15px}
+.verdict.hit{background:var(--ok-soft);border:1px solid var(--ok)}
+.verdict.miss{background:var(--danger-soft);border:1px solid var(--danger)}
+.verdict b.t{font:700 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;margin-right:8px}
+.verdict.hit b.t{color:var(--ok)} .verdict.miss b.t{color:var(--danger)}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.stepper .pos{font:13px var(--mono);color:var(--muted);margin-left:6px}
+
+/* access log */
+.tbl{overflow-x:auto}
+table.log{border-collapse:collapse;font-size:14px;margin:8px 0;min-width:560px}
+table.log th,table.log td{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
+table.log th{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.log tr.cur td{background:var(--surface-2)}
+table.log tr{cursor:pointer}
+.bits{font:13px var(--mono);white-space:nowrap}
+.bits span{padding:0 1px}
+.bits .b-tag{color:var(--f-tag)} .bits .b-idx{color:var(--f-idx)} .bits .b-word{color:var(--f-word)} .bits .b-byte{color:var(--f-byte)}
+.hm-h{color:var(--ok);font-weight:700} .hm-m{color:var(--danger);font-weight:700}
+
+/* static reference table */
+table.ref{border-collapse:collapse;width:100%;font-size:14.5px}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+table.ref th{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.ref td:first-child{white-space:nowrap}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--fc);margin-right:6px;vertical-align:-1px}
+
+/* VM flow */
+.vmflow{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.vmrow{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.vmrow .lab{width:150px;flex:none;font:600 13px var(--sans);color:var(--ink-2);text-align:right}
+.vmrow .lab small{display:block;font:12px var(--mono);color:var(--muted);font-weight:400}
+.vmarrow{display:flex;align-items:center;gap:12px}
+.vmarrow .lab{width:150px;flex:none}
+.xlate{border:1px dashed var(--f-vpn);border-radius:8px;padding:6px 12px;font:13px var(--mono);background:var(--surface)}
+.vmscroll{overflow-x:auto;padding-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:2px}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.rule{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--surface)}
+.rule h4{margin:0 0 4px;font-size:15px}
+.rule p{margin:4px 0;font-size:14px}
+.rule .delta{font:13px var(--mono);color:var(--ink-2);margin-top:6px;min-height:1.4em}
+.delta .up{color:var(--ok);font-weight:700} .delta .down{color:var(--danger);font-weight:700}
+
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13.5px}
+@media (max-width:640px){
+  h1{font-size:24px} .lead{font-size:16px}
+  .vmrow .lab,.vmarrow .lab{width:92px;font-size:12px}
+  .top-in nav{margin-left:0}
+  header.top{position:static}
+  .fgrp .cells span{width:13px;height:26px;font-size:12px}
+  .fgrp .nums{font-size:9.5px}
+  .strip{gap:4px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <span class="brand">Arquitetura · P3</span>
+  <nav>
+    <a href="#divisor">Divisor</a><a href="#campos">Para que serve</a><a href="#vm">Memória virtual</a><a href="#regras">Regras</a>
+    <a href="arquitetura_notebook_p3.html#mem--endereco">↩ caderno</a>
+  </nav>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
+</div></header>
+
+<main>
+  <p class="eyebrow">Hierarquia de memória · cap. 5 dos slides</p>
+  <h1>A divisão dos bits do endereço</h1>
+  <p class="lead">A cache não olha o endereço como um número só: ela o corta em pedaços, e cada pedaço responde a uma pergunta. Os bits de baixo dizem <b>onde dentro do bloco</b>, os do meio dizem <b>em que linha (ou conjunto) procurar</b> e os de cima, a <b>tag</b>, confirmam <b>se o bloco que está lá é mesmo o pedido</b>. Escolha um exemplo dos slides, troque o endereço e veja cada bit ir para o seu lugar.</p>
+
+  <div class="note warn"><b class="t">Palavra ou byte?</b><p>Nos slides 6, 9–14 e 16–17 e na P3 anterior o professor usa <b>endereço de palavra</b>: não existe offset do byte. Nos slides 17 (a divisão 22/6/2/2), 24 (FastMATH), 38 e 78 o desenho é de endereço de <b>byte</b> de 32 bits, com 2 bits de offset do byte. Antes de dividir, escreva qual dos dois o enunciado usa.</p></div>
+
+  <!-- ================= DIVISOR ================= -->
+  <section class="block" id="divisor">
+    <h2>1 · O divisor de endereço</h2>
+    <p class="src">slides 6–8, 15–17, 22–24, 38–44 e 78 do cap. 5 · P3 anterior, Q3a e Q3b</p>
+    <div class="card">
+      <div class="plabel">exemplos dos slides e da prova</div>
+      <div class="presets" id="presetsMain"></div>
+      <div class="plabel">fora dos slides</div>
+      <div class="presets" id="presetsExt"></div>
+
+      <div class="ctl">
+        <label>endereço de
+          <span class="seg" id="unitSeg"><button type="button" data-v="word">palavra</button><button type="button" data-v="byte">byte</button></span>
+        </label>
+        <label>bits do endereço<input id="inBits" type="number" min="2" max="32" step="1"></label>
+        <label>palavras por bloco<select id="inWpb"></select></label>
+        <label>nº de blocos (linhas)<select id="inBlocks"></select></label>
+        <label>associatividade<select id="inWays"></select></label>
+      </div>
+      <div class="ctl">
+        <label class="grow">endereços acessados, em ordem (decimal, 0x… ou 0b…)<input id="inSeq" class="wide" type="text" spellcheck="false"></label>
+      </div>
+      <div class="err" id="errMain" role="alert"></div>
+      <div class="stepper">
+        <button class="btn" type="button" id="bFirst">⏮</button>
+        <button class="btn" type="button" id="bPrev">◀ anterior</button>
+        <button class="btn" type="button" id="bNext">próximo ▶</button>
+        <button class="btn" type="button" id="bLast">⏭</button>
+        <span class="pos" id="stepPos"></span>
+      </div>
+    </div>
+
+    <h3 id="curTitle">O endereço, bit a bit</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0">Passe o mouse (ou toque) num campo para destacá-lo. Os números em cima são as posições dos bits, como nos slides 17 e 38.</p>
+    <div class="stripwrap"><div class="strip" id="stripMain"></div></div>
+
+    <div class="fcards" id="cardsMain"></div>
+
+    <h3>As contas, como se escreve na prova</h3>
+    <ol class="steps" id="stepsMain"></ol>
+
+    <h3>Na cache</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0">O <b style="color:var(--f-idx)">índice</b> escolhe a linha (conjunto). Em cada via do conjunto, o <b style="color:var(--f-tag)">tag</b> guardado é comparado com o do endereço, junto com o bit de validade V. O <b style="color:var(--f-word)">offset da palavra</b> escolhe a palavra dentro do bloco.</p>
+    <div class="cmp" id="cmpMain"></div>
+    <div id="verdictMain"></div>
+    <div class="cachewrap" id="cacheMain"></div>
+
+    <h3>Todos os acessos</h3>
+    <div class="tbl"><table class="log" id="logMain"></table></div>
+  </section>
+
+  <!-- ================= CAMPOS ================= -->
+  <section class="block" id="campos">
+    <h2>2 · Para que serve cada campo</h2>
+    <p class="src">slides 7–8 (tag e validade), 15–17 (subdivisão do endereço), 38 (associativas), 74 (localizando um bloco)</p>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>campo</th><th>pergunta que responde</th><th>tamanho</th><th>o hardware que usa</th></tr></thead>
+      <tbody>
+        <tr class="fx-byte"><td><span class="dot"></span><b>offset do byte</b></td><td>Qual byte dentro da palavra?</td><td>log₂(bytes por palavra) = 2 bits com palavra de 32 bits; <b>0 bits</b> se o endereço é de palavra</td><td>A cache entrega a palavra inteira; esses bits só importam para <code>lb</code>/<code>sb</code>.</td></tr>
+        <tr class="fx-word"><td><span class="dot"></span><b>offset da palavra</b></td><td>Qual palavra dentro do bloco?</td><td>log₂(palavras por bloco); 0 bits com bloco de 1 palavra</td><td>O <b>multiplexador</b> que escolhe uma das palavras do bloco lido.</td></tr>
+        <tr class="fx-idx"><td><span class="dot"></span><b>índice</b></td><td>Em que linha (conjunto) procurar?</td><td>log₂(nº de conjuntos), com conjuntos = blocos ÷ vias; <b>0 bits</b> na totalmente associativa</td><td>O <b>decodificador</b> que seleciona a linha. É o "mod": conjunto = bloco mod nº de conjuntos.</td></tr>
+        <tr class="fx-tag"><td><span class="dot"></span><b>tag</b></td><td>O bloco que está na linha é o que eu pedi?</td><td>o que sobra: bits do endereço − índice − offsets</td><td>Fica guardada na cache ao lado do dado; um <b>comparador por via</b> (n comparadores numa n-way).</td></tr>
+        <tr><td><span class="dot" style="--fc:var(--muted)"></span><b>bit de validade (V)</b></td><td>Tem alguma coisa nesta linha?</td><td>1 bit por linha; <b>não</b> vem do endereço</td><td>Entra no "E" com o comparador: hit = V e (tag guardada = tag do endereço).</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b class="t">Por que a tag não precisa do endereço inteiro</b><p>Slide 8: para saber qual bloco está na linha bastaria guardar o endereço do bloco, mas os bits do índice já são conhecidos (são o número da linha). Por isso só os bits de cima, a tag, são guardados. Quanto mais vias, menos conjuntos, menos bits de índice, e a tag fica maior.</p></div>
+  </section>
+
+  <!-- ================= VM ================= -->
+  <section class="block" id="vm">
+    <h2>3 · Memória virtual: o mesmo endereço, cortado duas vezes</h2>
+    <p class="src">slides 55–61 (tradução e tabela de páginas), 62–68 (TLB e cache) · P3 anterior, Q3b</p>
+    <p>O endereço virtual se divide em <b style="color:var(--f-vpn)">número da página virtual (VPN)</b> e <b style="color:var(--f-poff)">offset da página</b>. Só o VPN é traduzido (TLB ou tabela de páginas); o offset passa <b>sem mudar</b>. O endereço físico que sai (<b style="color:var(--f-ppn)">PPN</b> | offset) é então cortado <b>de novo</b>, agora pela cache, em tag | índice | offset. As duas divisões não precisam coincidir.</p>
+    <div class="card">
+      <div class="presets" id="presetsVm"></div>
+      <div class="ctl">
+        <label>endereço de
+          <span class="seg" id="vmUnitSeg"><button type="button" data-v="word">palavra</button><button type="button" data-v="byte">byte</button></span>
+        </label>
+        <label>bits virtuais<input id="vmV" type="number" min="4" max="32"></label>
+        <label>bits físicos<input id="vmP" type="number" min="4" max="32"></label>
+        <label>offset da página (bits)<input id="vmOff" type="number" min="1" max="30"></label>
+      </div>
+      <div class="ctl">
+        <label>cache: palavras/bloco<select id="vmWpb"></select></label>
+        <label>blocos<select id="vmBlocks"></select></label>
+        <label>associatividade<select id="vmWays"></select></label>
+        <label>endereço virtual<input id="vmAddr" type="text" spellcheck="false"></label>
+        <label>PPN que a TLB / tabela devolve<input id="vmPpn" type="text" spellcheck="false"></label>
+      </div>
+      <div class="err" id="errVm" role="alert"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--f-vpn-soft);border:2px solid var(--f-vpn)"></i>VPN</span>
+      <span><i style="background:var(--f-poff-soft);border:2px solid var(--f-poff)"></i>offset da página</span>
+      <span><i style="background:var(--f-ppn-soft);border:2px solid var(--f-ppn)"></i>PPN</span>
+      <span><i style="background:var(--surface);box-shadow:inset 0 -4px 0 var(--f-poff);border:1px solid var(--rule-strong)"></i>bit que veio do offset, sem tradução</span>
+    </div>
+    <div class="vmscroll"><div class="vmflow" id="vmFlow"></div></div>
+    <ol class="steps" id="vmSteps"></ol>
+  </section>
+
+  <!-- ================= REGRAS ================= -->
+  <section class="block" id="regras">
+    <h2>4 · Regras de bolso: o que muda quando…</h2>
+    <p class="src">slides 18 (tamanho do bloco), 40 (espectro da associatividade), 45 (mais vias)</p>
+    <p>Cada botão aplica a mudança na cache do <a href="#divisor">divisor</a> e mostra quais campos cresceram e quais encolheram.</p>
+    <div class="rules">
+      <div class="rule"><h4>Dobrar a associatividade</h4><p>Mesmo tamanho de cache: metade dos conjuntos.</p><p><b>índice −1, tag +1.</b> Na totalmente associativa o índice some.</p><button class="btn" type="button" data-rule="ways">aplicar</button><div class="delta" id="d-ways"></div></div>
+      <div class="rule"><h4>Dobrar o bloco, mesma capacidade</h4><p>Palavras por bloco ×2 e metade dos blocos.</p><p><b>offset +1, índice −1, tag igual.</b></p><button class="btn" type="button" data-rule="wpb">aplicar</button><div class="delta" id="d-wpb"></div></div>
+      <div class="rule"><h4>Dobrar a cache</h4><p>Blocos ×2, mesmo bloco e mesmas vias.</p><p><b>índice +1, tag −1.</b></p><button class="btn" type="button" data-rule="blocks">aplicar</button><div class="delta" id="d-blocks"></div></div>
+      <div class="rule"><h4>Palavra → byte</h4><p>O mesmo espaço contado em bytes: 2 bits a mais no endereço.</p><p><b>offset do byte +2; o resto igual.</b></p><button class="btn" type="button" data-rule="unit">aplicar</button><div class="delta" id="d-unit"></div></div>
+    </div>
+    <div class="note"><b class="t">Conferência rápida</b><p>tag + índice + offset da palavra + offset do byte = bits do endereço. Se a soma não fecha, algum log₂ está errado.</p></div>
+  </section>
+</main>
+
+<footer>Feito a partir dos slides do cap. 5 e da P3 anterior. As contas desta página são as mesmas do <a href="arquitetura_notebook_p3.html">caderno da P3</a>; o rastreamento completo de uma sequência também está no simulador de lá.</footer>
+
+<script>
+(function () {
+'use strict';
+
+/* ================= engine ================= */
+const pow2 = k => Math.pow(2, k);
+const isPow2 = n => Number.isInteger(n) && n >= 1 && (n & (n - 1)) === 0;
+const lg = n => Math.round(Math.log2(n));
+
+function layout(c) {
+  if (!isPow2(c.wpb)) return { err: 'Palavras por bloco precisa ser potência de 2.' };
+  if (!isPow2(c.blocks)) return { err: 'O número de blocos precisa ser potência de 2.' };
+  if (!isPow2(c.ways) || c.ways > c.blocks) return { err: 'A associatividade precisa ser potência de 2 e no máximo o número de blocos.' };
+  if (!(Number.isInteger(c.bits) && c.bits >= 1 && c.bits <= 32)) return { err: 'Bits do endereço: de 1 a 32.' };
+  const byteOff = c.unit === 'byte' ? 2 : 0;
+  const wordOff = lg(c.wpb);
+  const sets = c.blocks / c.ways;
+  const index = lg(sets);
+  const tag = c.bits - byteOff - wordOff - index;
+  if (tag < 0) return { err: 'Endereço curto demais: offset (' + (byteOff + wordOff) + ') + índice (' + index + ') passam de ' + c.bits + ' bits. Aumente os bits do endereço ou diminua a cache.' };
+  return { byteOff, wordOff, index, tag, sets, bits: c.bits, ways: c.ways, wpb: c.wpb, blocks: c.blocks, unit: c.unit };
+}
+
+function decompose(a, L) {
+  const byte = a % pow2(L.byteOff);
+  const wordAddr = Math.floor(a / pow2(L.byteOff));
+  const word = wordAddr % pow2(L.wordOff);
+  const block = Math.floor(wordAddr / pow2(L.wordOff));
+  const set = block % L.sets;
+  const tag = Math.floor(block / L.sets);
+  return { a, byte, word, wordAddr, block, set, tag };
+}
+
+/* LRU cache: returns per-access results and the state after each access */
+function simulate(seq, L) {
+  const S = Array.from({ length: L.sets }, () => Array.from({ length: L.ways }, () => ({ v: 0, tag: 0, block: -1, t: -1 })));
+  const out = [];
+  seq.forEach((a, i) => {
+    const d = decompose(a, L);
+    const set = S[d.set];
+    const before = set.map(w => Object.assign({}, w));
+    let way = set.findIndex(w => w.v && w.tag === d.tag);
+    let hit = way >= 0, evicted = null, why;
+    if (hit) why = 'V = 1 e a tag ' + d.tag + ' bate';
+    else {
+      way = set.findIndex(w => !w.v);
+      if (way >= 0) why = (L.ways === 1 ? 'a linha está vazia (V = 0)' : 'nenhuma via com essa tag; entra na via ' + way + ', que estava vazia');
+      else {
+        way = 0; set.forEach((w, k) => { if (w.t < set[way].t) way = k; });
+        evicted = set[way].block;
+        why = L.ways === 1 ? 'a linha tem outra tag (' + set[way].tag + '): o bloco ' + evicted + ' sai'
+                           : 'conjunto cheio: sai o menos usado recentemente (LRU), o bloco ' + evicted + ' da via ' + way;
+      }
+      set[way] = { v: 1, tag: d.tag, block: d.block, t: i };
+    }
+    set[way].t = i;
+    out.push({ d, hit, way, evicted, why, before, after: S.map(s => s.map(w => Object.assign({}, w))) });
+  });
+  return out;
+}
+
+function parseAddr(s) {
+  s = String(s).trim().toLowerCase().replace(/_/g, '');
+  if (/^0x[0-9a-f]+$/.test(s)) return parseInt(s.slice(2), 16);
+  if (/^0b[01]+$/.test(s)) return parseInt(s.slice(2), 2);
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  return NaN;
+}
+const parseSeq = s => String(s).split(/[\s,;]+/).filter(Boolean).map(parseAddr);
+const bin = (v, n) => n <= 0 ? '' : v.toString(2).padStart(n, '0');
+const fmt = n => String(n);                                  // addresses: no thousands separator
+const fmtBig = n => Number(n).toLocaleString('pt-BR');     // counts (PTEs)
+const sup = n => String(n).replace(/[0-9]/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hex = v => '0x' + v.toString(16).toUpperCase().padStart(4, '0');
+
+/* ================= presets ================= */
+const PRESETS = [
+  { id: 'sl6', name: 'Slide 6 · linha de 1 palavra', src: 'Cap. 5, slide 6: memória de 16 palavras (X0–X15), cache direta de 4 linhas. Endereço de palavra de 4 bits. X6 = 0110 → tag 01, índice 10; X10 = 1010 cai na mesma linha 2.',
+    c: { unit: 'word', bits: 4, wpb: 1, blocks: 4, ways: 1 }, seq: '8, 13, 6, 15, 10' },
+  { id: 'sl6b', name: 'Slide 6 · linha de 2 palavras', src: 'Cap. 5, slide 6 (coluna da direita): a mesma memória numa cache de 2 linhas de 2 palavras. X6 e X7 formam um bloco e vão juntos para a linha 1.',
+    c: { unit: 'word', bits: 4, wpb: 2, blocks: 2, ways: 1 }, seq: '6, 7' },
+  { id: 'sl9', name: 'Slides 9–14 · 22, 26, 22…', src: 'Cap. 5, slides 9–14: cache direta de 8 blocos de 1 palavra, endereço de palavra de 5 bits. Resultado dos slides: 3 hits, 5 misses; o 18 substitui o 26 na linha 010.',
+    c: { unit: 'word', bits: 5, wpb: 1, blocks: 8, ways: 1 }, seq: '22, 26, 22, 26, 16, 3, 16, 18' },
+  { id: 'sl17', name: 'Slides 16–17 · endereço 1200', src: 'Cap. 5, slides 16–17: 64 linhas de 16 bytes (4 palavras). Endereço 1200 de palavra: bloco 1200/4 = 300, linha 300 mod 64 = 44.',
+    c: { unit: 'word', bits: 30, wpb: 4, blocks: 64, ways: 1 }, seq: '1200' },
+  { id: 'sl17b', name: 'Slide 17 · desenho 22/6/2/2', src: 'Cap. 5, slide 17, a divisão desenhada: endereço de byte de 32 bits, tag 22 (31–10), índice 6 (9–4), palavra 2 (3–2), byte 2 (1–0). O endereço é 4800 = 1200 × 4: a palavra 1200 do slide contada em bytes, que cai na mesma linha 44.',
+    c: { unit: 'byte', bits: 32, wpb: 4, blocks: 64, ways: 1 }, seq: '4800' },
+  { id: 'fast', name: 'Slides 22–24 · FastMATH', src: 'Cap. 5, slides 22–24: 256 linhas de 16 palavras (64 bytes), 16 KB. Endereço de byte de 32 bits: tag 18, índice 8, palavra 4, byte 2. Endereço de exemplo.',
+    c: { unit: 'byte', bits: 32, wpb: 16, blocks: 256, ways: 1 }, seq: '0x00400ACC' },
+  { id: 'sl38f', name: 'Slide 38 · totalmente associativa', src: 'Cap. 5, slide 38: na totalmente associativa não há índice. Tag nos bits 31–4, offset da palavra 3–2, do byte 1–0. Aqui com 8 blocos de 4 palavras.',
+    c: { unit: 'byte', bits: 32, wpb: 4, blocks: 8, ways: 8 }, seq: '0x1000, 0x2004, 0x1008' },
+  { id: 'sl38', name: 'Slide 38 · 4-way, 256 conjuntos', src: 'Cap. 5, slide 38: n-way com 256 conjuntos. Tag nos bits 31–12, índice 11–4, palavra 3–2, byte 1–0 (4 vias × 256 conjuntos = 1024 blocos de 4 palavras).',
+    c: { unit: 'byte', bits: 32, wpb: 4, blocks: 1024, ways: 4 }, seq: '0xABC4, 0x1ABC4, 0xABC8' },
+  { id: 'sl42', name: 'Slides 41–44 · 0 8 0 6 8 direta', src: 'Cap. 5, slides 41–42: blocos 0, 8, 0, 6, 8 numa cache de 4 linhas, mapeamento direto: 0 hits.',
+    c: { unit: 'word', bits: 4, wpb: 1, blocks: 4, ways: 1 }, seq: '0, 8, 0, 6, 8' },
+  { id: 'sl43', name: 'Slide 43 · 2-way LRU', src: 'Cap. 5, slide 43: a mesma sequência numa 2-way (2 conjuntos) com LRU: 1 hit.',
+    c: { unit: 'word', bits: 4, wpb: 1, blocks: 4, ways: 2 }, seq: '0, 8, 0, 6, 8' },
+  { id: 'sl44', name: 'Slide 44 · totalmente assoc.', src: 'Cap. 5, slide 44: a mesma sequência numa totalmente associativa de 4 blocos: 2 hits, e não há bits de índice.',
+    c: { unit: 'word', bits: 4, wpb: 1, blocks: 4, ways: 4 }, seq: '0, 8, 0, 6, 8' },
+  { id: 'fsm', name: 'Slide 78 · cache da FSM', src: 'Cap. 5, slide 78: direta, write-back, 16 KB = 1024 blocos de 4 palavras, endereço de byte de 32 bits: tag 18, índice 10, offset 4. Endereço de exemplo.',
+    c: { unit: 'byte', bits: 32, wpb: 4, blocks: 1024, ways: 1 }, seq: '0x12345678' },
+  { id: 'l5e1', name: 'Lista 5 · ex. 1 (0x12B4)', src: 'capitulo5_exercicios.md, Ex. 1: 16 KB, blocos de 4 palavras, endereço de byte de 32 bits. 0x12B4 cai na linha 299 (a lista diz 171, que está errado), palavra 1, tag 0.',
+    c: { unit: 'byte', bits: 32, wpb: 4, blocks: 1024, ways: 1 }, seq: '0x12B4' },
+  { id: 'q3a', name: 'P3 Q3a · 2-way, 16×2', src: 'P3 anterior, Q3a: cache 2-way de 16 blocos de 2 palavras (8 conjuntos), endereços de palavra. Resultado: 4 hits (1, 17, 19 e 14).',
+    c: { unit: 'word', bits: 8, wpb: 2, blocks: 16, ways: 2 }, seq: '0, 1, 4, 8, 15, 16, 23, 17, 19, 56, 19, 11, 14' },
+  { id: 'q3b', name: 'P3 Q3b · 4-way, 128×1', src: 'P3 anterior, Q3b: cache 4-way de 128 blocos de 1 palavra (32 conjuntos), espaço real de 2³⁰ palavras: tag 25, índice 5. Endereço físico de exemplo.',
+    c: { unit: 'word', bits: 30, wpb: 1, blocks: 128, ways: 4 }, seq: '1000, 1032' }
+];
+const PRESETS_EXT = [
+  { id: 'book1200', name: 'Livro p. 390 · byte 1200', src: 'Fora dos slides (livro §5.3, p. 390–391): o mesmo exemplo de 64 linhas de 16 bytes, mas com 1200 como endereço de BYTE. Bloco 1200/16 = 75, linha 75 mod 64 = 11. Na prova, siga os slides (palavra → linha 44).',
+    c: { unit: 'byte', bits: 32, wpb: 4, blocks: 64, ways: 1 }, seq: '1200', ext: true }
+];
+const VM_PRESETS = [
+  { id: 'q3b', name: 'P3 Q3b', src: 'P3 anterior, Q3b: virtual 2³² e real 2³⁰ palavras; a página não é dada, a resolução supõe 4 K palavras (12 bits). Cache 4-way de 128 blocos de 1 palavra.',
+    c: { unit: 'word', v: 32, p: 30, off: 12, wpb: 1, blocks: 128, ways: 4 }, addr: '0x00403ABC', ppn: '0x2A' },
+  { id: 'l5e8', name: 'Lista 5 · ex. 8 + cache da FSM', src: 'capitulo5_exercicios.md, Ex. 8: virtual 32 bits, físico 30 bits, página de 4 KB (endereço de byte): offset 12, VPN 20, PPN 18. A cache é a do slide 78 (16 KB, blocos de 4 palavras), só para ilustrar.',
+    c: { unit: 'byte', v: 32, p: 30, off: 12, wpb: 4, blocks: 1024, ways: 1 }, addr: '0x7FFF12B4', ppn: '0x155' }
+];
+
+/* ================= DOM helpers ================= */
+const $ = id => document.getElementById(id);
+function fillSelect(sel, values, label) {
+  const cur = sel.value;
+  sel.innerHTML = values.map(v => '<option value="' + v + '">' + (label ? label(v) : v) + '</option>').join('');
+  if (values.map(String).includes(cur)) sel.value = cur;
+}
+function segInit(seg, onChange) {
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; segSet(seg, b.dataset.v); onChange(b.dataset.v); });
+}
+function segSet(seg, v) { seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); seg.dataset.v = v; }
+const POW = (lo, hi) => { const r = []; for (let k = lo; k <= hi; k++) r.push(pow2(k)); return r; };
+
+/* field descriptors for the cache split */
+function fieldsOf(L, d) {
+  return [
+    { k: 'tag', cls: 'fx-tag', name: 'tag', bits: L.tag, val: d ? d.tag : null },
+    { k: 'idx', cls: 'fx-idx', name: 'índice', bits: L.index, val: d ? d.set : null },
+    { k: 'word', cls: 'fx-word', name: 'offset da palavra', bits: L.wordOff, val: d ? d.word : null },
+    { k: 'byte', cls: 'fx-byte', name: 'offset do byte', bits: L.byteOff, val: d ? d.byte : null }
+  ];
+}
+
+/* draw a strip: fields from MSB to LSB. total = number of bits; lead = blank cells on the left (alignment) */
+function stripHTML(fields, total, opts) {
+  opts = opts || {};
+  let hi = total - 1, h = '';
+  if (opts.lead) h += '<div class="fgrp fx-pad" aria-hidden="true"><div class="nums"></div><div class="cells" style="border:0">' + '<span></span>'.repeat(opts.lead) + '</div></div>';
+  fields.forEach(f => {
+    if (f.bits <= 0) {
+      if (opts.showZero) h += '<div class="fgrp zero ' + f.cls + '" data-k="' + f.k + '"><div class="nums"></div><div class="cells"><span>' + esc(f.name) + ': 0 bits</span></div></div>';
+      return;
+    }
+    const lo = hi - f.bits + 1;
+    const b = f.val == null ? '?'.repeat(f.bits) : bin(f.val, f.bits);
+    const fixFrom = opts.fixBelow == null ? -1 : opts.fixBelow; // bits with position < fixBelow get the "came from offset" mark
+    let cells = '';
+    for (let i = 0; i < f.bits; i++) { const pos = hi - i; cells += '<span' + (pos < fixFrom ? ' class="fix"' : '') + '>' + b[i] + '</span>'; }
+    h += '<div class="fgrp ' + f.cls + '" data-k="' + f.k + '" tabindex="0">' +
+      '<div class="nums"><span>' + hi + '</span>' + (f.bits > 1 ? '<span>' + lo + '</span>' : '') + '</div>' +
+      '<div class="cells">' + cells + '</div>' +
+      '<div class="brace"><b>' + esc(f.name) + '</b><small>' + f.bits + ' bit' + (f.bits > 1 ? 's' : '') + '</small>' +
+      (f.val == null ? '' : '<i>= ' + fmt(f.val) + '</i>') + '</div></div>';
+    hi = lo - 1;
+  });
+  return h;
+}
+function wireFocus(strip, cards) {
+  const set = k => {
+    strip.classList.toggle('focus', !!k);
+    strip.querySelectorAll('.fgrp').forEach(g => g.classList.toggle('hl', g.dataset.k === k));
+  };
+  [strip, cards].forEach(root => {
+    if (!root) return;
+    root.addEventListener('mouseover', e => { const g = e.target.closest('[data-k]'); set(g ? g.dataset.k : null); });
+    root.addEventListener('mouseleave', () => set(null));
+    root.addEventListener('focusin', e => { const g = e.target.closest('[data-k]'); set(g ? g.dataset.k : null); });
+    root.addEventListener('focusout', () => set(null));
+  });
+}
+
+/* ================= section 1: the divisor ================= */
+const M = { c: null, seq: [], step: 1, preset: null };
+const unitSeg = $('unitSeg'), inBits = $('inBits'), inWpb = $('inWpb'), inBlocks = $('inBlocks'), inWays = $('inWays'), inSeq = $('inSeq');
+
+function buildPresetButtons() {
+  const mk = (p, host) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chipbtn' + (p.ext ? ' ext' : ''); b.textContent = p.name; b.dataset.id = p.id; b.title = p.src;
+    b.addEventListener('click', () => loadPreset(p));
+    host.appendChild(b);
+  };
+  PRESETS.forEach(p => mk(p, $('presetsMain')));
+  PRESETS_EXT.forEach(p => mk(p, $('presetsExt')));
+}
+function markPreset(id) { document.querySelectorAll('#presetsMain .chipbtn, #presetsExt .chipbtn').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
+
+function syncControls() {
+  const c = M.c;
+  segSet(unitSeg, c.unit);
+  inBits.value = c.bits;
+  fillSelect(inWpb, POW(0, 6));
+  inWpb.value = c.wpb;
+  fillSelect(inBlocks, POW(0, 14), fmtBig);
+  inBlocks.value = c.blocks;
+  fillSelect(inWays, POW(0, lg(c.blocks)), v => v === 1 ? '1 (direta)' : v === c.blocks ? v + ' (totalmente assoc.)' : v + '-way');
+  inWays.value = Math.min(c.ways, c.blocks);
+}
+function loadPreset(p) {
+  M.c = Object.assign({}, p.c); M.preset = p;
+  inSeq.value = p.seq;
+  syncControls(); markPreset(p.id);
+  M.step = 1;
+  renderMain();
+}
+function readControls() {
+  M.c = { unit: unitSeg.dataset.v, bits: parseInt(inBits.value, 10), wpb: +inWpb.value, blocks: +inBlocks.value, ways: +inWays.value };
+  if (M.c.ways > M.c.blocks) M.c.ways = M.c.blocks;
+  fillSelect(inWays, POW(0, lg(M.c.blocks)), v => v === 1 ? '1 (direta)' : v === M.c.blocks ? v + ' (totalmente assoc.)' : v + '-way');
+  inWays.value = M.c.ways;
+}
+function onEdit() { readControls(); M.preset = null; markPreset(null); M.step = Math.max(1, M.step); renderMain(); }
+
+function kindOfWays(L) { return L.ways === 1 ? 'direta' : L.sets === 1 ? 'totalmente associativa' : L.ways + '-way'; }
+
+function renderMain() {
+  const err = $('errMain');
+  const L = layout(M.c);
+  const seq = parseSeq(inSeq.value);
+  const ids = ['stripMain', 'cardsMain', 'stepsMain', 'cmpMain', 'verdictMain', 'cacheMain', 'logMain'];
+  const clear = () => ids.forEach(i => { $(i).innerHTML = ''; });
+  if (L.err) { err.textContent = L.err; clear(); $('stepPos').textContent = ''; return; }
+  const max = pow2(L.bits);
+  if (!seq.length || seq.some(a => !(a >= 0))) { err.textContent = 'Escreva os endereços como números (decimal, 0x… ou 0b…), separados por vírgula.'; clear(); return; }
+  const big = seq.find(a => a >= max);
+  if (big != null) { err.textContent = 'O endereço ' + fmt(big) + ' não cabe em ' + L.bits + ' bits (máximo ' + fmt(max - 1) + ').'; clear(); return; }
+  err.textContent = '';
+  M.seq = seq; M.step = Math.min(Math.max(1, M.step), seq.length);
+  const R = simulate(seq, L), cur = R[M.step - 1], d = cur.d;
+  const unitW = L.unit === 'word' ? 'palavra' : 'byte';
+
+  $('stepPos').textContent = 'acesso ' + M.step + ' de ' + seq.length + (M.preset ? ' · ' + M.preset.name : '');
+  $('bFirst').disabled = $('bPrev').disabled = M.step <= 1;
+  $('bNext').disabled = $('bLast').disabled = M.step >= seq.length;
+  $('curTitle').textContent = 'O endereço ' + fmt(d.a) + (d.a > 255 ? ' (' + hex(d.a) + ')' : '') + ', bit a bit';
+
+  /* strip */
+  const F = fieldsOf(L, d);
+  $('stripMain').innerHTML = stripHTML(F, L.bits, { showZero: true });
+
+  /* cards */
+  const bytesPerBlock = L.wpb * 4;
+  const cards = [
+    { k: 'tag', cls: 'fx-tag', name: 'Tag', bits: L.tag,
+      q: 'O bloco guardado nesta linha é o que eu pedi?',
+      calc: L.bits + ' − ' + L.index + ' (índice) − ' + L.wordOff + ' (palavra) − ' + L.byteOff + ' (byte) = ' + L.tag + ' bits',
+      val: L.tag ? 'bits ' + bin(d.tag, L.tag) + ' = ' + fmt(d.tag) + ' = ⌊bloco ' + fmt(d.block) + ' ÷ ' + fmt(L.sets) + '⌋' : 'sem tag: a cache cobre todo o endereço',
+      use: 'Guardada na cache; ' + (L.ways === 1 ? 'um comparador' : L.ways + ' comparadores, um por via') + '.' },
+    { k: 'idx', cls: 'fx-idx', name: 'Índice', bits: L.index,
+      q: L.index ? 'Em qual ' + (L.ways === 1 ? 'linha' : 'conjunto') + ' procurar?' : 'Não existe: há um conjunto só e o bloco pode ir em qualquer linha.',
+      calc: 'conjuntos = ' + fmt(L.blocks) + ' blocos ÷ ' + L.ways + (L.ways === 1 ? ' via' : ' vias') + ' = ' + fmt(L.sets) + ' → log₂ ' + fmt(L.sets) + ' = ' + L.index + ' bits',
+      val: L.index ? 'bits ' + bin(d.set, L.index) + ' = ' + (L.ways === 1 ? 'linha ' : 'conjunto ') + fmt(d.set) + ' = bloco ' + fmt(d.block) + ' mod ' + fmt(L.sets) : 'conjunto 0 (o único)',
+      use: L.index ? 'Vai ao decodificador que seleciona a linha.' : 'Todas as ' + L.ways + ' linhas são comparadas ao mesmo tempo (caro).' },
+    { k: 'word', cls: 'fx-word', name: 'Offset da palavra', bits: L.wordOff,
+      q: L.wordOff ? 'Qual das ' + L.wpb + ' palavras do bloco?' : 'Não existe: o bloco tem 1 palavra só.',
+      calc: 'log₂ ' + L.wpb + ' palavra' + (L.wpb > 1 ? 's' : '') + ' por bloco = ' + L.wordOff + ' bit' + (L.wordOff === 1 ? '' : 's'),
+      val: L.wordOff ? 'bits ' + bin(d.word, L.wordOff) + ' = palavra ' + d.word + ' do bloco' : '—',
+      use: L.wordOff ? 'Vai ao multiplexador que escolhe a palavra.' : '' },
+    { k: 'byte', cls: 'fx-byte', name: 'Offset do byte', bits: L.byteOff,
+      q: L.byteOff ? 'Qual dos 4 bytes da palavra?' : 'Não existe: o endereço já é de palavra.',
+      calc: L.byteOff ? 'log₂ 4 bytes por palavra = 2 bits' : 'endereço de palavra → 0 bits',
+      val: L.byteOff ? 'bits ' + bin(d.byte, 2) + ' = byte ' + d.byte + ' da palavra' : '—',
+      use: L.byteOff ? 'A cache entrega a palavra inteira; o byte só importa em lb/sb.' : '' }
+  ];
+  $('cardsMain').innerHTML = cards.map(c =>
+    '<div class="fcard ' + c.cls + (c.bits ? '' : ' zero') + '" data-k="' + c.k + '" tabindex="0"><h4>' + c.name + ' · ' + c.bits + ' bit' + (c.bits === 1 ? '' : 's') + '</h4>' +
+    '<p class="q">' + esc(c.q) + '</p><p class="calc">' + esc(c.calc) + '</p>' +
+    (c.bits || c.k === 'idx' ? '<p class="val">' + esc(c.val) + '</p>' : '') + (c.use ? '<p class="use">' + esc(c.use) + '</p>' : '') + '</div>').join('');
+
+  /* derivation */
+  const st = [];
+  st.push('Endereço de <b>' + unitW + '</b> com <b>' + L.bits + ' bits</b>' + (L.unit === 'word' ? ' (sem offset do byte).' : '; palavra de 4 bytes → <b>offset do byte = 2</b>.'));
+  st.push('Bloco de ' + L.wpb + ' palavra' + (L.wpb > 1 ? 's' : '') + ' (' + bytesPerBlock + ' bytes) → <b>offset da palavra = log₂ ' + L.wpb + ' = ' + L.wordOff + '</b>.');
+  st.push('Cache ' + kindOfWays(L) + ': ' + fmt(L.blocks) + ' blocos ÷ ' + L.ways + ' = ' + fmt(L.sets) + ' conjunto' + (L.sets > 1 ? 's' : '') + ' → <b>índice = ' + L.index + '</b>.');
+  st.push('<b>Tag</b> = ' + L.bits + ' − ' + L.index + ' − ' + L.wordOff + ' − ' + L.byteOff + ' = <b>' + L.tag + '</b>. Confere: ' + L.tag + ' + ' + L.index + ' + ' + L.wordOff + ' + ' + L.byteOff + ' = ' + L.bits + '.');
+  if (L.byteOff) st.push('Endereço da palavra = ⌊' + fmt(d.a) + ' ÷ 4⌋ = <code>' + fmt(d.wordAddr) + '</code>.');
+  st.push('Endereço do bloco = ⌊' + fmt(d.wordAddr) + ' ÷ ' + L.wpb + '⌋ = <code>' + fmt(d.block) + '</code>' + (L.wpb > 1 ? '; resto ' + d.word + ' = palavra dentro do bloco' : '') + '.');
+  st.push((L.ways === 1 ? 'Linha' : 'Conjunto') + ' = ' + fmt(d.block) + ' mod ' + fmt(L.sets) + ' = <code>' + fmt(d.set) + '</code>; tag = ⌊' + fmt(d.block) + ' ÷ ' + fmt(L.sets) + '⌋ = <code>' + fmt(d.tag) + '</code>.');
+  const first = d.block * L.wpb * (L.unit === 'byte' ? 4 : 1), last = first + L.wpb * (L.unit === 'byte' ? 4 : 1) - 1;
+  st.push(first === last ? 'Com bloco de 1 palavra, o bloco ' + fmt(d.block) + ' é só a palavra ' + fmt(first) + ': o endereço do bloco é o próprio endereço.' : 'O bloco ' + fmt(d.block) + ' contém os endereços de ' + unitW + ' <code>' + fmt(first) + '</code> a <code>' + fmt(last) + '</code>: todos caem no mesmo lugar e entram juntos no miss.');
+  $('stepsMain').innerHTML = st.map(s => '<li>' + s + '</li>').join('');
+
+  /* comparators (state before this access) */
+  const set = cur.before;
+  $('cmpMain').innerHTML = set.slice(0, 8).map((w, k) => {
+    const ok = w.v && w.tag === d.tag;
+    return '<div class="' + (ok ? 'yes' : 'no') + '">' + (L.ways === 1 ? 'linha ' + d.set : 'via ' + k) + ': V=' + w.v + (w.v ? ' · tag ' + w.tag + (w.tag === d.tag ? ' = ' : ' ≠ ') + d.tag : '') + ' → ' + (ok ? 'hit' : 'não') + '</div>';
+  }).join('') + (set.length > 8 ? '<div class="no">… mais ' + (set.length - 8) + ' vias</div>' : '');
+  const wordTxt = L.wordOff ? ' O offset da palavra (' + bin(d.word, L.wordOff) + ') escolhe a palavra ' + d.word + ' do bloco.' : '';
+  $('verdictMain').innerHTML = cur.hit
+    ? '<div class="verdict hit"><b class="t">hit</b>' + (L.ways === 1 ? 'Linha ' : 'Conjunto ') + fmt(d.set) + ', via ' + cur.way + ': ' + esc(cur.why) + '.' + wordTxt + '</div>'
+    : '<div class="verdict miss"><b class="t">miss</b>' + (L.ways === 1 ? 'Linha ' : 'Conjunto ') + fmt(d.set) + ': ' + esc(cur.why) + '. O bloco ' + fmt(d.block) + ' inteiro vem da memória e a tag ' + fmt(d.tag) + ' é gravada com V = 1.' + wordTxt + '</div>';
+
+  /* cache drawing (state after the access) */
+  $('cacheMain').innerHTML = cacheTable(L, cur, d);
+
+  /* log */
+  let lg2 = '<thead><tr><th>#</th><th>endereço</th><th>tag | índice | palavra' + (L.byteOff ? ' | byte' : '') + '</th><th>' + (L.ways === 1 ? 'linha' : 'conj.') + '</th><th>tag</th><th>resultado</th><th>por quê</th></tr></thead><tbody>';
+  R.forEach((r, i) => {
+    const x = r.d;
+    const parts = [['b-tag', bin(x.tag, L.tag)], ['b-idx', bin(x.set, L.index)], ['b-word', bin(x.word, L.wordOff)], ['b-byte', bin(x.byte, L.byteOff)]].filter(p => p[1]);
+    lg2 += '<tr data-i="' + (i + 1) + '"' + (i + 1 === M.step ? ' class="cur"' : '') + '><td>' + (i + 1) + '</td><td class="mono">' + fmt(x.a) + '</td><td class="bits">' + parts.map(p => '<span class="' + p[0] + '">' + p[1] + '</span>').join(' ') + '</td><td>' + fmt(x.set) + '</td><td>' + fmt(x.tag) + '</td><td class="' + (r.hit ? 'hm-h">hit' : 'hm-m">miss') + '</td><td>' + esc(r.why) + '</td></tr>';
+  });
+  const hits = R.filter(r => r.hit).length;
+  lg2 += '</tbody><tfoot><tr><td colspan="7"><b>' + hits + ' hit' + (hits === 1 ? '' : 's') + ', ' + (R.length - hits) + ' miss' + (R.length - hits === 1 ? '' : 'es') + '</b> em ' + R.length + ' acessos' + (M.preset ? ' · ' + esc(M.preset.src) : '') + '</td></tr></tfoot>';
+  $('logMain').innerHTML = lg2;
+}
+
+function cacheTable(L, cur, d) {
+  const after = cur.after;
+  const showWays = Math.min(L.ways, 8);
+  // rows to show: all if few, else a window around the selected set
+  let rows = [];
+  if (L.sets <= 12) rows = Array.from({ length: L.sets }, (_, i) => i);
+  else {
+    const s = new Set([0, 1, d.set - 1, d.set, d.set + 1, L.sets - 2, L.sets - 1].filter(x => x >= 0 && x < L.sets));
+    rows = Array.from(s).sort((a, b) => a - b);
+  }
+  const wordCells = L.wpb <= 4;
+  const unitMul = L.unit === 'byte' ? 4 : 1;
+  let h = '<table class="cache"><thead><tr><th></th>';
+  for (let k = 0; k < showWays; k++) h += '<th class="way' + (k ? ' gap' : '') + '" colspan="3">' + (L.ways === 1 ? 'linha' : 'via ' + k) + '</th>';
+  if (L.ways > showWays) h += '<th>…</th>';
+  h += '<th></th></tr><tr><th>' + (L.ways === 1 ? 'linha' : 'conj.') + '</th>';
+  for (let k = 0; k < showWays; k++) h += '<th' + (k ? ' class="gap"' : '') + '>V</th><th>tag</th><th>dados (' + L.wpb + ' pal.)</th>';
+  if (L.ways > showWays) h += '<th></th>';
+  h += '<th></th></tr></thead><tbody>';
+  let prev = -1;
+  rows.forEach(r => {
+    if (prev >= 0 && r > prev + 1) h += '<tr class="dots"><td>⋮</td><td colspan="' + (showWays * 3 + 1) + '">⋮ ' + fmt(r - prev - 1) + (L.ways === 1 ? ' linha' : ' conjunto') + (r - prev - 1 > 1 ? 's' : '') + '</td></tr>';
+    prev = r;
+    const sel = r === d.set;
+    h += '<tr' + (sel ? ' class="sel"' : '') + '><td class="set">' + (L.index ? bin(r, L.index) + ' · ' : '') + fmt(r) + '</td>';
+    for (let k = 0; k < showWays; k++) {
+      const w = after[r][k];
+      const touched = sel && k === cur.way;
+      const cls = touched ? (cur.hit ? ' hit' : ' fill') : '';
+      h += '<td class="cell' + (w.v ? '' : ' v0') + (k ? ' gap' : '') + cls + '">' + w.v + '</td>';
+      h += '<td class="cell tagc' + (w.v ? '' : ' v0') + cls + '">' + (w.v ? fmt(w.tag) : '—') + '</td>';
+      let data = '—';
+      if (w.v) {
+        if (wordCells) data = '<span class="words">' + Array.from({ length: L.wpb }, (_, j) => '<s' + (touched && j === d.word ? ' class="on"' : '') + '>M[' + fmt((w.block * L.wpb + j) * unitMul) + ']</s>').join('') + '</span>';
+        else data = '<span class="words">' + Array.from({ length: L.wpb }, (_, j) => '<s' + (touched && j === d.word ? ' class="on"' : '') + ' title="M[' + fmt((w.block * L.wpb + j) * unitMul) + ']">' + j + '</s>').join('') + '</span>';
+      }
+      h += '<td class="cell' + cls + '">' + data + '</td>';
+    }
+    if (L.ways > showWays) h += '<td class="cell">…</td>';
+    h += '<td class="arrow">' + (sel ? '← índice ' + (L.index ? bin(r, L.index) : '(nenhum)') : '') + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  const extra = (cur.evicted != null ? '<p style="font-size:14px;margin:6px 0">Saiu o bloco ' + fmt(cur.evicted) + '.</p>' : '') +
+    (!wordCells ? '<p style="font-size:13px;color:var(--muted);margin:6px 0">Com ' + L.wpb + ' palavras por bloco, cada quadradinho é uma palavra (passe o mouse para ver o endereço).</p>' : '') +
+    '<p style="font-size:13px;color:var(--muted);margin:6px 0">' + (cur.hit ? 'Verde' : 'Amarelo') + ': a via ' + (cur.hit ? 'que deu hit' : 'que recebeu o bloco') + ' neste acesso. A tabela mostra a cache <b>depois</b> do acesso ' + M.step + '; os comparadores acima, <b>antes</b>.' +
+    (L.unit === 'byte' ? ' Em endereço de byte, M[x] é a palavra que começa no byte x.' : '') + '</p>';
+  return h + extra;
+}
+
+/* ================= section 3: virtual memory ================= */
+const V = { c: null };
+const vmUnitSeg = $('vmUnitSeg');
+function vmLoad(p) {
+  V.c = Object.assign({}, p.c); V.preset = p;
+  segSet(vmUnitSeg, V.c.unit);
+  $('vmV').value = V.c.v; $('vmP').value = V.c.p; $('vmOff').value = V.c.off;
+  fillSelect($('vmWpb'), POW(0, 6)); $('vmWpb').value = V.c.wpb;
+  fillSelect($('vmBlocks'), POW(0, 14), fmtBig); $('vmBlocks').value = V.c.blocks;
+  fillSelect($('vmWays'), POW(0, lg(V.c.blocks)), v => v === 1 ? '1 (direta)' : v === V.c.blocks ? v + ' (total)' : v + '-way'); $('vmWays').value = V.c.ways;
+  $('vmAddr').value = p.addr; $('vmPpn').value = p.ppn;
+  document.querySelectorAll('#presetsVm .chipbtn').forEach(b => b.classList.toggle('on', b.dataset.id === p.id));
+  renderVm();
+}
+function vmRead() {
+  const blocks = +$('vmBlocks').value;
+  let ways = +$('vmWays').value; if (ways > blocks) ways = blocks;
+  V.c = { unit: vmUnitSeg.dataset.v, v: parseInt($('vmV').value, 10), p: parseInt($('vmP').value, 10), off: parseInt($('vmOff').value, 10), wpb: +$('vmWpb').value, blocks, ways };
+  fillSelect($('vmWays'), POW(0, lg(blocks)), v => v === 1 ? '1 (direta)' : v === blocks ? v + ' (total)' : v + '-way'); $('vmWays').value = ways;
+  V.preset = null; document.querySelectorAll('#presetsVm .chipbtn').forEach(b => b.classList.remove('on'));
+  renderVm();
+}
+function renderVm() {
+  const c = V.c, err = $('errVm'), flow = $('vmFlow'), steps = $('vmSteps');
+  const fail = m => { err.textContent = m; flow.innerHTML = ''; steps.innerHTML = ''; };
+  if (!(c.v >= 2 && c.v <= 32 && c.p >= 2 && c.p <= 32)) return fail('Bits virtuais e físicos: de 2 a 32.');
+  if (!(c.off >= 1 && c.off < c.p && c.off < c.v)) return fail('O offset da página precisa ser menor que os bits virtuais e os físicos.');
+  const va = parseAddr($('vmAddr').value), ppn = parseAddr($('vmPpn').value);
+  if (!(va >= 0) || va >= pow2(c.v)) return fail('O endereço virtual precisa caber em ' + c.v + ' bits.');
+  const ppnBits = c.p - c.off, vpnBits = c.v - c.off;
+  if (!(ppn >= 0) || ppn >= pow2(ppnBits)) return fail('O PPN tem ' + ppnBits + ' bits: de 0 a ' + fmt(pow2(ppnBits) - 1) + '.');
+  const L = layout({ unit: c.unit, bits: c.p, wpb: c.wpb, blocks: c.blocks, ways: c.ways });
+  if (L.err) return fail('Cache: ' + L.err);
+  err.textContent = '';
+  const off = va % pow2(c.off), vpn = Math.floor(va / pow2(c.off));
+  const pa = ppn * pow2(c.off) + off;
+  const d = decompose(pa, L);
+  const W = Math.max(c.v, c.p);
+  const unitW = c.unit === 'word' ? 'palavras' : 'bytes';
+
+  const row = (lab, sub, html) => '<div class="vmrow"><div class="lab">' + lab + '<small>' + sub + '</small></div><div class="strip">' + html + '</div></div>';
+  let h = '';
+  h += row('end. virtual', c.v + ' bits', stripHTML([
+    { k: 'vpn', cls: 'fx-vpn', name: 'VPN', bits: vpnBits, val: vpn },
+    { k: 'poff', cls: 'fx-poff', name: 'offset da página', bits: c.off, val: off }], c.v, { lead: W - c.v }));
+  h += '<div class="vmarrow"><div class="lab"></div><div class="xlate">TLB (tag = VPN) → hit? senão tabela de páginas[' + fmt(vpn) + '] → V = 1? senão page fault · <b>VPN ' + fmt(vpn) + ' → PPN ' + fmt(ppn) + '</b> · offset copiado</div></div>';
+  h += row('end. físico', c.p + ' bits', stripHTML([
+    { k: 'ppn', cls: 'fx-ppn', name: 'PPN', bits: ppnBits, val: ppn },
+    { k: 'poff', cls: 'fx-poff', name: 'offset da página', bits: c.off, val: off }], c.p, { lead: W - c.p }));
+  h += '<div class="vmarrow"><div class="lab"></div><div class="xlate" style="border-color:var(--f-idx)">o mesmo endereço físico, cortado pela cache (' + kindOfWays(L) + ', ' + fmt(L.blocks) + ' blocos de ' + L.wpb + ' palavra' + (L.wpb > 1 ? 's' : '') + ')</div></div>';
+  h += row('visto pela cache', c.p + ' bits', stripHTML(fieldsOf(L, d), c.p, { lead: W - c.p, fixBelow: c.off }));
+  flow.innerHTML = h;
+
+  const st = [];
+  st.push('Página de 2' + sup(c.off) + ' ' + unitW + ' → <b>offset = ' + c.off + ' bits</b>. Ele não muda na tradução.');
+  st.push('<b>VPN</b> = ' + c.v + ' − ' + c.off + ' = <b>' + vpnBits + ' bits</b> → a tabela de páginas tem 2' + sup(vpnBits) + ' = ' + fmtBig(pow2(vpnBits)) + ' entradas (PTEs), indexada pelo VPN. Na TLB, o VPN é a <b>tag</b>.');
+  st.push('<b>PPN</b> = ' + c.p + ' − ' + c.off + ' = <b>' + ppnBits + ' bits</b>: é o que cada PTE guarda, junto com os bits de validade, referência e dirty (slide 58).');
+  st.push('Endereço virtual ' + fmt(va) + ' = VPN ' + fmt(vpn) + ' | offset ' + fmt(off) + '. Com PPN ' + fmt(ppn) + ', o físico é ' + fmt(ppn) + ' × 2' + sup(c.off) + ' + ' + fmt(off) + ' = <code>' + fmt(pa) + '</code>.');
+  st.push('A cache corta os ' + c.p + ' bits físicos em <b>tag ' + L.tag + '</b> | <b>índice ' + L.index + '</b> | palavra ' + L.wordOff + (L.byteOff ? ' | byte ' + L.byteOff : '') + ': ' + (L.ways === 1 ? 'linha ' : 'conjunto ') + fmt(d.set) + ', tag ' + fmt(d.tag) + '.');
+  const lowBits = L.index + L.wordOff + L.byteOff;
+  st.push(lowBits <= c.off
+    ? 'Os ' + lowBits + ' bits de índice e offset da cache estão todos dentro do offset da página (marcados embaixo): já são conhecidos antes da tradução. Só a tag da cache depende do PPN.'
+    : 'Índice e offset da cache usam ' + lowBits + ' bits, mais que os ' + c.off + ' do offset da página: parte do índice só fica pronta depois da tradução.');
+  steps.innerHTML = st.map(s => '<li>' + s + '</li>').join('') + (V.preset ? '<li style="list-style:none;margin-left:-22px;color:var(--muted);font-size:13.5px">' + esc(V.preset.src) + '</li>' : '');
+}
+
+/* ================= section 4: rules ================= */
+function applyRule(rule) {
+  const before = layout(M.c);
+  if (before.err) return;
+  const c = Object.assign({}, M.c);
+  let msg = '';
+  if (rule === 'ways') { if (c.ways >= c.blocks) msg = 'Já é totalmente associativa.'; else c.ways *= 2; }
+  if (rule === 'wpb') { if (c.blocks < 2 || c.wpb >= 64) msg = 'Não dá para dobrar mais o bloco.'; else { c.wpb *= 2; c.blocks /= 2; if (c.ways > c.blocks) c.ways = c.blocks; } }
+  if (rule === 'blocks') { if (c.blocks >= 16384) msg = 'Cache já está no máximo.'; else c.blocks *= 2; }
+  if (rule === 'unit') { if (c.unit === 'byte') msg = 'Já é endereço de byte.'; else if (c.bits > 30) msg = 'Passaria de 32 bits.'; else { c.unit = 'byte'; c.bits += 2; inSeq.value = parseSeq(inSeq.value).map(a => a * 4).join(', '); } }
+  const after = layout(c);
+  const box = $('d-' + rule);
+  if (msg) { box.textContent = msg; return; }
+  if (after.err) { box.textContent = after.err; return; }
+  M.c = c; M.preset = null; markPreset(null); syncControls(); renderMain();
+  const nm = { tag: 'tag', index: 'índice', wordOff: 'palavra', byteOff: 'byte' };
+  box.innerHTML = Object.keys(nm).map(k => {
+    const a = before[k], b = after[k];
+    return nm[k] + ' ' + a + (a === b ? '' : '→' + b + ' <span class="' + (b > a ? 'up">▲' : 'down">▼') + '</span>');
+  }).join(' · ');
+}
+
+/* ================= wiring ================= */
+buildPresetButtons();
+VM_PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = p.name; b.dataset.id = p.id; b.title = p.src; b.addEventListener('click', () => vmLoad(p)); $('presetsVm').appendChild(b); });
+segInit(unitSeg, onEdit);
+[inBits, inWpb, inBlocks, inWays].forEach(x => x.addEventListener('change', onEdit));
+inBits.addEventListener('input', onEdit);
+inSeq.addEventListener('input', () => { M.preset = null; markPreset(null); renderMain(); });
+$('bFirst').addEventListener('click', () => { M.step = 1; renderMain(); });
+$('bPrev').addEventListener('click', () => { M.step--; renderMain(); });
+$('bNext').addEventListener('click', () => { M.step++; renderMain(); });
+$('bLast').addEventListener('click', () => { M.step = M.seq.length; renderMain(); });
+$('logMain').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) { M.step = +tr.dataset.i; renderMain(); } });
+wireFocus($('stripMain'), $('cardsMain'));
+segInit(vmUnitSeg, vmRead);
+['vmV', 'vmP', 'vmOff', 'vmAddr', 'vmPpn'].forEach(id => $(id).addEventListener('input', vmRead));
+['vmWpb', 'vmBlocks', 'vmWays'].forEach(id => $(id).addEventListener('change', vmRead));
+document.querySelectorAll('[data-rule]').forEach(b => b.addEventListener('click', () => applyRule(b.dataset.rule)));
+$('themeBtn').addEventListener('click', () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = dark ? 'light' : 'dark';
+  root.setAttribute('data-theme', t);
+  try { localStorage.setItem('arqp3bits-theme', t); } catch (e) {}
+});
+
+const want = (location.hash.match(/preset=([\w-]+)/) || [])[1];
+loadPreset(PRESETS.concat(PRESETS_EXT).find(p => p.id === want) || PRESETS.find(p => p.id === 'sl17'));
+vmLoad(VM_PRESETS[0]);
+
+/* exported for the test script */
+window.BITS = { layout, decompose, simulate, parseSeq, PRESETS, PRESETS_EXT, VM_PRESETS };
+})();
+</script>
+</body>
+</html>
