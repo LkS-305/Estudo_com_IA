@@ -462,6 +462,19 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 .chip.ext{background:transparent;color:var(--muted);border:1px dashed var(--rule-strong)}
 .note.ext{background:transparent;border:1.5px dashed var(--rule-strong)}
 .note.ext b.t{color:var(--muted)}
+/* formulas page */
+.fidx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.fidx a{font-size:13.5px;text-decoration:none;border:1px solid var(--rule-strong);border-radius:99px;padding:3px 11px;color:var(--ink-2);background:var(--surface)}
+.fidx a:hover{border-color:var(--accent);color:var(--accent)}
+.fcard{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:6px;background:var(--surface);padding:10px 16px 8px;margin:12px 0}
+.fcard h4{margin:0 0 4px;font-size:15.5px}
+.fcard .eq{margin:6px 0 10px;white-space:normal;font-size:15.5px;line-height:1.7}
+.fvars{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0 0 8px;font-size:14.5px}
+.fvars dt{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);padding-top:2px}
+.fvars dd{margin:0;color:var(--ink-2)}
+.fex{margin:4px 0;font-size:14.5px;padding:6px 10px;background:var(--surface-2);border-radius:5px}
+.fsrc{margin:6px 0 2px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){.fvars{grid-template-columns:1fr;gap:0 0}.fvars dd{margin-bottom:6px}}
 </style>
 
 <script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('arqp3-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR'})();</script>
@@ -553,14 +566,14 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   <section class="sub" id="start--ordem" data-nav="Ordem de estudo">
     <div class="sub-head"><h2>Ordem de estudo</h2></div>
     <ol class="plain">
-      <li><a href="#mem--direta">Cache mapeada diretamente</a> e <a href="#mem--endereco">divisão do endereço</a>: tudo o resto do cap. 5 usa tag, índice e offset. Faça o <a href="#mem--exemplo">exemplo 22, 26, 22…</a> no simulador até sair sem olhar. Para ver para que serve cada campo, abra a <a href="divisao_de_bits.html">página da divisão dos bits</a>.</li>
+      <li><a href="#mem--direta">Cache mapeada diretamente</a> e <a href="#mem--endereco">divisão do endereço</a>: tudo o resto do cap. 5 usa tag, índice e offset. Faça o <a href="#mem--exemplo">exemplo 22, 26, 22…</a> no simulador até sair sem olhar. Para ver para que serve cada campo, abra a <a href="divisao_de_bits.html">página da divisão dos bits</a> (começa por byte → palavra → bloco e associatividade).</li>
       <li><a href="#mem--assoc">Associatividade e LRU</a> e a <a href="#p3ant--q3a">Q3a</a>. Depois os <a href="#mem--3c">3 Cs</a>.</li>
       <li><a href="#mem--cpi">Desempenho da cache (CPI real)</a>, <a href="#mem--multi">caches multinível</a> e a <a href="#p3ant--q4">Q4</a>. Decore a forma: CPI = base + miss L1 × pen. L2 + miss global × pen. memória.</li>
       <li><a href="#mem--dram">Memória principal (65 / 17 / 20 ciclos)</a>: o mesmo raciocínio de "endereço + acesso + transferência" volta no cap. 6.</li>
       <li><a href="#mem--vm">Memória virtual</a>, <a href="#mem--tlb">TLB</a> e a <a href="#mem--matriz">tabela de combinações</a>, depois o desenho da <a href="#p3ant--q3b">Q3b</a>. Feche o cap. 5 com <a href="#mem--fsm">FSM</a> e <a href="#mem--coerencia">coerência</a>.</li>
-      <li><a href="#es--sinc">Barramento síncrono × assíncrono</a>, o <a href="#es--handshake">handshake de 7 passos</a> e os <a href="#es--blocos">exemplos 1 e 2 de blocos</a>.</li>
+      <li><a href="#es--sinc">Barramento síncrono × assíncrono</a>, o <a href="#es--handshake">handshake de 7 passos</a> e os <a href="#es--blocos">exemplos 1 e 2 de blocos</a>. Para enxergar as peças e o tempo, use a <a href="entrada_saida_visual.html">página visual de E/S</a>.</li>
       <li><a href="#es--polling">Polling</a>, <a href="#es--int">interrupção</a>, <a href="#es--dma">DMA</a>, os <a href="#es--modos">3 modos do DMA</a> e a <a href="#es--dmaconta">conta da Q2</a>. Desenhe o controlador e o diagrama de tempo da <a href="#p3ant--q1">Q1</a> no papel.</li>
-      <li>A tabela de <a href="#start--exemplos">exemplos dos slides</a> inteira, no papel, sem olhar as respostas.</li>
+      <li>A tabela de <a href="#start--exemplos">exemplos dos slides</a> inteira, no papel, sem olhar as respostas. Na dúvida sobre uma conta, a página de <a href="#formulas">todas as fórmulas</a> diz o que é cada valor.</li>
       <li>A <a href="#p3ant">P3 anterior</a> inteira, de novo, sem abrir as resoluções; depois os <a href="#p3ant--teoria">treinos dissertativos</a>.</li>
     </ol>
   </section>
@@ -617,7 +630,8 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 <span class="d">│   │   ├──</span> capitulo7_resumo.md · capitulo7_exercicios.md       <span class="d">não cai na P3</span>
 <span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
 <span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno</span>
-<span class="d">│   └──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">a divisão do endereço, visual</span>
+<span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade e a divisão do endereço, visual</span>
+<span class="d">│   └──</span> <a href="entrada_saida_visual.html">entrada_saida_visual.html</a>                        <span class="d">barramento, handshake, arbitração, polling, interrupção e DMA, visual</span>
 <span class="d">└──</span> Tarefa_Paralelismo/
     <span class="d">└──</span> <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">paralelismo_estudo_dirigido.html</a>       <span class="d">o cap. 7, como tarefa à parte</span></div>
     <p>O que a P1 e a P2 já cobriram (desempenho e CPI, pipeline, exceções) está nos cadernos <a href="../P1/arquitetura_notebook.html">da P1</a> e <a href="../P2/arquitetura_notebook_p2.html">da P2</a>.</p>
@@ -665,7 +679,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="mem--direta" data-exam="#p3ant--q3a" data-nav="Cache mapeada diretamente">
     <div class="sub-head"><h2>Cache mapeada diretamente</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 6–8 · livro §5.3, p. 383–386 · <a href="#f-res5">capitulo5_resumo.md</a> §2.1</p>
+    <p class="src">slides 6–8 · livro §5.3, p. 383–386 · <a href="#f-res5">capitulo5_resumo.md</a> §2.1 · <a href="divisao_de_bits.html#unidades">byte, palavra e bloco, visual</a></p>
     <p>Cada bloco da memória só pode ir para <b>uma</b> linha da cache:</p>
     <div class="eq">linha = (endereço do bloco) mod (nº de linhas da cache)</div>
     <p>Como o nº de linhas é potência de 2, o "mod" é simplesmente <b>pegar os bits menos significativos</b> do endereço do bloco: esses bits são o <b>índice</b>. Os bits que sobram em cima são a <b>tag</b>, guardada junto com o dado para saber <i>qual</i> dos blocos que caem naquela linha está lá. O <b>bit de validade</b> começa em 0 e diz se a linha tem algo.</p>
@@ -698,7 +712,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
   <section class="sub" id="mem--endereco" data-nav="Divisão do endereço e blocos grandes">
     <div class="sub-head"><h2>Divisão do endereço e blocos grandes</h2><span class="chip slides">exemplo dos slides</span><span class="chip ext">tem extra do livro</span></div>
     <p class="src">slides 15–18 · livro §5.3, p. 388–391 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 1 e 4</p>
-    <div class="note"><b class="t">Página visual</b><p>A <a href="divisao_de_bits.html">página da divisão dos bits</a> mostra cada campo do endereço colorido, o que ele faz na cache e a memória virtual cortando o mesmo endereço duas vezes, com os exemplos dos slides carregados.</p></div>
+    <div class="note"><b class="t">Página visual</b><p>A <a href="divisao_de_bits.html">página da divisão dos bits</a> mostra como byte, palavra e bloco (linha) se encaixam, cada campo do endereço colorido, o que ele faz na cache, a associatividade e a memória virtual cortando o mesmo endereço duas vezes, com os exemplos dos slides carregados.</p></div>
     <p>Do bit menos significativo para o mais significativo:</p>
     <ul class="plain"><li>offset do byte = log₂(bytes/palavra) (só com endereço de byte)</li><li>offset da palavra = log₂(palavras/bloco)</li><li>índice = log₂(nº de conjuntos), e nº de conjuntos = blocos / vias</li><li>tag = o resto</li></ul>
     <p>Com blocos de várias palavras: <b>endereço do bloco = ⌊endereço / tamanho do bloco⌋</b> (tamanho em palavras se o endereço é de palavra, em bytes se é de byte). Total de bits da cache = linhas × (bits de dado + bits de tag + 1 de validade).</p>
@@ -749,7 +763,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="mem--assoc" data-exam="#p3ant--q3a" data-nav="Associatividade e substituição">
     <div class="sub-head"><h2>Associatividade e substituição</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 38–47 · livro §5.4, p. 402–409 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 3 · <a href="#f-res5">resumo</a> §2.2–2.3</p>
+    <p class="src">slides 38–47 · livro §5.4, p. 402–409 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 3 · <a href="#f-res5">resumo</a> §2.2–2.3 · <a href="divisao_de_bits.html#assoc">associatividade, visual</a></p>
     <div class="two">
       <div><h4>n-way set associative</h4><p>A cache tem conjuntos de n linhas. <b>conjunto = bloco mod nº de conjuntos</b>; dentro do conjunto, o bloco vai em qualquer via. n comparadores de tag em paralelo.</p></div>
       <div><h4>Totalmente associativa</h4><p>Um conjunto só: qualquer bloco em qualquer linha. Não há índice; um comparador por linha (caro).</p></div>
@@ -913,7 +927,8 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--medidas" data-nav="Medidas e barramentos">
     <div class="sub-head"><h2>Medidas e barramentos</h2></div>
-    <p class="src">slides 2–6 · <a href="#f-res6">capitulo6_resumo.md</a> §1–2</p>
+    <p class="src">slides 2–6 · <a href="#f-res6">capitulo6_resumo.md</a> §1–2 · <a href="entrada_saida_visual.html#pecas">as peças, visual</a></p>
+    <div class="note"><b class="t">Página visual</b><p>A <a href="entrada_saida_visual.html">página visual de E/S</a> mostra cada peça do sistema e para que serve, um bloco ciclo a ciclo no barramento, o handshake sinal por sinal, a daisy chain, para onde vai o tempo da CPU em polling, interrupção e DMA, e o controlador DMA passo a passo, com os exemplos dos slides carregados.</p></div>
     <p>Sistemas de E/S se medem por <b>confiabilidade</b> (sobretudo armazenamento), <b>latência</b> (tempo de resposta: o que importa em desktop e embarcado) e <b>throughput</b> (banda: o que importa em servidor, junto com a expansibilidade).</p>
     <p>Um <b>barramento</b> é um canal compartilhado: um conjunto de fios paralelos para dados, endereços e controle. Pode virar gargalo, limitado por comprimento do fio e número de conexões; a alternativa moderna são conexões seriais rápidas com switches, como numa rede.</p>
     <div class="two">
@@ -925,7 +940,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--sinc" data-exam="#p3ant--q2" data-nav="Síncrono × assíncrono">
     <div class="sub-head"><h2>Síncrono × assíncrono</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 6–14 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 1</p>
+    <p class="src">slides 6–14 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 1 · <a href="entrada_saida_visual.html#sinc">linha do tempo, visual</a></p>
     <div class="two">
       <div><h4>Síncrono</h4><p>Tem um <b>clock</b> e um protocolo fixo em relação a ele. <b>+</b> fácil de implementar, máquina de estados pequena, rápido. <b>−</b> todo dispositivo precisa rodar no mesmo clock (para não ter wait states) e o <b>clock skew</b> impede fios longos em frequência alta.</p></div>
       <div><h4>Assíncrono</h4><p>Sem clock: as partes se coordenam por <b>handshake</b> com linhas de pedido e reconhecimento (ReadReq, DataRdy, Ack). <b>+</b> fios mais longos, dispositivos de velocidades muito diferentes. <b>−</b> mais controle e um custo de tempo a cada transição de sinal.</p></div>
@@ -939,7 +954,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--handshake" data-exam="#p3ant--q2" data-nav="O handshake de 7 passos">
     <div class="sub-head"><h2>O handshake de 7 passos</h2></div>
-    <p class="src">slides 8–11 · <a href="#f-res6">capitulo6_resumo.md</a> §2</p>
+    <p class="src">slides 8–11 · <a href="#f-res6">capitulo6_resumo.md</a> §2 · <a href="entrada_saida_visual.html#sinc">formas de onda passo a passo</a></p>
     <p>Leitura da memória por um dispositivo de E/S. Cada passo é uma reação a uma borda de sinal do outro lado. Ande pelos passos e veja as linhas mudarem:</p>
     <div class="tool hs" id="hsTool"></div>
     <p>Os slides 9–10 desenham o mesmo protocolo como <b>duas máquinas de estados</b>, uma no dispositivo e outra na memória: cada transição espera a borda do sinal do outro (por exemplo, a memória só abaixa Ack quando vê ReadReq baixo).</p>
@@ -947,7 +962,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--blocos" data-exam="#p3ant--q2" data-nav="Banda: transferência em blocos">
     <div class="sub-head"><h2>Banda: transferência em blocos</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 15–19 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 2 e 3</p>
+    <p class="src">slides 15–19 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 2 e 3 · <a href="entrada_saida_visual.html#unidades">o bloco ciclo a ciclo</a></p>
     <p>Para aumentar a banda (slide 15): barramento <b>mais largo</b>, linhas de endereço e dados <b>separadas</b>, e <b>transferência em blocos</b> (um endereço, vários dados).</p>
     <p><b>Exemplo 1</b> (slides 16–17): memória com blocos de 4 palavras de 32 bits; barramento síncrono de 200 MHz (5 ns), 64 bits por ciclo; endereço 1 ciclo; 2 ciclos entre operações; acesso às 4 palavras 200 ns; ler 256 palavras.</p>
     <div class="eq">por bloco: 1 (endereço) + 200/5 = 40 (memória) + 2 (4 palavras = 2 × 64 bits) + 2 (intervalo) = 45 ciclos</div>
@@ -960,7 +975,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--arb" data-nav="Arbitração do barramento">
     <div class="sub-head"><h2>Arbitração do barramento</h2></div>
-    <p class="src">slides 20–25 · <a href="#f-res6">capitulo6_resumo.md</a> §3 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 8</p>
+    <p class="src">slides 20–25 · <a href="#f-res6">capitulo6_resumo.md</a> §3 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 8 · <a href="entrada_saida_visual.html#arb">daisy chain, visual</a></p>
     <p>Com um único mestre (o processador) não há o que arbitrar: ele lê a memória e escreve no disco. Com <b>vários mestres</b> (por exemplo, um controlador DMA), cada um pede o barramento (<b>bus request</b>) e espera a concessão (<b>bus grant</b>).</p>
     <div class="tbl"><table>
       <thead><tr><th>esquema</th><th>como funciona</th><th>a favor</th><th>contra</th></tr></thead>
@@ -976,7 +991,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--polling" data-nav="E/S por polling">
     <div class="sub-head"><h2>E/S por polling</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 27–32 · <a href="#f-res6">capitulo6_resumo.md</a> §4.1 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 4</p>
+    <p class="src">slides 27–32 · <a href="#f-res6">capitulo6_resumo.md</a> §4.1 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 4 · <a href="entrada_saida_visual.html#cpu">o tempo da CPU, visual</a></p>
     <p>A CPU verifica o registrador de status de tempos em tempos: se pronto, faz a operação; se erro, trata. Tempo previsível e hardware barato (bom para embarcado pequeno), mas desperdiça CPU no resto.</p>
     <div class="eq">fração da CPU = (consultas/s × ciclos por consulta) / clock</div>
     <p>Slides 29–32, 400 ciclos por consulta, CPU de 500 MHz:</p>
@@ -989,14 +1004,14 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--int" data-nav="E/S por interrupção">
     <div class="sub-head"><h2>E/S por interrupção</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 33–35 · <a href="#f-res6">capitulo6_resumo.md</a> §4.2 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 5</p>
+    <p class="src">slides 33–35 · <a href="#f-res6">capitulo6_resumo.md</a> §4.2 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 5 · <a href="entrada_saida_visual.html#cpu">o tempo da CPU, visual</a></p>
     <p>O controlador avisa a CPU quando está pronto ou quando há erro. Parece uma exceção, mas <b>não é sincronizada</b> com a instrução: a rotina de tratamento roda entre instruções, e a causa costuma identificar o dispositivo. Dispositivos mais urgentes têm <b>prioridade</b> maior.</p>
     <p>Slides 34–35: o mesmo disco (250 K transferências/s), 500 ciclos por transferência: 125 × 10⁶ ciclos/s = <b>25%</b> enquanto transfere. Mas o disco só transfere 5% do tempo: média 25% × 5% = <b>1,25%</b>. Com polling a CPU pagaria os 20% sempre, porque teria que consultar mesmo quando o disco está parado.</p>
   </section>
 
   <section class="sub" id="es--dma" data-exam="#p3ant--q1" data-nav="DMA">
     <div class="sub-head"><h2>DMA</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 36–39 · <a href="#f-res6">capitulo6_resumo.md</a> §4.3 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 6</p>
+    <p class="src">slides 36–39 · <a href="#f-res6">capitulo6_resumo.md</a> §4.3 · <a href="#f-ex6">capitulo6_exercicios.md</a> Ex. 6 · <a href="entrada_saida_visual.html#dma">o controlador por dentro</a></p>
     <p>Para dispositivos de banda alta, até a interrupção por palavra pesa. O <b>controlador DMA</b> (acesso direto à memória) assume o barramento e move o bloco inteiro entre dispositivo e memória sem a CPU (slide 36):</p>
     <ol class="plain">
       <li>A CPU, pelo SO, <b>inicializa</b> o DMA: endereço do dispositivo, endereço de memória e número de bytes.</li>
@@ -1036,7 +1051,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 
   <section class="sub" id="es--modos" data-exam="#p3ant--q1" data-nav="Os 3 modos do DMA">
     <div class="sub-head"><h2>Os 3 modos do DMA</h2></div>
-    <p class="src">slide 37 · <a href="#f-res6">capitulo6_resumo.md</a> §4.3</p>
+    <p class="src">slide 37 · <a href="#f-res6">capitulo6_resumo.md</a> §4.3 · <a href="entrada_saida_visual.html#dma">os 3 modos ciclo a ciclo</a></p>
     <div class="tbl"><table>
       <thead><tr><th>modo</th><th>slide 37</th><th>o que acontece no barramento</th><th>efeito na CPU</th></tr></thead>
       <tbody>
@@ -1106,6 +1121,217 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
     <details class="sol"><summary><span class="q">6.8</span> Por que daisy chain não é justo? Qual esquema o PCI usa?</summary><div class="body">
       <p class="solsrc">slides 21–22 · lista 6, Ex. 8</p>
       <p>O grant passa primeiro pelos dispositivos de prioridade alta; se eles pedem sempre, o grant nunca chega ao último. O PCI usa arbitração centralizada paralela: request/grant separados por dispositivo e um árbitro central.</p></div></details>
+  </section>
+</section>
+
+<section class="page" id="formulas" data-group="ref" data-k="Σ" data-nav="Todas as fórmulas">
+  <p class="eyebrow">Referência · caps. 5 e 6 dos slides e a P3 anterior</p>
+  <h1>Todas as fórmulas</h1>
+  <p class="lead">Cada conta que o caderno usa, numa página só. Em cada uma: a fórmula, <b>o que é cada valor</b> (com a unidade), um exemplo dos slides com os números e o link para a seção que explica de onde ela vem.</p>
+  <div class="two">
+    <div class="note"><b class="t">Antes de qualquer conta</b><p><b>Endereço de palavra ou de byte?</b> Nos slides 6, 9–17 e na P3 o professor usa endereço de <b>palavra</b> (não há offset do byte). Nos slides 17 (divisão 22/6/2/2), 24, 38 e 78 o endereço é de <b>byte</b>. Escreva qual é antes de dividir.</p></div>
+    <div class="note"><b class="t">Unidades</b><p>Palavra = 32 bits = 4 bytes. Nas taxas de E/S, <b>K = 10³</b> e <b>M = 10⁶</b> (como nos slides: 4 MB/s = 4.000.000 B/s). Em tamanhos de memória, KB = 2¹⁰ (16 KB = 16.384 B). log₂ só dá inteiro com potência de 2: 1024 = 2¹⁰ → 10 bits.</p></div>
+  </div>
+  <div class="fidx">
+    <a href="#formulas--cache">Cache: blocos e endereço</a><a href="#formulas--dram">Memória principal</a><a href="#formulas--cpi">CPI e desempenho</a><a href="#formulas--vm">Memória virtual</a><a href="#formulas--bus">Barramento</a><a href="#formulas--cpu">Polling, interrupção, DMA</a><a href="#formulas--q2">Latência de um DMA</a>
+  </div>
+
+  <!-- ===================== CACHE ===================== -->
+  <section class="sub" id="formulas--cache" data-nav="Cache: blocos e endereço">
+    <div class="sub-head"><h2>Cache: blocos e endereço</h2></div>
+    <p class="src">cap. 5 · slides 4–18, 24, 38–40 · <a href="divisao_de_bits.html#mapa">mapa da memória, visual</a></p>
+
+    <div class="fcard"><h4>Hit ratio e miss ratio</h4>
+      <div class="eq">hit ratio = hits ÷ acessos<br>miss ratio = misses ÷ acessos = 1 − hit ratio</div>
+      <dl class="fvars"><dt>hits</dt><dd>acessos em que o dado já estava no nível de cima (a cache)</dd><dt>misses</dt><dd>acessos em que o bloco teve de vir do nível de baixo</dd><dt>acessos</dt><dd>total de leituras e escritas = hits + misses</dd></dl>
+      <p class="fex"><b>Slides 9–14:</b> 22, 26, 22, 26, 16, 3, 16, 18 → 3 hits em 8: hit ratio 3/8 = 37,5%, miss ratio 62,5%.</p>
+      <p class="fsrc"><a href="#mem--local">Localidade e níveis</a> · slide 3</p></div>
+
+    <div class="fcard"><h4>Tamanho do bloco e número de linhas</h4>
+      <div class="eq">bytes por bloco = palavras por bloco × 4<br>nº de linhas = tamanho da cache ÷ bytes por bloco</div>
+      <dl class="fvars"><dt>palavras por bloco</dt><dd>quantas palavras vêm juntas num miss (o bloco é a unidade de cópia)</dd><dt>4</dt><dd>bytes por palavra de 32 bits</dd><dt>tamanho da cache</dt><dd>só os dados, em bytes (sem contar tags e bits de controle)</dd><dt>nº de linhas</dt><dd>quantos blocos a cache guarda ao mesmo tempo</dd></dl>
+      <p class="fex"><b>Lista 5, Ex. 1:</b> blocos de 4 palavras = 16 B; 16 KB ÷ 16 B = <b>1024 linhas</b>. <b>FastMATH (slide 24):</b> 256 linhas × 16 palavras × 4 B = 16 KB.</p>
+      <p class="fsrc"><a href="#mem--endereco">Divisão do endereço</a> · slides 16–17, 24</p></div>
+
+    <div class="fcard"><h4>Endereço do bloco e palavra dentro do bloco</h4>
+      <div class="eq">bloco = ⌊endereço ÷ tamanho do bloco⌋<br>palavra no bloco = endereço da palavra mod palavras por bloco</div>
+      <dl class="fvars"><dt>endereço</dt><dd>o número que a CPU pede; de palavra ou de byte</dd><dt>tamanho do bloco</dt><dd><b>na mesma unidade do endereço</b>: em palavras se o endereço é de palavra, em bytes se é de byte</dd><dt>bloco</dt><dd>número do bloco na memória principal (bloco 0, 1, 2…)</dd><dt>⌊ ⌋</dt><dd>parte inteira da divisão (arredonda para baixo)</dd><dt>mod</dt><dd>resto da divisão</dd></dl>
+      <p class="fex"><b>Slides 16–17:</b> endereço de palavra 1200, 4 palavras por bloco → bloco = 1200 ÷ 4 = <b>300</b>. <b>Q3a:</b> blocos de 2 palavras → bloco = ⌊end. ÷ 2⌋. <span class="chip ext">livro</span> lendo 1200 como byte: 1200 ÷ 16 = 75.</p>
+      <p class="fsrc"><a href="#mem--endereco">Divisão do endereço</a> · <a href="divisao_de_bits.html#unidades">byte → palavra → bloco, visual</a></p></div>
+
+    <div class="fcard"><h4>Número de conjuntos (associatividade)</h4>
+      <div class="eq">nº de conjuntos = nº de linhas ÷ vias</div>
+      <dl class="fvars"><dt>vias (n-way)</dt><dd>em quantas linhas diferentes um mesmo bloco pode ficar; é o tamanho de cada conjunto</dd><dt>direta</dt><dd>1 via → conjuntos = linhas</dd><dt>totalmente associativa</dt><dd>vias = linhas → 1 conjunto só, sem índice</dd></dl>
+      <p class="fex"><b>Slide 40:</b> 8 linhas → 1-way × 8 conjuntos, 2-way × 4, 4-way × 2, 8-way × 1. <b>Q3b:</b> 128 blocos ÷ 4 vias = <b>32 conjuntos</b>.</p>
+      <p class="fsrc"><a href="#mem--assoc">Associatividade</a> · <a href="divisao_de_bits.html#assoc">visual</a></p></div>
+
+    <div class="fcard"><h4>Linha (conjunto) e tag</h4>
+      <div class="eq">conjunto = bloco mod nº de conjuntos<br>tag = ⌊bloco ÷ nº de conjuntos⌋</div>
+      <dl class="fvars"><dt>conjunto</dt><dd>para onde o bloco vai na cache (na direta, é a própria linha). Em binário, são os bits de baixo do número do bloco: o <b>índice</b></dd><dt>tag</dt><dd>os bits que sobram em cima; ficam guardados na linha para saber <i>qual</i> dos blocos que caem ali está lá</dd></dl>
+      <p class="fex"><b>Slides 16–17:</b> bloco 300, 64 linhas → linha 300 mod 64 = <b>44</b>, tag ⌊300 ÷ 64⌋ = 4. <b>Slides 9–14:</b> 22 = <code>10 110</code>, 8 linhas → linha <code>110</code> = 6, tag <code>10</code> = 2.</p>
+      <p class="fsrc"><a href="#mem--direta">Cache mapeada diretamente</a> · slides 6–14</p></div>
+
+    <div class="fcard"><h4>Campos do endereço, em bits</h4>
+      <div class="eq">offset do byte = log₂(bytes por palavra)<br>offset da palavra = log₂(palavras por bloco)<br>índice = log₂(nº de conjuntos)<br>tag = bits do endereço − (índice + offsets)</div>
+      <dl class="fvars"><dt>offset do byte</dt><dd>qual byte dentro da palavra: 2 bits com endereço de byte, <b>0</b> com endereço de palavra</dd><dt>offset da palavra</dt><dd>qual palavra dentro do bloco (0 bits se o bloco tem 1 palavra)</dd><dt>índice</dt><dd>qual conjunto; 0 bits na totalmente associativa</dd><dt>bits do endereço</dt><dd>largura do endereço (32 nos exemplos com byte; 5 no slide 9)</dd></dl>
+      <p class="fex"><b>FastMATH (slide 24):</b> 32 bits, byte 2, palavra log₂16 = 4, índice log₂256 = 8, tag 32 − 14 = <b>18</b>. <b>Lista 5, Ex. 1:</b> 2 / 2 / 10 / 18.</p>
+      <p class="fsrc"><a href="#mem--endereco">Divisão do endereço</a> · <a href="divisao_de_bits.html#divisor">divisor de endereço</a></p></div>
+
+    <div class="fcard"><h4>Total de bits da cache <span class="chip ext">livro</span></h4>
+      <div class="eq">bits da cache = nº de linhas × (bits de dado + bits de tag + 1 de validade)</div>
+      <dl class="fvars"><dt>bits de dado</dt><dd>bytes por bloco × 8</dd><dt>bits de tag</dt><dd>a tag calculada acima</dd><dt>1</dt><dd>o bit de validade (V) de cada linha; uma cache write-back ainda tem o dirty bit</dd></dl>
+      <p class="fex"><b>Livro p. 390:</b> 16 KiB de dados, blocos de 4 palavras: 2¹⁰ × (128 + 18 + 1) = <b>147 Kibits</b>.</p>
+      <p class="fsrc"><a href="#mem--endereco">Divisão do endereço</a> (nota do livro)</p></div>
+  </section>
+
+  <!-- ===================== DRAM ===================== -->
+  <section class="sub" id="formulas--dram" data-nav="Memória principal">
+    <div class="sub-head"><h2>Memória principal: miss penalty e banda</h2></div>
+    <p class="src">cap. 5 · slides 25–33</p>
+    <div class="fcard"><h4>Miss penalty de um bloco</h4>
+      <div class="eq">penalty = ciclos do endereço + nº de acessos × ciclos por acesso + nº de transferências × ciclos por transferência</div>
+      <dl class="fvars"><dt>ciclos do endereço</dt><dd>mandar o endereço à memória (1 ciclo nos slides)</dd><dt>nº de acessos</dt><dd>quantas vezes a DRAM é lida em série: 4 se ela tem 1 palavra de largura; 1 se é larga ou entrelaçada (os bancos leem em paralelo)</dd><dt>ciclos por acesso</dt><dd>tempo de leitura da DRAM (15 ciclos)</dd><dt>nº de transferências</dt><dd>quantas vezes o barramento manda dados: palavras do bloco ÷ palavras por transferência</dd></dl>
+      <p class="fex"><b>Slides 26–32</b>, bloco de 4 palavras: 1 palavra de largura 1 + 4×15 + 4×1 = <b>65</b>; 4 palavras de largura 1 + 15 + 1 = <b>17</b>; 4 bancos entrelaçados 1 + 15 + 4×1 = <b>20</b>.</p>
+      <p class="fsrc"><a href="#mem--dram">Memória principal e banda</a></p></div>
+    <div class="fcard"><h4>Banda da memória</h4>
+      <div class="eq">banda = bytes do bloco ÷ miss penalty   (bytes por ciclo)</div>
+      <dl class="fvars"><dt>bytes do bloco</dt><dd>4 palavras × 4 B = 16 B</dd><dt>miss penalty</dt><dd>em ciclos, da fórmula acima</dd></dl>
+      <p class="fex">16 ÷ 65 = <b>0,25</b> B/ciclo · 16 ÷ 17 = <b>0,94</b> · 16 ÷ 20 = <b>0,8</b>.</p>
+      <p class="fsrc"><a href="#mem--dram">Memória principal e banda</a></p></div>
+  </section>
+
+  <!-- ===================== CPI ===================== -->
+  <section class="sub" id="formulas--cpi" data-nav="CPI e desempenho">
+    <div class="sub-head"><h2>CPI e desempenho da cache</h2></div>
+    <p class="src">cap. 5 · slides 20, 34–37, 48–54 · P3 Q4</p>
+    <div class="fcard"><h4>Tempo de ciclo e penalty em ciclos</h4>
+      <div class="eq">tempo de ciclo = 1 ÷ clock<br>penalty (ciclos) = tempo de acesso (ns) ÷ tempo de ciclo (ns)</div>
+      <dl class="fvars"><dt>clock</dt><dd>frequência da CPU: 1 GHz → 1 ns, 4 GHz → 0,25 ns, 5 GHz → 0,2 ns</dd><dt>tempo de acesso</dt><dd>quanto o nível de baixo (L2, memória) leva, em ns; é fixo, então em ciclos ele cresce quando o clock sobe</dd></dl>
+      <p class="fex"><b>Slides 49–53:</b> memória 100 ns ÷ 0,25 ns = <b>400 ciclos</b>; L2 5 ns ÷ 0,25 = <b>20</b>. <b>P3 Q4:</b> 50 ÷ 0,2 = 250; 20 ÷ 0,2 = 100.</p>
+      <p class="fsrc"><a href="#mem--multi">Caches multinível</a> · slide 37</p></div>
+    <div class="fcard"><h4>Ciclos de stall por instrução</h4>
+      <div class="eq">stall = miss I-cache × penalty + % loads/stores × miss D-cache × penalty</div>
+      <dl class="fvars"><dt>miss I-cache</dt><dd>taxa de miss das instruções; <b>toda</b> instrução é buscada, então entra direto</dd><dt>% loads/stores</dt><dd>fração das instruções que acessam dados; só elas usam a D-cache</dd><dt>miss D-cache</dt><dd>taxa de miss dos dados</dd><dt>penalty</dt><dd>ciclos perdidos por miss</dd></dl>
+      <p class="fex"><b>Slides 35–36:</b> 0,02 × 100 + 0,36 × 0,04 × 100 = 2 + 1,44 = <b>3,44</b> ciclos por instrução.</p>
+      <p class="fsrc"><a href="#mem--cpi">Desempenho: CPI com stalls</a></p></div>
+    <div class="fcard"><h4>CPI real e ganho da cache perfeita</h4>
+      <div class="eq">CPI real = CPI base + stall<br>ganho da cache perfeita = CPI real ÷ CPI base</div>
+      <dl class="fvars"><dt>CPI base</dt><dd>ciclos por instrução se toda cache desse hit</dd><dt>stall</dt><dd>ciclos de stall por instrução (fórmula acima)</dd></dl>
+      <p class="fex"><b>Slides 35–36:</b> 2 + 3,44 = <b>5,44</b>; 5,44 ÷ 2 = <b>2,72×</b>.</p>
+      <p class="fsrc"><a href="#mem--cpi">Desempenho: CPI com stalls</a></p></div>
+    <div class="fcard"><h4>Write-through sem buffer</h4>
+      <div class="eq">CPI = CPI base + % stores × ciclos por escrita na memória</div>
+      <dl class="fvars"><dt>% stores</dt><dd>fração das instruções que escrevem; cada uma espera a memória</dd><dt>ciclos por escrita</dt><dd>tempo de escrever na memória principal</dd></dl>
+      <p class="fex"><b>Slide 20:</b> 1 + 0,1 × 100 = <b>11</b>. O write buffer resolve: a CPU deixa o dado e segue.</p>
+      <p class="fsrc"><a href="#mem--escrita">Misses e escritas</a></p></div>
+    <div class="fcard"><h4>CPI com L1 e L2</h4>
+      <div class="eq">CPI = CPI base + miss L1 × penalty da L2 + miss global × penalty da memória</div>
+      <dl class="fvars"><dt>miss L1</dt><dd>fração das instruções que erram a L1 e vão à L2</dd><dt>penalty da L2</dt><dd>tempo de acesso da L2 em ciclos</dd><dt>miss global</dt><dd>fração <b>de todas as instruções</b> que erra a L1 <b>e</b> a L2 e vai à memória</dd><dt>penalty da memória</dt><dd>tempo da memória em ciclos</dd></dl>
+      <p class="fex"><b>Slides 49–53:</b> 1 + 0,02 × 20 + 0,005 × 400 = <b>3,4</b>. <b>P3 Q4:</b> 1 + 0,05 × 100 + 0,02 × 250 = <b>11</b>.</p>
+      <p class="fsrc"><a href="#mem--multi">Caches multinível</a> · <a href="#p3ant--q4">Q4</a></p></div>
+    <div class="fcard"><h4>Miss global × miss local, e o ganho</h4>
+      <div class="eq">miss global = miss L1 × miss local da L2<br>ganho = CPI sem L2 ÷ CPI com L2</div>
+      <dl class="fvars"><dt>miss local da L2</dt><dd>misses da L2 ÷ acessos <b>à L2</b> (só os que já erraram a L1)</dd><dt>CPI sem L2</dt><dd>CPI base + miss L1 × penalty da memória</dd></dl>
+      <p class="fex"><b>Slides 49–53:</b> sem L2, 1 + 0,02 × 400 = 9; ganho 9 ÷ 3,4 = <b>2,6×</b>. <b>Q4:</b> 13,5 ÷ 11 = <b>1,23×</b>. Se a L2 errasse 25% localmente: global = 0,02 × 0,25 = 0,5%.</p>
+      <p class="fsrc"><a href="#mem--multi">Caches multinível</a> (nota "miss global, não local")</p></div>
+  </section>
+
+  <!-- ===================== VM ===================== -->
+  <section class="sub" id="formulas--vm" data-nav="Memória virtual">
+    <div class="sub-head"><h2>Memória virtual</h2></div>
+    <p class="src">cap. 5 · slides 55–68 · P3 Q3b · <a href="divisao_de_bits.html#vm">visual</a></p>
+    <div class="fcard"><h4>Offset, VPN e PPN</h4>
+      <div class="eq">offset = log₂(tamanho da página)<br>VPN = bits virtuais − offset<br>PPN = bits físicos − offset</div>
+      <dl class="fvars"><dt>tamanho da página</dt><dd>em bytes; 4 KB = 2¹² → 12 bits</dd><dt>offset</dt><dd>posição dentro da página; <b>não muda</b> na tradução</dd><dt>VPN</dt><dd>número da página virtual: o que a TLB e a tabela de páginas procuram</dd><dt>PPN</dt><dd>número da página física (moldura) na memória</dd><dt>bits virtuais / físicos</dt><dd>largura do endereço que o programa usa / da memória real (1 GB = 2³⁰ → 30 bits)</dd></dl>
+      <p class="fex"><b>Lista 5, Ex. 8 e Q3b:</b> 32 bits virtuais, 30 físicos, página 4 KB → offset 12, VPN <b>20</b>, PPN <b>18</b>.</p>
+      <p class="fsrc"><a href="#mem--vm">Memória virtual</a></p></div>
+    <div class="fcard"><h4>Tamanho da tabela de páginas</h4>
+      <div class="eq">nº de PTEs = 2<sup>VPN</sup><br>tamanho da tabela = nº de PTEs × bytes por PTE</div>
+      <dl class="fvars"><dt>PTE</dt><dd>entrada da tabela: o PPN mais os bits de validade, referência e dirty</dd><dt>2<sup>VPN</sup></dt><dd>uma entrada para cada página virtual possível</dd></dl>
+      <p class="fex"><b>Lista 5, Ex. 8:</b> 2²⁰ = 1.048.576 PTEs × 4 B = <b>4 MiB</b> por processo.</p>
+      <p class="fsrc"><a href="#mem--vm">Memória virtual</a></p></div>
+    <div class="fcard"><h4>Tradução</h4>
+      <div class="eq">endereço físico = PPN (da TLB ou da tabela, achado pelo VPN) seguido do mesmo offset</div>
+      <dl class="fvars"><dt>TLB hit</dt><dd>o PPN sai da TLB, sem acesso extra à memória</dd><dt>TLB miss</dt><dd>lê a PTE na tabela; se a página não está na memória, é page fault</dd></dl>
+      <p class="fex"><b>Q3b:</b> o endereço físico de 30 bits (PPN 18 | offset 12) é então dividido pela cache: tag 25 | índice 5 (32 conjuntos).</p>
+      <p class="fsrc"><a href="#mem--tlb">TLB</a> · <a href="#p3ant--q3b">Q3b</a></p></div>
+  </section>
+
+  <!-- ===================== BUS ===================== -->
+  <section class="sub" id="formulas--bus" data-nav="Barramento">
+    <div class="sub-head"><h2>Barramento: tempo e banda</h2></div>
+    <p class="src">cap. 6 · slides 12–19 · <a href="entrada_saida_visual.html#unidades">o bloco ciclo a ciclo, visual</a></p>
+    <div class="fcard"><h4>Ciclo do barramento e conversão para ciclos</h4>
+      <div class="eq">ciclo (ns) = 1000 ÷ clock (MHz)<br>ciclos = tempo (ns) ÷ ciclo (ns), arredondado para cima</div>
+      <dl class="fvars"><dt>clock</dt><dd>frequência do barramento síncrono</dd><dt>tempo</dt><dd>qualquer espera em ns (acesso à memória etc.)</dd></dl>
+      <p class="fex"><b>Slides 16–19:</b> 200 MHz → <b>5 ns</b>; memória de 200 ns = 200 ÷ 5 = <b>40 ciclos</b>; 20 ns = 4 ciclos.</p>
+      <p class="fsrc"><a href="#es--blocos">Transferência em blocos</a></p></div>
+    <div class="fcard"><h4>Leitura síncrona</h4>
+      <div class="eq">T = ciclo (endereço) + t<sub>mem</sub> + ciclo (dado)</div>
+      <dl class="fvars"><dt>ciclo</dt><dd>1 ciclo de clock por transmissão no barramento</dd><dt>t<sub>mem</sub></dt><dd>tempo de acesso da memória</dd></dl>
+      <p class="fex"><b>Slides 12–14:</b> 50 + 200 + 50 = <b>300 ns</b>.</p>
+      <p class="fsrc"><a href="#es--sinc">Síncrono × assíncrono</a></p></div>
+    <div class="fcard"><h4>Leitura assíncrona (handshake de 7 passos)</h4>
+      <div class="eq">T = t<sub>h</sub> + max(3·t<sub>h</sub>, t<sub>mem</sub>) + 3·t<sub>h</sub></div>
+      <dl class="fvars"><dt>t<sub>h</sub></dt><dd>tempo de um passo do handshake (uma borda de sinal e a reação do outro lado)</dd><dt>1º t<sub>h</sub></dt><dd>passo 1: a memória vê ReadReq e pega o endereço</dd><dt>max(3·t<sub>h</sub>, t<sub>mem</sub>)</dt><dd>os passos 2, 3 e 4 correm <b>enquanto</b> a memória lê; manda o mais lento</dd><dt>últimos 3·t<sub>h</sub></dt><dd>passos 5, 6 e 7: entregar o dado e desligar os sinais</dd></dl>
+      <p class="fex"><b>Slides 12–14:</b> 40 + max(120, 200) + 120 = <b>360 ns</b>. Com memória de 100 ns: 40 + 120 + 120 = 280 ns.</p>
+      <p class="fsrc"><a href="#es--sinc">Síncrono × assíncrono</a> · <a href="#es--handshake">handshake</a></p></div>
+    <div class="fcard"><h4>Banda (taxa de transferência)</h4>
+      <div class="eq">banda = bytes transferidos ÷ tempo<br>em MB/s: bytes ÷ ns × 1000</div>
+      <dl class="fvars"><dt>bytes transferidos</dt><dd>só os dados úteis (o endereço não conta)</dd><dt>tempo</dt><dd>tempo total da operação, incluindo endereço e esperas</dd></dl>
+      <p class="fex"><b>Slides 12–14:</b> 4 B ÷ 300 ns = <b>13,3 MB/s</b>; 4 ÷ 360 = 11,1 MB/s. <b>Ex. 1:</b> 1024 B ÷ 14.400 ns = 71,11 MB/s.</p>
+      <p class="fsrc"><a href="#es--sinc">Síncrono × assíncrono</a></p></div>
+    <div class="fcard"><h4>Palavras por transferência e ciclos de envio</h4>
+      <div class="eq">palavras por transferência = largura do barramento ÷ 32<br>ciclos de envio = palavras enviadas ÷ palavras por transferência</div>
+      <dl class="fvars"><dt>largura do barramento</dt><dd>bits que passam num ciclo (uma transferência)</dd><dt>palavras enviadas</dt><dd>as que a memória entrega de uma vez (o grupo lido)</dd></dl>
+      <p class="fex"><b>Ex. 1:</b> 64 bits → 2 palavras por ciclo; 4 palavras = <b>2 ciclos</b>. <b>Q2:</b> 128 bits → 4 palavras; bloco de 32 = <b>8 transferências</b>.</p>
+      <p class="fsrc"><a href="#es--blocos">Transferência em blocos</a></p></div>
+    <div class="fcard"><h4>Ciclos por bloco (uma transação)</h4>
+      <div class="eq">1 grupo: endereço + 1º acesso + envio + intervalo<br>vários grupos, com sobreposição: endereço + 1º acesso + nº de grupos × (envio + intervalo)</div>
+      <dl class="fvars"><dt>endereço</dt><dd>1 ciclo para mandar o endereço do bloco</dd><dt>1º acesso</dt><dd>ciclos até a memória ter o primeiro grupo de palavras</dd><dt>envio</dt><dd>ciclos para mandar um grupo pelo barramento</dd><dt>intervalo</dt><dd>ciclos obrigatórios entre operações</dd><dt>nº de grupos</dt><dd>palavras por bloco ÷ palavras lidas de cada vez</dd><dt>sobreposição</dt><dd>vale enquanto o acesso a cada grupo seguinte cabe dentro de envio + intervalo do anterior; sem ela, some (nº de grupos − 1) × acesso seguinte</dd></dl>
+      <p class="fex"><b>Ex. 1 (slides 16–17):</b> 1 + 40 + 2 + 2 = <b>45</b>. <b>Ex. 2 (slides 18–19):</b> 1 + 40 + 4 × (2 + 2) = <b>57</b>; sem sobreposição 57 + 3 × 4 = 69.</p>
+      <p class="fsrc"><a href="#es--blocos">Transferência em blocos</a> · <a href="entrada_saida_visual.html#unidades">Gantt</a></p></div>
+    <div class="fcard"><h4>Latência total e transações por segundo</h4>
+      <div class="eq">transações = palavras a ler ÷ palavras por bloco<br>latência = transações × ciclos por bloco × ciclo<br>transações/s = transações ÷ latência</div>
+      <dl class="fvars"><dt>transação</dt><dd>um endereço seguido dos dados de um bloco</dd><dt>latência</dt><dd>tempo para ler tudo, em ns</dd></dl>
+      <p class="fex"><b>Ex. 1:</b> 256 ÷ 4 = 64 × 45 = 2880 ciclos × 5 ns = <b>14.400 ns</b>; 64 ÷ 14,4 µs = <b>4,44 M/s</b>. <b>Ex. 2:</b> 16 × 57 = 912 × 5 = 4.560 ns; 3,51 M/s; 224,56 MB/s.</p>
+      <p class="fsrc"><a href="#es--blocos">Transferência em blocos</a></p></div>
+  </section>
+
+  <!-- ===================== CPU TIME ===================== -->
+  <section class="sub" id="formulas--cpu" data-nav="Polling, interrupção, DMA">
+    <div class="sub-head"><h2>Polling, interrupção e DMA: fração da CPU</h2></div>
+    <p class="src">cap. 6 · slides 27–39 · <a href="entrada_saida_visual.html#cpu">o tempo da CPU, visual</a></p>
+    <div class="fcard"><h4>Polling</h4>
+      <div class="eq">consultas/s = taxa ÷ bytes por consulta<br>fração da CPU = consultas/s × ciclos por consulta ÷ clock</div>
+      <dl class="fvars"><dt>taxa</dt><dd>bytes/s que o dispositivo produz (K = 10³, M = 10⁶)</dd><dt>bytes por consulta</dt><dd>quanto cada consulta transfere; às vezes o enunciado já dá as consultas/s (o mouse: 30/s)</dd><dt>ciclos por consulta</dt><dd>custo de uma consulta (400 nos slides)</dd><dt>clock</dt><dd>em Hz: 500 MHz = 500 × 10⁶</dd></dl>
+      <p class="fex"><b>Slides 29–32:</b> mouse 30 × 400 ÷ 500 M = <b>0,002%</b> (exato: 0,0024%); floppy 50 K ÷ 2 = 25 K/s → <b>2%</b>; disco 4 M ÷ 16 = 250 K/s → <b>20%</b>. No polling a CPU paga <b>sempre</b>, mesmo com o dispositivo parado.</p>
+      <p class="fsrc"><a href="#es--polling">E/S por polling</a></p></div>
+    <div class="fcard"><h4>Interrupção</h4>
+      <div class="eq">fração = (taxa ÷ bytes por interrupção) × ciclos por interrupção ÷ clock × fração do tempo ativo</div>
+      <dl class="fvars"><dt>bytes por interrupção</dt><dd>quanto cada interrupção transfere</dd><dt>ciclos por interrupção</dt><dd>custo de atender uma (500 nos slides)</dd><dt>fração do tempo ativo</dt><dd>quanto do tempo o dispositivo está transferindo; parado, não interrompe</dd></dl>
+      <p class="fex"><b>Slides 34–35:</b> 250 K/s × 500 ÷ 500 M = 25% enquanto transfere; × 5% = <b>1,25%</b> na média.</p>
+      <p class="fsrc"><a href="#es--int">E/S por interrupção</a></p></div>
+    <div class="fcard"><h4>DMA</h4>
+      <div class="eq">tempo por transferência = tamanho ÷ taxa<br>fração = (setup + interrupção) ÷ tempo por transferência ÷ clock</div>
+      <dl class="fvars"><dt>tamanho</dt><dd>bytes de uma transferência DMA inteira (um bloco grande)</dd><dt>setup</dt><dd>ciclos da CPU para programar o controlador (endereços e contagem)</dd><dt>interrupção</dt><dd>ciclos para tratar a única interrupção de fim</dd></dl>
+      <p class="fex"><b>Slides 38–39:</b> 8 KB ÷ 4 MB/s = 2 ms; (1000 + 500) ÷ 2 ms = 750 K ciclos/s ÷ 500 M = <b>0,15%</b> (o slide arredonda para 0,2%).</p>
+      <p class="fsrc"><a href="#es--dma">DMA</a></p></div>
+  </section>
+
+  <!-- ===================== Q2 ===================== -->
+  <section class="sub" id="formulas--q2" data-nav="Latência de um DMA">
+    <div class="sub-head"><h2>Latência de uma operação DMA (molde da Q2)</h2></div>
+    <p class="src">P3 anterior, Q2 · junta os slides 14, 18–19 e 36–39</p>
+    <div class="fcard"><h4>A conta em três partes</h4>
+      <div class="eq">T = ciclos de inicialização × ciclo da CPU + T<sub>transferência</sub> + ciclos de interrupção × ciclo da CPU</div>
+      <dl class="fvars"><dt>ciclo da CPU</dt><dd>1 ÷ clock: 5 GHz → 0,2 ns</dd><dt>T<sub>transferência</sub></dt><dd>tempo do DMA movendo todos os blocos (abaixo)</dd></dl>
+      <p class="fex"><b>Q2:</b> 800 × 0,2 = 160 ns; 250 × 0,2 = 50 ns.</p></div>
+    <div class="fcard"><h4>Tempo dos blocos</h4>
+      <div class="eq">nº de blocos = bytes ÷ (palavras por bloco × 4)<br>barramento por bloco = (1 + transferências) × t<sub>h</sub><br>T<sub>transferência</sub> = (barramento + 1º acesso) + (nº de blocos − 1) × (barramento + acesso seguinte)</div>
+      <dl class="fvars"><dt>1 + transferências</dt><dd>um handshake para o endereço e um para cada transferência de dados (suposição a escrever na prova)</dd><dt>t<sub>h</sub></dt><dd>tempo de um handshake</dd><dt>1º acesso / seguinte</dt><dd>a memória é mais lenta no primeiro bloco, como no exemplo 2</dd></dl>
+      <p class="fex"><b>Q2:</b> 512 KB = 4096 blocos de 32 palavras; (1 + 8) × 5 = 45 ns; 95 + 4095 × 55 = 225.320 ns; total 160 + 225.320 + 50 = <b>225.530 ns</b>; taxa 524.288 B ÷ 225,53 µs ≈ <b>2,32 GB/s</b>.</p>
+      <p class="fsrc"><a href="#es--dmaconta">Latência de uma operação DMA</a> · <a href="#p3ant--q2">Q2 resolvida</a></p></div>
   </section>
 </section>
 
@@ -1565,7 +1791,7 @@ $$('pre.code').forEach(pre => {
 });
 
 /* ---------------- navigation tree ---------------- */
-const GROUPS = { start: ['Início', 'Início'], chapters: ['Capítulos 5–6 · slides', 'Capítulos 5–6 · slides'], exams: ['Provas e exercícios', 'Provas e exercícios'], files: ['Arquivos usados', 'Arquivos usados'] };
+const GROUPS = { start: ['Início', 'Início'], chapters: ['Capítulos 5–6 · slides', 'Capítulos 5–6 · slides'], ref: ['Referência', 'Referência'], exams: ['Provas e exercícios', 'Provas e exercícios'], files: ['Arquivos usados', 'Arquivos usados'] };
 const navLabel = sec => sec.getAttribute('data-nav-' + NB.lang) || sec.dataset.nav;
 const pages = $$('.page');
 /* File explainer pages (data-file) stay out of the sidebar and the pager: they are reached from the

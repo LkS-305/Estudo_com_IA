@@ -219,6 +219,64 @@ table.ref td:first-child{white-space:nowrap}
 .rule .delta{font:13px var(--mono);color:var(--ink-2);margin-top:6px;min-height:1.4em}
 .delta .up{color:var(--ok);font-weight:700} .delta .down{color:var(--danger);font-weight:700}
 
+/* units: byte -> word -> block */
+.fx-blk{--fc:var(--ink-2);--fs:var(--surface-2)}
+.memrow{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.blkbox{border:2px solid var(--rule-strong);border-radius:8px;padding:6px 8px 8px;background:var(--surface);flex:none}
+.blkbox.cur{border-color:var(--ink-2);box-shadow:0 0 0 3px var(--surface-2)}
+.blkbox.side{display:flex;align-items:center;justify-content:center;color:var(--muted);font:13px var(--mono);min-width:96px;border-style:dashed}
+.blkbox h5{margin:0 0 6px;font:600 12.5px var(--mono);color:var(--ink-2)}
+.wrow{display:flex;flex-wrap:wrap;gap:6px;max-width:760px}
+.wbox{border:2px solid var(--rule);border-radius:6px;padding:3px 4px 4px;background:var(--bg)}
+.wbox.on{border-color:var(--f-word);background:var(--f-word-soft)}
+.wbox small{display:block;font:11px var(--mono);color:var(--muted);text-align:center;margin-bottom:3px;white-space:nowrap}
+.wbox.on small{color:var(--f-word);font-weight:700}
+/* memory map */
+.mapgrid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mblk{border:2px solid var(--rule-strong);border-radius:8px;padding:5px 6px 6px;background:var(--surface);flex:none;max-width:100%}
+.mblk.hue{border-color:hsl(var(--h) 45% 45%);background:hsl(var(--h) 60% 95%)}
+:root[data-theme="dark"] .mblk.hue{border-color:hsl(var(--h) 40% 55%);background:hsl(var(--h) 30% 15%)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mblk.hue{border-color:hsl(var(--h) 40% 55%);background:hsl(var(--h) 30% 15%)} }
+.mblk.cur{box-shadow:0 0 0 3px var(--accent)}
+.mblk h6{margin:0 0 5px;font:600 12px var(--mono);color:var(--ink-2);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.mblk h6 .ln{font-weight:600;color:var(--ink)}
+.mwords{display:flex;gap:4px;flex-wrap:wrap}
+.mw{border:1.5px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink);padding:3px 5px;font:12px var(--mono);text-align:center;min-width:50px}
+button.mw{cursor:pointer}
+.mw b{display:block;font-size:13px}
+.mw.on{border-color:var(--f-word);background:var(--f-word-soft)}
+.mbin{font:11px var(--mono);letter-spacing:.03em;white-space:nowrap}
+.mbin span+span{margin-left:3px}
+.b-blk{color:var(--muted)} .b-tag{color:var(--f-tag);font-weight:700} .b-idx{color:var(--f-idx);font-weight:700} .b-word{color:var(--f-word);font-weight:700} .b-byte{color:var(--f-byte);font-weight:700}
+.mbytes{display:flex;gap:2px;margin-top:3px;justify-content:center}
+.mbytes button{border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);font:10.5px var(--mono);padding:2px 0;width:26px;border-radius:3px;cursor:pointer}
+.mbytes button.on{background:var(--f-byte);color:var(--bg);border-color:var(--f-byte);font-weight:700}
+.maplegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.maplegend code{font-weight:700;background:var(--surface-2);padding:0 5px;border-radius:4px}
+.bytes{display:flex;gap:2px}
+.bytes i{display:block;width:17px;height:17px;border-radius:3px;border:1px solid var(--rule-strong);font:normal 9.5px/15px var(--mono);text-align:center;color:var(--muted);background:var(--surface)}
+.bytes i.on{border-color:var(--f-byte);background:var(--f-byte-soft);color:var(--f-byte);font-weight:700}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:12px 0}
+.eqgrid div{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;background:var(--surface);font-size:14px}
+.eqgrid code{display:block;margin-top:3px;font-size:13px;color:var(--ink)}
+/* associativity */
+.assoc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:10px}
+.memgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.mb{border:1px solid var(--rule-strong);border-radius:5px;padding:5px 0;font:12.5px var(--mono);text-align:center;cursor:pointer;color:var(--ink);background:hsl(var(--h) 60% 90%)}
+.mb.dim{opacity:.35}
+.mb.sel{outline:3px solid var(--ink);outline-offset:1px;font-weight:700;opacity:1}
+.cset{display:flex;align-items:center;gap:6px;margin:4px 0}
+.cset .sl{width:92px;flex:none;font:12.5px var(--mono);color:var(--muted);text-align:right}
+.cset .ways{display:flex;gap:4px;flex:1}
+.cl{flex:1;min-width:0;border:1px solid var(--rule-strong);border-radius:5px;padding:7px 4px;font:12px var(--mono);text-align:center;background:hsl(var(--h) 60% 90%);color:var(--ink)}
+.cset.dim .cl{opacity:.3}
+.cset.sel .sl{color:var(--ink);font-weight:700}
+.cset.sel .cl{outline:2px solid var(--ink);outline-offset:-1px}
+:root[data-theme="dark"] .mb,:root[data-theme="dark"] .cl{background:hsl(var(--h) 30% 24%)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mb,:root:not([data-theme="light"]) .cl{background:hsl(var(--h) 30% 24%)} }
+@media (max-width:760px){ .assoc{grid-template-columns:1fr} }
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:6px}
+.two-col .note{margin:0}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13.5px}
 @media (max-width:640px){
   h1{font-size:24px} .lead{font-size:16px}
@@ -235,7 +293,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 <header class="top"><div class="top-in">
   <span class="brand">Arquitetura · P3</span>
   <nav>
-    <a href="#divisor">Divisor</a><a href="#campos">Para que serve</a><a href="#vm">Memória virtual</a><a href="#regras">Regras</a>
+    <a href="#unidades">Byte → bloco</a><a href="#mapa">Mapa da memória</a><a href="#assoc">Associatividade</a><a href="#divisor">Divisor</a><a href="#campos">Para que serve</a><a href="#vm">Memória virtual</a><a href="#regras">Regras</a>
     <a href="arquitetura_notebook_p3.html#mem--endereco">↩ caderno</a>
   </nav>
   <button class="iconbtn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
@@ -248,9 +306,90 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 
   <div class="note warn"><b class="t">Palavra ou byte?</b><p>Nos slides 6, 9–14 e 16–17 e na P3 anterior o professor usa <b>endereço de palavra</b>: não existe offset do byte. Nos slides 17 (a divisão 22/6/2/2), 24 (FastMATH), 38 e 78 o desenho é de endereço de <b>byte</b> de 32 bits, com 2 bits de offset do byte. Antes de dividir, escreva qual dos dois o enunciado usa.</p></div>
 
+  <!-- ================= UNIDADES ================= -->
+  <section class="block" id="unidades">
+    <h2>1 · Byte, palavra, bloco (linha): uma dentro da outra</h2>
+    <p class="src">slides 4 (blocos), 6 (palavra e bloco da MP), 16–17 (16 bytes por linha), 24 (FastMATH: 4 bytes por palavra, 16 palavras por linha)</p>
+    <p>As unidades se encaixam como caixas: <b style="color:var(--f-byte)">4 bytes</b> formam uma <b style="color:var(--f-word)">palavra</b> (32 bits no MIPS), e algumas palavras formam um <b>bloco</b>. O bloco é a <b>unidade de cópia</b> entre a memória e a cache (slide 4): num miss, a cache não traz só a palavra pedida, traz o bloco inteiro em que ela está. Por isso a palavra vizinha costuma dar hit depois (localidade espacial).</p>
+    <div class="note"><b class="t">Bloco ou linha?</b><p>Os slides usam os dois nomes para a mesma coisa (slide 4: "blocos (linhas)"). Na prática, <b>bloco</b> é o pedaço da memória principal (bloco 0, bloco 1, …) e <b>linha</b> é a posição da cache que guarda um bloco. Uma cache com 64 linhas guarda 64 blocos de cada vez.</p></div>
+
+    <h3 id="mapa">A memória inteira, cortada em blocos</h3>
+    <p>Uma memória pequena, desenhada inteira. Cada <b>caixa é um bloco</b>, e dentro dela ficam as palavras (com endereço de byte, também os 4 bytes de cada palavra). Embaixo de cada número está o endereço em binário, pintado pela parte que cada bit representa. Clique numa palavra ou num byte.</p>
+    <div class="card">
+      <div class="presets" id="mapPresets"></div>
+      <div class="ctl">
+        <label>endereço de
+          <span class="seg" id="mapUnit"><button type="button" data-v="word">palavra</button><button type="button" data-v="byte">byte</button></span>
+        </label>
+        <label>tamanho da memória<select id="mapSize"><option value="16">16 palavras</option><option value="32">32 palavras</option><option value="64">64 palavras</option></select></label>
+        <label>palavras por bloco<select id="mapWpb"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
+        <label>cache (mapeamento direto)<select id="mapLines"></select></label>
+      </div>
+      <div class="maplegend" id="mapLegend"></div>
+      <div class="mapgrid" id="mapGrid"></div>
+      <div class="stripwrap"><div class="strip" id="mapStrip"></div></div>
+      <ol class="steps" id="mapSteps"></ol>
+    </div>
+
+    <h3>Um endereço de perto</h3>
+    <div class="card">
+      <div class="ctl" style="margin-top:0">
+        <label>endereço de
+          <span class="seg" id="uUnitSeg"><button type="button" data-v="word">palavra</button><button type="button" data-v="byte">byte</button></span>
+        </label>
+        <label>palavras por bloco<select id="uWpb"></select></label>
+        <label>endereço<input id="uAddr" type="number" min="0" max="1023"></label>
+      </div>
+      <div class="err" id="errU" role="alert"></div>
+      <div class="memrow" id="uMem"></div>
+      <div class="stripwrap"><div class="strip" id="uStrip"></div></div>
+      <ol class="steps" id="uSteps"></ol>
+    </div>
+    <div class="eqgrid">
+      <div><b>bytes por bloco</b><code>palavras por bloco × 4</code></div>
+      <div><b>número do bloco</b><code>⌊endereço ÷ tamanho do bloco⌋</code>(tamanho em palavras se o endereço é de palavra, em bytes se é de byte)</div>
+      <div><b>palavra dentro do bloco</b><code>endereço da palavra mod palavras por bloco</code></div>
+      <div><b>dados da cache</b><code>nº de linhas × bytes por bloco</code>FastMATH (slide 24): 2⁸ linhas × 2⁶ bytes = 2¹⁴ = 16 KB</div>
+    </div>
+    <p>No endereço, isso vira o primeiro corte: os bits de baixo dizem <b>onde dentro do bloco</b> (offset do byte e da palavra) e o resto é o <b>número do bloco</b>. A cache então corta o número do bloco de novo, em tag e índice, e é aí que entra a associatividade.</p>
+  </section>
+
+  <!-- ================= ASSOCIATIVIDADE ================= -->
+  <section class="block" id="assoc">
+    <h2>2 · Associatividade: em quantos lugares o bloco pode ficar</h2>
+    <p class="src">slides 7 (mapeamento direto), 38 (associativas), 40 (espectro para 8 linhas), 45 (mais vias, menos miss), 47 (substituição), 73–74 (alocação e localização)</p>
+    <p>As linhas da cache são agrupadas em <b>conjuntos</b> (sets). A <b>associatividade</b> (n-way) é o número de linhas de cada conjunto, ou seja, em <b>quantos lugares</b> um bloco pode ficar. O bloco vai sempre para o mesmo conjunto, <b>conjunto = bloco mod nº de conjuntos</b>, mas dentro dele pode ocupar qualquer uma das n linhas.</p>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>organização (cache de 8 linhas, slide 40)</th><th>conjuntos</th><th>lugares para cada bloco</th><th>tags comparadas por acesso</th><th>bits de índice</th></tr></thead>
+      <tbody>
+        <tr><td><b>direta</b> (1-way)</td><td>8</td><td>1: só a linha bloco mod 8</td><td>1</td><td>3</td></tr>
+        <tr><td><b>2-way</b></td><td>4</td><td>2 linhas do conjunto bloco mod 4</td><td>2</td><td>2</td></tr>
+        <tr><td><b>4-way</b></td><td>2</td><td>4 linhas do conjunto bloco mod 2</td><td>4</td><td>1</td></tr>
+        <tr><td><b>totalmente associativa</b> (8-way)</td><td>1</td><td>qualquer uma das 8</td><td>8 (todas)</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card" style="margin-top:12px">
+      <div class="ctl" style="margin-top:0">
+        <label>associatividade (8 linhas)
+          <span class="seg" id="aSeg"><button type="button" data-v="1">direta</button><button type="button" data-v="2">2-way</button><button type="button" data-v="4">4-way</button><button type="button" data-v="8">totalmente</button></span>
+        </label>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin:4px 0 0">Clique num bloco da memória. A cor diz para qual conjunto ele vai; os blocos da mesma cor disputam as mesmas linhas.</p>
+      <div class="assoc">
+        <div><h4 style="margin:6px 0">memória principal (blocos 0–31)</h4><div class="memgrid" id="aMem"></div></div>
+        <div><h4 style="margin:6px 0">cache (8 linhas)</h4><div id="aCache"></div></div>
+      </div>
+      <ol class="steps" id="aSteps"></ol>
+    </div>
+    <div class="two-col">
+      <div class="note"><b class="t">Mais vias: ganha e perde</b><p>Menos misses de conflito, porque blocos da mesma cor podem conviver (slide 45: 10,3% → 8,6% → 8,3% → 8,1% de miss com 1, 2, 4 e 8 vias). Em troca, cada acesso compara mais tags ao mesmo tempo: mais comparadores, mais custo e mais tempo de hit (slide 73). O ganho cai rápido depois de 2-way.</p></div>
+      <div class="note"><b class="t">Quem sai quando o conjunto está cheio</b><p>Na direta não há escolha: o bloco novo ocupa a única linha possível. Na associativa, primeiro uma linha inválida; senão <b>LRU</b> (a usada há mais tempo; simples em 2-way) ou <b>aleatória</b> (slide 47).</p></div>
+    </div>
+  </section>
+
   <!-- ================= DIVISOR ================= -->
   <section class="block" id="divisor">
-    <h2>1 · O divisor de endereço</h2>
+    <h2>3 · O divisor de endereço</h2>
     <p class="src">slides 6–8, 15–17, 22–24, 38–44 e 78 do cap. 5 · P3 anterior, Q3a e Q3b</p>
     <div class="card">
       <div class="plabel">exemplos dos slides e da prova</div>
@@ -301,7 +440,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 
   <!-- ================= CAMPOS ================= -->
   <section class="block" id="campos">
-    <h2>2 · Para que serve cada campo</h2>
+    <h2>4 · Para que serve cada campo</h2>
     <p class="src">slides 7–8 (tag e validade), 15–17 (subdivisão do endereço), 38 (associativas), 74 (localizando um bloco)</p>
     <div class="tbl"><table class="ref">
       <thead><tr><th>campo</th><th>pergunta que responde</th><th>tamanho</th><th>o hardware que usa</th></tr></thead>
@@ -318,7 +457,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 
   <!-- ================= VM ================= -->
   <section class="block" id="vm">
-    <h2>3 · Memória virtual: o mesmo endereço, cortado duas vezes</h2>
+    <h2>5 · Memória virtual: o mesmo endereço, cortado duas vezes</h2>
     <p class="src">slides 55–61 (tradução e tabela de páginas), 62–68 (TLB e cache) · P3 anterior, Q3b</p>
     <p>O endereço virtual se divide em <b style="color:var(--f-vpn)">número da página virtual (VPN)</b> e <b style="color:var(--f-poff)">offset da página</b>. Só o VPN é traduzido (TLB ou tabela de páginas); o offset passa <b>sem mudar</b>. O endereço físico que sai (<b style="color:var(--f-ppn)">PPN</b> | offset) é então cortado <b>de novo</b>, agora pela cache, em tag | índice | offset. As duas divisões não precisam coincidir.</p>
     <div class="card">
@@ -352,7 +491,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 
   <!-- ================= REGRAS ================= -->
   <section class="block" id="regras">
-    <h2>4 · Regras de bolso: o que muda quando…</h2>
+    <h2>6 · Regras de bolso: o que muda quando…</h2>
     <p class="src">slides 18 (tamanho do bloco), 40 (espectro da associatividade), 45 (mais vias)</p>
     <p>Cada botão aplica a mudança na cache do <a href="#divisor">divisor</a> e mostra quais campos cresceram e quais encolheram.</p>
     <div class="rules">
@@ -846,6 +985,159 @@ $('themeBtn').addEventListener('click', () => {
   root.setAttribute('data-theme', t);
   try { localStorage.setItem('arqp3bits-theme', t); } catch (e) {}
 });
+
+/* ================= section 0: units ================= */
+const U = {};
+const uUnitSeg = $('uUnitSeg');
+function renderUnits() {
+  const unit = uUnitSeg.dataset.v, wpb = +$('uWpb').value, a = parseInt($('uAddr').value, 10);
+  const bitsTotal = unit === 'word' ? 8 : 10, max = pow2(bitsTotal) - 1;
+  const err = $('errU');
+  if (!(a >= 0 && a <= max)) { err.textContent = 'Use um endereço de 0 a ' + max + ' (' + bitsTotal + ' bits, para caber na tela).'; ['uMem', 'uStrip', 'uSteps'].forEach(i => { $(i).innerHTML = ''; }); return; }
+  err.textContent = '';
+  const byteOff = unit === 'byte' ? 2 : 0, wordOff = lg(wpb);
+  const byte = a % pow2(byteOff), wordAddr = Math.floor(a / pow2(byteOff));
+  const word = wordAddr % wpb, block = Math.floor(wordAddr / wpb);
+  const wordName = j => unit === 'word' ? 'palavra ' + (block * wpb + j) : 'bytes ' + ((block * wpb + j) * 4) + '–' + ((block * wpb + j) * 4 + 3);
+  let h = '';
+  if (block > 0) h += '<div class="blkbox side">bloco ' + (block - 1) + ' ◀</div>';
+  h += '<div class="blkbox cur"><h5>bloco ' + block + ' · ' + wpb + ' palavra' + (wpb > 1 ? 's' : '') + ' = ' + (wpb * 4) + ' bytes</h5><div class="wrow">';
+  for (let j = 0; j < wpb; j++) {
+    h += '<div class="wbox' + (j === word ? ' on' : '') + '"><small>' + (wpb > 1 ? 'pal. ' + j + ' · ' : '') + wordName(j) + '</small><div class="bytes">';
+    for (let b = 0; b < 4; b++) h += '<i class="' + (j === word && (unit === 'byte' ? b === byte : true) ? 'on' : '') + '" title="byte ' + ((block * wpb + j) * 4 + b) + '">' + b + '</i>';
+    h += '</div></div>';
+  }
+  h += '</div></div>';
+  if ((block + 1) * wpb * (unit === 'byte' ? 4 : 1) <= max) h += '<div class="blkbox side">▶ bloco ' + (block + 1) + '</div>';
+  $('uMem').innerHTML = h;
+  $('uStrip').innerHTML = stripHTML([
+    { k: 'blk', cls: 'fx-blk', name: 'número do bloco', bits: bitsTotal - wordOff - byteOff, val: block },
+    { k: 'word', cls: 'fx-word', name: 'offset da palavra', bits: wordOff, val: word },
+    { k: 'byte', cls: 'fx-byte', name: 'offset do byte', bits: byteOff, val: byte }], bitsTotal, { showZero: true });
+  const st = [];
+  st.push('1 palavra = 4 bytes; o bloco tem ' + wpb + ' palavra' + (wpb > 1 ? 's' : '') + ' = <b>' + (wpb * 4) + ' bytes</b>.');
+  if (unit === 'byte') st.push('Endereço de byte ' + a + ': palavra = ⌊' + a + ' ÷ 4⌋ = <b>' + wordAddr + '</b>, byte ' + byte + ' dela (os 2 bits de baixo, <code>' + bin(byte, 2) + '</code>).');
+  else st.push('Endereço de palavra ' + a + ': não há offset do byte, a palavra inteira é a unidade.');
+  st.push('Bloco = ⌊' + wordAddr + ' ÷ ' + wpb + '⌋ = <b>' + block + '</b>' + (wpb > 1 ? ', palavra ' + word + ' dentro dele (' + wordOff + ' bit' + (wordOff > 1 ? 's' : '') + ': <code>' + bin(word, wordOff) + '</code>)' : '') + '.');
+  st.push(wpb > 1 ? 'Num miss, as ' + wpb + ' palavras do bloco ' + block + ' vêm juntas para a mesma linha da cache.' : 'Com bloco de 1 palavra, cada miss traz só a palavra pedida: nada de localidade espacial.');
+  $('uSteps').innerHTML = st.map(x => '<li>' + x + '</li>').join('');
+}
+segInit(uUnitSeg, renderUnits);
+fillSelect($('uWpb'), [1, 2, 4, 8, 16]);
+$('uWpb').value = 4; $('uAddr').value = 13; segSet(uUnitSeg, 'word');
+$('uWpb').addEventListener('change', renderUnits);
+$('uAddr').addEventListener('input', renderUnits);
+renderUnits();
+
+/* ================= section 0b: associativity ================= */
+const A = { ways: 2, block: 12 };
+const aSeg = $('aSeg');
+const HUES = [200, 30, 140, 280, 350, 90, 250, 170];
+function renderAssoc() {
+  const ways = A.ways, sets = 8 / ways, set = A.block % sets, tag = Math.floor(A.block / sets);
+  let m = '';
+  for (let b = 0; b < 32; b++) m += '<button type="button" class="mb' + (b === A.block ? ' sel' : (b % sets === set ? '' : ' dim')) + '" style="--h:' + HUES[b % sets] + '" data-b="' + b + '">' + b + '</button>';
+  $('aMem').innerHTML = m;
+  let c = '', line = 0;
+  for (let k = 0; k < sets; k++) {
+    c += '<div class="cset' + (k === set ? ' sel' : ' dim') + '"><span class="sl">' + (sets === 1 ? 'conjunto único' : 'conjunto ' + k) + '</span><div class="ways">';
+    for (let w = 0; w < ways; w++) c += '<div class="cl" style="--h:' + HUES[k] + '">linha ' + (line++) + '</div>';
+    c += '</div></div>';
+  }
+  $('aCache').innerHTML = c;
+  const rivals = []; for (let b = set; b < 32; b += sets) rivals.push(b);
+  const name = ways === 1 ? 'direta' : ways === 8 ? 'totalmente associativa' : ways + '-way';
+  const st = [];
+  st.push('Cache ' + name + ': 8 linhas ÷ ' + ways + ' = <b>' + sets + ' conjunto' + (sets > 1 ? 's' : '') + '</b> de ' + ways + ' linha' + (ways > 1 ? 's' : '') + ' → índice de ' + lg(sets) + ' bit' + (lg(sets) === 1 ? '' : 's') + '.');
+  st.push(sets === 1 ? 'Há um conjunto só: o bloco ' + A.block + ' pode ir para <b>qualquer uma das 8 linhas</b>, e não há índice.' : 'Bloco ' + A.block + ' → conjunto ' + A.block + ' mod ' + sets + ' = <b>' + set + '</b> → ' + (ways === 1 ? 'só pode ficar na linha ' + set : 'pode ficar em qualquer uma das ' + ways + ' linhas desse conjunto') + '.');
+  st.push(sets === 1 ? 'Todos os 32 blocos dividem o único conjunto: quaisquer 8 deles cabem juntos.' : 'Disputam o mesmo conjunto (mesma cor): ' + rivals.join(', ') + '. ' + (ways === 1 ? 'Só um deles cabe por vez.' : 'Até ' + ways + ' deles cabem juntos.'));
+  st.push('Para saber qual deles está lá, a cache guarda a <b>tag</b> = ⌊bloco ÷ ' + sets + '⌋; a do bloco ' + A.block + ' é ' + tag + '. ' + (ways === 1 ? 'Num acesso, a tag da linha é comparada com a do endereço (1 comparador).' : 'Num acesso, as ' + ways + ' tags do conjunto são comparadas ao mesmo tempo (' + ways + ' comparadores).'));
+  $('aSteps').innerHTML = st.map(x => '<li>' + x + '</li>').join('');
+}
+segInit(aSeg, v => { A.ways = +v; renderAssoc(); });
+segSet(aSeg, '2');
+$('aMem').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) { A.block = +b.dataset.b; renderAssoc(); } });
+renderAssoc();
+
+/* ================= section 1a: memory map ================= */
+const MP = { unit: 'word', size: 32, wpb: 4, lines: 0, sel: 13, preset: null };
+const MAP_PRESETS = [
+  { id: 'm-sl9', name: 'Slides 9–14: bloco de 1 palavra, cache de 8 linhas', c: { unit: 'word', size: 32, wpb: 1, lines: 8, sel: 22 } },
+  { id: 'm-b4', name: 'Bloco de 4 palavras, sem cache', c: { unit: 'word', size: 32, wpb: 4, lines: 0, sel: 13 } },
+  { id: 'm-sl17', name: 'Slides 16–17 em miniatura: 16 bytes por bloco, endereço de byte', c: { unit: 'byte', size: 32, wpb: 4, lines: 4, sel: 45 } }
+];
+MAP_PRESETS.forEach(p => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = p.name; b.dataset.id = p.id;
+  b.addEventListener('click', () => { Object.assign(MP, p.c); MP.preset = p.id; renderMap(); });
+  $('mapPresets').appendChild(b);
+});
+function renderMap() {
+  document.querySelectorAll('#mapPresets .chipbtn').forEach(b => b.classList.toggle('on', b.dataset.id === MP.preset));
+  const nB = MP.size / MP.wpb;
+  const lineOpts = [0, 2, 4, 8].filter(l => l <= nB);
+  if (!lineOpts.includes(MP.lines)) MP.lines = lineOpts[lineOpts.length - 1];
+  $('mapLines').innerHTML = lineOpts.map(l => '<option value="' + l + '">' + (l ? l + ' linhas' : 'sem cache') + '</option>').join('');
+  segSet($('mapUnit'), MP.unit); $('mapSize').value = MP.size; $('mapWpb').value = MP.wpb; $('mapLines').value = MP.lines;
+  const byteOff = MP.unit === 'byte' ? 2 : 0, wordOff = lg(MP.wpb), blkBits = lg(nB), total = blkBits + wordOff + byteOff;
+  const L = MP.lines, idxBits = L ? lg(L) : 0, tagBits = blkBits - idxBits;
+  const perUnit = byteOff ? 4 : 1, maxA = MP.size * perUnit - 1;
+  MP.sel = Math.max(0, Math.min(maxA, MP.sel | 0));
+  const selWord = Math.floor(MP.sel / perUnit), selByte = MP.sel % perUnit, selBlk = Math.floor(selWord / MP.wpb), selW = selWord % MP.wpb;
+  const blkBin = b => { const s = bin(b, blkBits); return L ? (tagBits ? '<span class="b-tag">' + s.slice(0, tagBits) + '</span>' : '') + '<span class="b-idx">' + s.slice(tagBits) + '</span>' : '<span class="b-blk">' + s + '</span>'; };
+  let h = '';
+  for (let b = 0; b < nB; b++) {
+    const line = L ? b % L : -1;
+    h += '<div class="mblk' + (L ? ' hue' : '') + (b === selBlk ? ' cur' : '') + '"' + (L ? ' style="--h:' + HUES[line] + '"' : '') + '>' +
+      '<h6>bloco ' + b + ' <span class="mbin">' + blkBin(b) + '</span>' + (L ? '<span class="ln">→ linha ' + line + '</span>' : '') + '</h6><div class="mwords">';
+    for (let j = 0; j < MP.wpb; j++) {
+      const w = b * MP.wpb + j, wb = blkBin(b) + (wordOff ? '<span class="b-word">' + bin(j, wordOff) + '</span>' : '');
+      if (!byteOff) h += '<button type="button" class="mw' + (w === selWord ? ' on' : '') + '" data-a="' + w + '" title="palavra ' + w + ' = ' + bin(w, total) + '"><b>' + w + '</b><span class="mbin">' + wb + '</span></button>';
+      else {
+        h += '<div class="mw' + (w === selWord ? ' on' : '') + '"><b>pal. ' + w + '</b><span class="mbin">' + wb + '<span class="b-byte">··</span></span><div class="mbytes">';
+        for (let k = 0; k < 4; k++) { const a = w * 4 + k; h += '<button type="button" data-a="' + a + '" class="' + (a === MP.sel ? 'on' : '') + '" title="byte ' + a + ' = ' + bin(a, total) + '">' + a + '</button>'; }
+        h += '</div></div>';
+      }
+    }
+    h += '</div></div>';
+  }
+  $('mapGrid').innerHTML = h;
+  const leg = [];
+  if (L) { if (tagBits) leg.push('<span><code class="b-tag">tag</code> bits de cima do nº do bloco</span>'); leg.push('<span><code class="b-idx">índice</code> bits de baixo do nº do bloco = linha da cache</span>'); }
+  else leg.push('<span><code class="b-blk">bloco</code> número do bloco</span>');
+  if (wordOff) leg.push('<span><code class="b-word">palavra</code> qual palavra dentro do bloco</span>');
+  if (byteOff) leg.push('<span><code class="b-byte">byte</code> qual byte dentro da palavra (·· = de 00 a 11)</span>');
+  $('mapLegend').innerHTML = leg.join('');
+  const fields = (L ? [
+    { k: 'tag', cls: 'fx-tag', name: 'tag', bits: tagBits, val: Math.floor(selBlk / L) },
+    { k: 'idx', cls: 'fx-idx', name: 'índice (linha)', bits: idxBits, val: selBlk % L }
+  ] : [{ k: 'blk', cls: 'fx-blk', name: 'número do bloco', bits: blkBits, val: selBlk }]).concat([
+    { k: 'word', cls: 'fx-word', name: 'offset da palavra', bits: wordOff, val: selW },
+    { k: 'byte', cls: 'fx-byte', name: 'offset do byte', bits: byteOff, val: selByte }]);
+  $('mapStrip').innerHTML = stripHTML(fields, total, { showZero: true });
+  const bytesTotal = MP.size * 4, perBlk = MP.wpb * perUnit, first = selBlk * perBlk, last = first + perBlk - 1;
+  const st = [];
+  st.push('A memória tem ' + MP.size + ' palavras × 4 = ' + bytesTotal + ' bytes. ' + (byteOff
+    ? 'Com endereço de <b>byte</b>, cada byte tem um número, de 0 a ' + (bytesTotal - 1) + ': são ' + bytesTotal + ' = 2<sup>' + total + '</sup> endereços → <b>' + total + ' bits</b>.'
+    : 'Com endereço de <b>palavra</b>, cada palavra tem um número, de 0 a ' + (MP.size - 1) + ': são ' + MP.size + ' = 2<sup>' + total + '</sup> endereços → <b>' + total + ' bits</b>.'));
+  st.push('Cortando em blocos de ' + MP.wpb + ' palavra' + (MP.wpb > 1 ? 's' : '') + ': ' + MP.size + ' ÷ ' + MP.wpb + ' = <b>' + nB + ' blocos</b> (as caixas). Numerar ' + nB + ' = 2<sup>' + blkBits + '</sup> blocos pede <b>' + blkBits + ' bits</b>' + (wordOff ? '; os outros ' + wordOff + ' escolhem uma das ' + MP.wpb + ' palavras do bloco' : '') + (byteOff ? ' e os 2 últimos, um dos 4 bytes da palavra' : '') + '.');
+  st.push('Endereço ' + MP.sel + ' = <code>' + bin(MP.sel, total) + '</code>: ' + (byteOff ? 'byte <b>' + selByte + '</b> da palavra ' + selWord + ' (⌊' + MP.sel + ' ÷ 4⌋), ' : '') +
+    (wordOff ? 'palavra <b>' + selW + '</b> dentro do bloco (' + selWord + ' mod ' + MP.wpb + '), ' : '') + 'no <b>bloco ' + selBlk + '</b> (⌊' + selWord + ' ÷ ' + MP.wpb + '⌋).');
+  st.push(perBlk === 1 ? 'Com 1 palavra por bloco e endereço de palavra, cada endereço é um bloco: o número do bloco é o próprio endereço.'
+    : 'Compare os binários: dentro de um bloco os bits de cima são <b>iguais</b> e só os de baixo contam (de 0 a ' + (perBlk - 1) + '); no bloco seguinte os de cima somam 1 e os de baixo recomeçam. Por isso todo bloco começa num múltiplo de ' + perBlk + ': o bloco ' + selBlk + ' vai do endereço ' + first + ' ao ' + last + '.');
+  if (L) {
+    const line = selBlk % L, rivals = []; for (let b = line; b < nB; b += L) rivals.push(b);
+    st.push('Na cache de ' + L + ' linhas (mapeamento direto), o bloco vai para a linha <b>bloco mod ' + L + '</b>, que são os ' + idxBits + ' bits de baixo do número do bloco (o índice): bloco ' + selBlk + ' → <b>linha ' + line + '</b>. ' +
+      (tagBits ? (tagBits === 1 ? 'O bit que sobra em cima é' : 'Os ' + tagBits + ' bits que sobram em cima são') + ' a <b>tag</b> = ⌊' + selBlk + ' ÷ ' + L + '⌋ = ' + Math.floor(selBlk / L) + ', que a cache guarda para saber qual bloco está na linha.' : 'Como há tantas linhas quanto blocos, não sobra tag.'));
+    st.push('Disputam a linha ' + line + ' (mesma cor): blocos ' + rivals.join(', ') + '. Só um deles fica na linha por vez.');
+  } else st.push('Escolha um número de linhas da cache para ver para qual linha cada bloco vai.');
+  $('mapSteps').innerHTML = st.map(x => '<li>' + x + '</li>').join('');
+}
+segInit($('mapUnit'), v => { if (v !== MP.unit) MP.sel = v === 'byte' ? MP.sel * 4 : Math.floor(MP.sel / 4); MP.unit = v; MP.preset = null; renderMap(); });
+$('mapSize').addEventListener('change', () => { MP.size = +$('mapSize').value; MP.preset = null; renderMap(); });
+$('mapWpb').addEventListener('change', () => { MP.wpb = +$('mapWpb').value; MP.preset = null; renderMap(); });
+$('mapLines').addEventListener('change', () => { MP.lines = +$('mapLines').value; MP.preset = null; renderMap(); });
+$('mapGrid').addEventListener('click', e => { const c = e.target.closest('[data-a]'); if (c) { MP.sel = +c.dataset.a; renderMap(); } });
+renderMap();
 
 const want = (location.hash.match(/preset=([\w-]+)/) || [])[1];
 loadPreset(PRESETS.concat(PRESETS_EXT).find(p => p.id === want) || PRESETS.find(p => p.id === 'sl17'));

@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitetura · P3 · E/S visual: barramentos, polling, interrupção e DMA</title>
+<meta name="description" content="Visualização do cap. 6 dos slides: as peças de um sistema de E/S e para que serve cada uma, ciclos e transferências no barramento, síncrono × assíncrono e o handshake, arbitração, polling, interrupção e DMA por dentro.">
+<script>
+  (function () { try { var t = localStorage.getItem('arqp3es-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
+<style>
+:root{
+  --bg:#F7F6F2; --surface:#FFFFFF; --surface-2:#EFEDE6; --ink:#1D2125; --ink-2:#3E444A; --muted:#6A7178;
+  --rule:#DDD9CF; --rule-strong:#B9B3A6; --accent:#17666B; --accent-soft:#D6ECEB;
+  --ok:#2F6B3A; --ok-soft:#DCEEDC; --danger:#A3362B; --danger-soft:#F6DCD7;
+  --c-cpu:#2E5E8F;  --c-cpu-soft:#DCE6F1;
+  --c-mem:#8F5C0E;  --c-mem-soft:#F5E6CA;
+  --c-dma:#17666B;  --c-dma-soft:#D3EBE9;
+  --c-dev:#6B4C9A;  --c-dev-soft:#E7DEF3;
+  --c-bus:#9A3E5C;  --c-bus-soft:#F4DCE4;
+  --c-idle:#56606A; --c-idle-soft:#E4E7EA;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Liberation Mono", monospace;
+}
+:root[data-theme="dark"]{
+  --bg:#14171A; --surface:#1B1F23; --surface-2:#242A30; --ink:#E8E6E1; --ink-2:#C9C6BF; --muted:#9AA1A8;
+  --rule:#2F363D; --rule-strong:#4A535C; --accent:#5FC2BE; --accent-soft:#12312F;
+  --ok:#7CC98A; --ok-soft:#173222; --danger:#F08A7E; --danger-soft:#3A1D1A;
+  --c-cpu:#86B4E0; --c-cpu-soft:#1A2A3A; --c-mem:#E4AB52; --c-mem-soft:#3A2B12; --c-dma:#5FC2BE; --c-dma-soft:#12312F;
+  --c-dev:#B79BE0; --c-dev-soft:#2A2238; --c-bus:#E58AA8; --c-bus-soft:#3A1C27; --c-idle:#A9B3BC; --c-idle-soft:#2A3036;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171A; --surface:#1B1F23; --surface-2:#242A30; --ink:#E8E6E1; --ink-2:#C9C6BF; --muted:#9AA1A8;
+    --rule:#2F363D; --rule-strong:#4A535C; --accent:#5FC2BE; --accent-soft:#12312F;
+    --ok:#7CC98A; --ok-soft:#173222; --danger:#F08A7E; --danger-soft:#3A1D1A;
+    --c-cpu:#86B4E0; --c-cpu-soft:#1A2A3A; --c-mem:#E4AB52; --c-mem-soft:#3A2B12; --c-dma:#5FC2BE; --c-dma-soft:#12312F;
+    --c-dev:#B79BE0; --c-dev-soft:#2A2238; --c-bus:#E58AA8; --c-bus-soft:#3A1C27; --c-idle:#A9B3BC; --c-idle-soft:#2A3036;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top-in .brand{font:600 13px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.top-in nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+.top-in nav a{font:500 13px var(--sans);text-decoration:none;color:var(--ink-2);padding:4px 8px;border-radius:6px}
+.top-in nav a:hover{background:var(--surface-2)}
+.iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 10px;font:500 13px var(--sans);cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font-size:30px;line-height:1.2;margin:0 0 10px}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+h4{margin:6px 0}
+.lead{font-size:17.5px;color:var(--ink-2);max-width:820px}
+section.block{margin-top:44px;padding-top:8px}
+.src{font:12.5px var(--mono);color:var(--muted);margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:10px 0}
+.note{padding:12px 16px;border-radius:8px;background:var(--surface-2);margin:12px 0;font-size:15px}
+.note b.t{display:block;font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;color:var(--accent)}
+.note.warn{background:var(--c-mem-soft)} .note.warn b.t{color:var(--c-mem)}
+.note.ext{background:transparent;border:1.5px dashed var(--rule-strong)} .note.ext b.t{color:var(--muted)}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0}
+.two-col .note{margin:0}
+.muted{color:var(--muted);font-size:14px}
+
+/* controls */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.chipbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 11px;font:500 13px var(--sans);cursor:pointer}
+.chipbtn:hover{border-color:var(--accent)}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin:12px 0 6px}
+.ctl label{display:flex;flex-direction:column;gap:3px;font:500 12.5px var(--sans);color:var(--muted)}
+.ctl label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+.ctl input[type=number],.ctl input[type=text],.ctl select{font:14px var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--rule-strong);border-radius:6px;padding:6px 8px;width:110px}
+.ctl input.wide{width:220px}
+.seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:7px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--surface);color:var(--ink-2);font:500 13px var(--sans);padding:6px 11px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule-strong)}
+.seg button.on{background:var(--accent);color:var(--bg)}
+.btn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:6px;padding:6px 12px;font:500 13.5px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.stepper{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.stepper .pos{font:13px var(--mono);color:var(--muted);margin-left:6px}
+.err{color:var(--danger);font-weight:600;margin:6px 0;min-height:0}
+ol.steps{margin:8px 0;padding-left:22px;font-size:15px}
+ol.steps li{margin:3px 0}
+ol.steps code{background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.eq{font:14px var(--mono);background:var(--surface-2);border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+.big{font:700 20px var(--mono)}
+
+/* system diagram */
+.sys{width:100%;max-width:860px;height:auto;display:block}
+.sys .part{cursor:pointer}
+.sys .part rect{transition:stroke-width .1s}
+.sys .part:hover rect,.sys .part.on rect{stroke-width:3}
+.sys text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+.sys .lbl{font-weight:600;font-size:13px}
+.sys .sub{fill:var(--muted);font-size:11px}
+.info{border-left:5px solid var(--accent);background:var(--surface);border-radius:8px;padding:10px 14px;margin:8px 0;min-height:76px}
+.info h4{margin:0 0 4px}
+.info p{margin:2px 0;font-size:14.5px}
+
+/* tables */
+.tbl{overflow-x:auto}
+table.ref{border-collapse:collapse;width:100%;font-size:14.5px}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+table.ref th{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.ref tr.cur td{background:var(--accent-soft)}
+
+/* unit chain */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0}
+.chain .u{border:2px solid var(--rule-strong);border-radius:8px;padding:6px 10px;background:var(--surface);min-width:120px}
+.chain .u b{display:block;font:700 15px var(--mono)}
+.chain .u small{display:block;font-size:12px;color:var(--muted)}
+.chain .op{align-self:center;font:600 13px var(--mono);color:var(--muted)}
+
+/* gantt */
+.gantt{overflow-x:auto;padding:4px 0 8px}
+.lane{display:flex;align-items:center;gap:8px;margin:3px 0;min-width:max-content}
+.lane .ln{width:110px;flex:none;font:12.5px var(--sans);color:var(--muted);text-align:right}
+.lane .track{position:relative;height:30px}
+.seg-b{position:absolute;top:0;height:30px;border-radius:4px;font:11.5px/30px var(--mono);text-align:center;overflow:hidden;white-space:nowrap;border:1px solid rgba(0,0,0,.08)}
+.k-addr{background:var(--c-cpu-soft);color:var(--c-cpu);box-shadow:inset 0 0 0 2px var(--c-cpu)}
+.k-mem{background:var(--c-mem-soft);color:var(--c-mem);box-shadow:inset 0 0 0 2px var(--c-mem)}
+.k-send{background:var(--c-bus-soft);color:var(--c-bus);box-shadow:inset 0 0 0 2px var(--c-bus)}
+.k-gap{background:var(--c-idle-soft);color:var(--c-idle);box-shadow:inset 0 0 0 1px var(--c-idle)}
+.k-wait{background:repeating-linear-gradient(45deg,var(--c-idle-soft) 0 5px,transparent 5px 10px);color:var(--c-idle)}
+.k-hs{background:var(--c-dev-soft);color:var(--c-dev);box-shadow:inset 0 0 0 2px var(--c-dev)}
+.k-cpu{background:var(--c-cpu-soft);color:var(--c-cpu);box-shadow:inset 0 0 0 2px var(--c-cpu)}
+.axis{display:flex;align-items:center;gap:8px;min-width:max-content}
+.axis .ln{width:110px;flex:none}
+.axis .ticks{position:relative;height:18px;font:10.5px var(--mono);color:var(--muted)}
+.axis .ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:2px}
+
+/* results */
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
+.results div{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;background:var(--surface)}
+.results small{display:block;color:var(--muted);font-size:12.5px}
+.results b{font:700 17px var(--mono)}
+
+/* waveform */
+.wave{width:100%;max-width:820px;height:auto;display:block}
+.wave text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+.wave .signame{font-weight:600}
+.wave .phase{fill:var(--accent-soft)}
+.hsinfo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin:8px 0}
+.hsinfo b{font:600 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+
+/* daisy chain */
+.chainbus{display:flex;align-items:center;gap:0;flex-wrap:nowrap;overflow-x:auto;padding:8px 0}
+.arb{border:2px solid var(--c-bus);background:var(--c-bus-soft);border-radius:8px;padding:10px 12px;font:600 13px var(--mono);color:var(--c-bus);flex:none}
+.link{width:44px;height:4px;background:var(--rule-strong);flex:none;position:relative}
+.link.lit{background:var(--ok)}
+.link.lit::after{content:"▶";position:absolute;right:-4px;top:-9px;font-size:12px;color:var(--ok)}
+.dev{border:2px solid var(--rule-strong);border-radius:8px;padding:8px 10px;background:var(--surface);text-align:center;flex:none;min-width:104px}
+.dev.req{border-color:var(--c-dev)}
+.dev.win{border-color:var(--ok);background:var(--ok-soft)}
+.dev b{display:block;font:600 13px var(--mono)}
+.dev small{display:block;font-size:11.5px;color:var(--muted)}
+.dev label{font-size:12.5px;display:flex;gap:4px;justify-content:center;align-items:center;margin-top:3px;cursor:pointer}
+.rounds{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.rounds span{font:12.5px var(--mono);border:1px solid var(--rule);border-radius:5px;padding:2px 7px;background:var(--surface)}
+
+/* cpu time */
+.period{position:relative;height:34px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--surface);overflow:hidden}
+.period i{position:absolute;top:0;bottom:0;background:var(--c-cpu);opacity:.85}
+.period span{position:absolute;right:8px;top:6px;font:12px var(--mono);color:var(--muted)}
+.cmpbars{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.cmpbar{display:grid;grid-template-columns:200px 1fr 90px;gap:10px;align-items:center;font-size:14px}
+.cmpbar .bar{height:18px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.cmpbar .bar i{display:block;height:100%;background:var(--c-cpu);min-width:2px}
+.cmpbar b{font:600 13.5px var(--mono);text-align:right}
+
+/* DMA inside */
+.dmabox{display:grid;grid-template-columns:150px 1fr 1fr 150px;gap:12px;align-items:start;margin:10px 0}
+.dmabox .blk{border:2px solid var(--rule-strong);border-radius:8px;padding:8px 10px;background:var(--surface);min-height:120px}
+.dmabox .blk h4{margin:0 0 6px;font-size:14px}
+.blk.cpu{border-color:var(--c-cpu)} .blk.cpu h4{color:var(--c-cpu)}
+.blk.dma{border-color:var(--c-dma)} .blk.dma h4{color:var(--c-dma)}
+.blk.mem{border-color:var(--c-mem)} .blk.mem h4{color:var(--c-mem)}
+.blk.dev{border-color:var(--c-dev)} .blk.dev h4{color:var(--c-dev)}
+.databus{grid-column:1/-1;border-radius:6px;padding:6px 12px;font:600 13px var(--mono);text-align:center;border:2px solid var(--c-bus);background:var(--c-bus-soft);color:var(--c-bus)}
+.databus.idle{border-color:var(--rule-strong);background:var(--surface-2);color:var(--muted)}
+.reg{display:flex;justify-content:space-between;gap:8px;font:13px var(--mono);border:1px solid var(--rule);border-radius:5px;padding:3px 7px;margin:3px 0;background:var(--bg)}
+.reg.chg{border-color:var(--c-dma);background:var(--c-dma-soft);font-weight:700}
+.sig{display:flex;justify-content:space-between;font:12.5px var(--mono);padding:3px 7px;border-radius:5px;margin:3px 0;border:1px solid var(--rule)}
+.sig.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.cell-m{display:flex;justify-content:space-between;font:12.5px var(--mono);padding:2px 7px;border-bottom:1px dashed var(--rule)}
+.cell-m.chg{background:var(--c-mem-soft);font-weight:700}
+.dmastate{font-size:15px;margin:6px 0;padding:8px 12px;border-radius:8px;background:var(--surface-2)}
+
+/* modes timeline */
+.tl{border-collapse:collapse;font:11.5px var(--mono)}
+.tl td,.tl th{border:1px solid var(--rule);padding:3px 0;width:24px;min-width:24px;text-align:center}
+.tl th.rl{width:auto;padding:3px 8px;text-align:left;font-weight:500;white-space:nowrap}
+.tl td.C{background:var(--c-cpu-soft);color:var(--c-cpu);font-weight:700}
+.tl td.D{background:var(--c-dma-soft);color:var(--c-dma);font-weight:700}
+.tl td.x{background:var(--danger-soft);color:var(--danger)}
+.tl td.i{color:var(--muted)}
+
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13.5px}
+@media (max-width:760px){
+  h1{font-size:24px} .lead{font-size:16px}
+  header.top{position:static}
+  .top-in nav{margin-left:0}
+  .dmabox{grid-template-columns:1fr 1fr}
+  .cmpbar{grid-template-columns:120px 1fr 70px}
+  .lane .ln,.axis .ln{width:72px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <span class="brand">Arquitetura · P3</span>
+  <nav>
+    <a href="#pecas">Peças</a><a href="#unidades">Ciclo → transação</a><a href="#sinc">Síncrono × assíncrono</a><a href="#arb">Arbitração</a><a href="#cpu">Polling · int. · DMA</a><a href="#dma">DMA por dentro</a>
+    <a href="arquitetura_notebook_p3.html#es">↩ caderno</a>
+  </nav>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
+</div></header>
+
+<main>
+  <p class="eyebrow">Armazenamento e E/S · cap. 6 dos slides</p>
+  <h1>E/S, peça por peça</h1>
+  <p class="lead">Como a CPU, a memória e os dispositivos conversam: quem está ligado em quê, como o tempo de uma transferência se divide em ciclos, como funciona o handshake, quem ganha o barramento e para onde vai o tempo da CPU em polling, interrupção e DMA. Tudo com os exemplos dos slides carregados.</p>
+  <div class="note warn"><b class="t">Só os slides cobrem</b><p>Este capítulo vem da 4ª edição do livro; a 5ª não tem barramento, handshake, arbitração, polling, interrupção nem DMA. Estude pelos slides. Nas taxas, os slides usam <b>K = 10³</b> e <b>M = 10⁶</b> (50 KB/s = 50.000 B/s; 4 MB/s = 4.000.000 B/s), e esta página também.</p></div>
+
+  <!-- ================= PEÇAS ================= -->
+  <section class="block" id="pecas">
+    <h2>1 · As peças e para que serve cada uma</h2>
+    <p class="src">slides 2–6 (interconexão, tipos de barramento, linhas), 20 (um só mestre), 36–37 (controlador DMA)</p>
+    <p class="muted">Clique numa peça do desenho.</p>
+    <svg class="sys" id="sysSvg" viewBox="0 0 860 330" role="img" aria-label="Sistema de E/S: CPU e memória no barramento processador-memória, bridge, barramento de E/S com controladores de disco, rede e USB, e o controlador DMA">
+      <g class="part" data-p="cpu"><rect x="20" y="20" width="150" height="70" rx="8" fill="var(--c-cpu-soft)" stroke="var(--c-cpu)" stroke-width="2"/><text class="lbl" x="95" y="50" text-anchor="middle">CPU</text><text class="sub" x="95" y="70" text-anchor="middle">+ cache</text></g>
+      <g class="part" data-p="mem"><rect x="690" y="20" width="150" height="70" rx="8" fill="var(--c-mem-soft)" stroke="var(--c-mem)" stroke-width="2"/><text class="lbl" x="765" y="50" text-anchor="middle">memória</text><text class="sub" x="765" y="70" text-anchor="middle">principal (DRAM)</text></g>
+      <g class="part" data-p="pmbus"><rect x="20" y="118" width="820" height="26" rx="5" fill="var(--c-bus-soft)" stroke="var(--c-bus)" stroke-width="2"/><text class="lbl" x="430" y="136" text-anchor="middle">barramento processador–memória (curto, rápido)</text></g>
+      <line x1="95" y1="90" x2="95" y2="118" stroke="var(--ink)" stroke-width="2"/><line x1="765" y1="90" x2="765" y2="118" stroke="var(--ink)" stroke-width="2"/>
+      <g class="part" data-p="lines"><rect x="250" y="28" width="360" height="56" rx="8" fill="var(--surface)" stroke="var(--rule-strong)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="lbl" x="430" y="50" text-anchor="middle">as linhas de um barramento</text><text class="sub" x="430" y="70" text-anchor="middle">dados/endereços · controle</text></g>
+      <line x1="430" y1="84" x2="430" y2="118" stroke="var(--rule-strong)" stroke-dasharray="4 3"/>
+      <g class="part" data-p="bridge"><rect x="380" y="166" width="100" height="40" rx="8" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="2"/><text class="lbl" x="430" y="191" text-anchor="middle">bridge</text></g>
+      <line x1="430" y1="144" x2="430" y2="166" stroke="var(--ink)" stroke-width="2"/><line x1="430" y1="206" x2="430" y2="226" stroke="var(--ink)" stroke-width="2"/>
+      <g class="part" data-p="iobus"><rect x="20" y="226" width="820" height="26" rx="5" fill="var(--c-dev-soft)" stroke="var(--c-dev)" stroke-width="2"/><text class="lbl" x="430" y="244" text-anchor="middle">barramento de E/S (longo, padronizado: PCI, USB…)</text></g>
+      <g class="part" data-p="dma"><rect x="20" y="166" width="150" height="40" rx="8" fill="var(--c-dma-soft)" stroke="var(--c-dma)" stroke-width="2"/><text class="lbl" x="95" y="191" text-anchor="middle">controlador DMA</text></g>
+      <line x1="95" y1="144" x2="95" y2="166" stroke="var(--ink)" stroke-width="2"/>
+      <g class="part" data-p="ctrl"><rect x="200" y="272" width="140" height="44" rx="8" fill="var(--surface)" stroke="var(--c-dev)" stroke-width="2"/><text class="lbl" x="270" y="292" text-anchor="middle">controlador</text><text class="sub" x="270" y="308" text-anchor="middle">de disco</text></g>
+      <g class="part" data-p="ctrl"><rect x="360" y="272" width="140" height="44" rx="8" fill="var(--surface)" stroke="var(--c-dev)" stroke-width="2"/><text class="lbl" x="430" y="292" text-anchor="middle">controlador</text><text class="sub" x="430" y="308" text-anchor="middle">de rede</text></g>
+      <g class="part" data-p="ctrl"><rect x="520" y="272" width="140" height="44" rx="8" fill="var(--surface)" stroke="var(--c-dev)" stroke-width="2"/><text class="lbl" x="590" y="292" text-anchor="middle">controlador</text><text class="sub" x="590" y="308" text-anchor="middle">USB (mouse…)</text></g>
+      <line x1="270" y1="252" x2="270" y2="272" stroke="var(--ink)" stroke-width="2"/><line x1="430" y1="252" x2="430" y2="272" stroke="var(--ink)" stroke-width="2"/><line x1="590" y1="252" x2="590" y2="272" stroke="var(--ink)" stroke-width="2"/>
+      <g class="part" data-p="serial"><rect x="690" y="272" width="150" height="44" rx="8" fill="var(--surface)" stroke="var(--rule-strong)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="lbl" x="765" y="292" text-anchor="middle">alternativa</text><text class="sub" x="765" y="308" text-anchor="middle">serial + switches</text></g>
+    </svg>
+    <div class="info" id="sysInfo"></div>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th></th><th>barramento processador–memória</th><th>barramento de E/S</th></tr></thead>
+      <tbody>
+        <tr><td><b>comprimento</b></td><td>curto</td><td>mais longo</td></tr>
+        <tr><td><b>velocidade</b></td><td>alta</td><td>menor</td></tr>
+        <tr><td><b>projeto</b></td><td>feito junto com a organização da memória</td><td>definido por padrões, para qualquer fabricante ligar o seu dispositivo</td></tr>
+        <tr><td><b>conexões</b></td><td>poucas (CPU, memória)</td><td>muitas, ligado ao outro por uma bridge</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two-col">
+      <div class="note"><b class="t">Medidas de E/S (slide 3)</b><p><b>Latência</b> (tempo de resposta): o que importa em desktop e embarcado. <b>Throughput</b> (bandwidth): o que importa em servidor, com a expansibilidade. <b>Confiabilidade</b>: essencial no armazenamento.</p></div>
+      <div class="note"><b class="t">Por que o barramento pode ser gargalo (slide 4)</b><p>É <b>compartilhado</b>: um de cada vez. E o desempenho é limitado por fatores físicos: comprimento do fio e número de conexões. Por isso a alternativa moderna são conexões seriais rápidas com switches, como numa rede.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= UNIDADES ================= -->
+  <section class="block" id="unidades">
+    <h2>2 · Ciclo, transferência, bloco, transação</h2>
+    <p class="src">slides 15–19 (banda do barramento, exemplos 1 e 2)</p>
+    <p>Assim como byte → palavra → bloco na cache, aqui as unidades também se encaixam. O tempo é contado em <b>ciclos</b> do barramento. Cada ciclo leva uma <b>transferência</b> da largura do barramento. A memória entrega um <b>bloco</b> de palavras, que precisa de várias transferências. E uma <b>transação</b> é um endereço seguido dos dados de um bloco.</p>
+    <div class="chain" id="uChain"></div>
+    <div class="card">
+      <div class="presets" id="blkPresets"></div>
+      <div class="ctl">
+        <label>clock (MHz)<input id="bMhz" type="number" min="1"></label>
+        <label>largura do barramento (bits)<input id="bBus" type="number" min="8" step="8"></label>
+        <label>palavras por bloco<input id="bBlock" type="number" min="1"></label>
+        <label>a memória lê de quantas em quantas<input id="bSub" type="number" min="1"></label>
+        <label>1º acesso (ns)<input id="bFirst" type="number" min="0"></label>
+        <label>acessos seguintes (ns)<input id="bNext" type="number" min="0"></label>
+        <label>ciclos entre operações<input id="bGap" type="number" min="0"></label>
+        <label>palavras a ler<input id="bTotal" type="number" min="1"></label>
+        <label class="chk"><input id="bOverlap" type="checkbox"> acesso e envio sobrepostos</label>
+      </div>
+      <div class="err" id="errBlk" role="alert"></div>
+      <h4>Um bloco, ciclo a ciclo</h4>
+      <div class="gantt" id="blkGantt"></div>
+      <div class="legend">
+        <span><i class="k-addr"></i>enviar o endereço</span><span><i class="k-mem"></i>memória lendo</span><span><i class="k-send"></i>enviar dados (largura do barramento por ciclo)</span><span><i class="k-gap"></i>intervalo entre operações</span><span><i class="k-wait"></i>esperando a memória</span>
+      </div>
+      <ol class="steps" id="blkSteps"></ol>
+      <div class="results" id="blkRes"></div>
+    </div>
+  </section>
+
+  <!-- ================= SÍNCRONO × ASSÍNCRONO ================= -->
+  <section class="block" id="sinc">
+    <h2>3 · Síncrono × assíncrono e o handshake</h2>
+    <p class="src">slides 6–14 (sinais, síncrono, assíncrono, handshake de 7 passos, exemplo de banda)</p>
+    <div class="two-col">
+      <div class="note"><b class="t">Síncrono (slides 7–8)</b><p>Há um <b>sinal de clock</b> e um protocolo fixo em relação a ele: o dado aparece "no ciclo tal". Fácil de implementar e rápido. Mas todo dispositivo precisa andar no mesmo clock, e o <b>clock skew</b> impede fios longos em frequência alta.</p></div>
+      <div class="note"><b class="t">Assíncrono (slides 9–11)</b><p>Não há clock: cada lado avisa o outro com linhas de pedido e reconhecimento (<b>handshake</b>). Aceita fios longos e dispositivos de velocidades diferentes, mas cada passo custa um tempo t<sub>h</sub> e o controle é maior.</p></div>
+    </div>
+    <div class="card">
+      <div class="ctl" style="margin-top:0">
+        <label>clock do síncrono (ns)<input id="sClk" type="number" min="1"></label>
+        <label>t<sub>h</sub> por passo (ns)<input id="sTh" type="number" min="1"></label>
+        <label>acesso à memória (ns)<input id="sMem" type="number" min="0"></label>
+        <label>bytes lidos<input id="sBytes" type="number" min="1"></label>
+        <button class="btn" type="button" id="sReset">exemplo dos slides 12–14</button>
+      </div>
+      <div class="gantt" id="sGantt"></div>
+      <div class="legend"><span><i class="k-addr"></i>endereço</span><span><i class="k-mem"></i>memória lendo</span><span><i class="k-send"></i>dado</span><span><i class="k-hs"></i>passo do handshake (t<sub>h</sub>)</span></div>
+      <ol class="steps" id="sSteps"></ol>
+    </div>
+
+    <h3>Os 7 passos, sinal por sinal</h3>
+    <p class="muted">Leitura da memória por um dispositivo (slide 9). Cada passo é a <b>reação</b> de um lado a uma borda de sinal do outro: ninguém espera um clock.</p>
+    <div class="card">
+      <svg class="wave" id="hsWave" viewBox="0 0 820 230" role="img" aria-label="Formas de onda de ReadReq, Data, Ack e DataRdy nos 7 passos do handshake"></svg>
+      <div class="stepper">
+        <button class="btn" type="button" id="hFirst">⏮</button>
+        <button class="btn" type="button" id="hPrev">◀ anterior</button>
+        <button class="btn" type="button" id="hNext">próximo ▶</button>
+        <span class="pos" id="hPos"></span>
+      </div>
+      <div class="hsinfo" id="hsInfo"></div>
+    </div>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>sinal</th><th>quem levanta</th><th>quer dizer</th></tr></thead>
+      <tbody>
+        <tr><td><b>ReadReq</b></td><td>dispositivo</td><td>"quero ler; o endereço está nas linhas de dados"</td></tr>
+        <tr><td><b>Ack</b></td><td>os dois, um de cada vez</td><td>"vi o seu sinal" (reconhecimento). A memória usa no passo 1; o dispositivo, no passo 5</td></tr>
+        <tr><td><b>DataRdy</b></td><td>memória</td><td>"o dado pedido está nas linhas de dados"</td></tr>
+        <tr><td><b>Data</b> (dados/endereço)</td><td>um de cada vez</td><td>linhas <b>multiplexadas</b>: primeiro levam o endereço, depois o dado</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ================= ARBITRAÇÃO ================= -->
+  <section class="block" id="arb">
+    <h2>4 · Arbitração: quem fica com o barramento</h2>
+    <p class="src">slides 20–25 (mestres, daisy chain, centralizada paralela, auto-seleção, colisão, resumo)</p>
+    <p>Com um só mestre (o processador) não há disputa: ele inicia toda transação (slide 20). Com <b>vários mestres</b>, por exemplo um controlador DMA, cada um pede o barramento (<b>bus request</b>) e só usa depois de receber a concessão (<b>bus grant</b>).</p>
+    <div class="card">
+      <div class="ctl" style="margin-top:0">
+        <label>esquema
+          <span class="seg" id="arbSeg"><button type="button" data-v="daisy">daisy chain</button><button type="button" data-v="central">centralizada paralela</button></span>
+        </label>
+        <button class="btn" type="button" id="arbRound">próxima rodada</button>
+        <button class="btn" type="button" id="arbReset">limpar rodadas</button>
+      </div>
+      <div class="chainbus" id="arbChain"></div>
+      <div id="arbText" class="dmastate"></div>
+      <div class="rounds" id="arbRounds"></div>
+    </div>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>esquema</th><th>como funciona</th><th>a favor</th><th>contra</th></tr></thead>
+      <tbody>
+        <tr><td><b>daisy chain</b></td><td>o grant passa de dispositivo em dispositivo, do mais prioritário ao menos</td><td>simplicidade</td><td>não é justo: o de menor prioridade pode nunca ser atendido</td></tr>
+        <tr><td><b>centralizada paralela</b></td><td>uma linha de request por dispositivo, independentes, e um árbitro central (ex.: PCI)</td><td>o árbitro vê todos os pedidos</td><td>o árbitro pode virar o gargalo</td></tr>
+        <tr><td><b>distribuída por auto-seleção</b></td><td>cada dispositivo tem um código; os códigos são gerados em ordem de prioridade e quem pediu assume quando vê o seu (ex.: NuBus)</td><td>sem árbitro central</td><td>mais linhas</td></tr>
+        <tr><td><b>distribuída por detecção de colisão</b></td><td>todos pedem; uma colisão é detectada e um esquema escolhe entre os que colidiram (ex.: Ethernet)</td><td>simples</td><td>cai com muito tráfego</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Resumo do slide 25</h3>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>opção</th><th>alto desempenho</th><th>baixo custo</th></tr></thead>
+      <tbody>
+        <tr><td>linhas</td><td>endereço e dados separados</td><td>endereço e dados multiplexados</td></tr>
+        <tr><td>largura de dados</td><td>muitos bits: rápido</td><td>poucos bits: barato</td></tr>
+        <tr><td>tamanho da transferência</td><td>várias palavras: menos overhead</td><td>palavra única: simples</td></tr>
+        <tr><td>mestres</td><td>vários (precisa de arbitração)</td><td>um só (não precisa)</td></tr>
+        <tr><td>sincronização</td><td>síncrono</td><td>assíncrono</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ================= CPU TIME ================= -->
+  <section class="block" id="cpu">
+    <h2>5 · Polling, interrupção, DMA: para onde vai o tempo da CPU</h2>
+    <p class="src">slides 27–39 (os três tipos de E/S e os exemplos de overhead)</p>
+    <p>As três formas de E/S fazem a mesma conta. O dispositivo tem uma <b>taxa</b> (bytes/s) e a CPU entra em ação a cada <b>unidade</b> transferida. Cada entrada custa alguns <b>ciclos</b> de CPU. O que muda é o tamanho da unidade e quando a CPU paga.</p>
+    <div class="eq">operações/s = taxa ÷ unidade  →  ciclos/s = operações/s × ciclos por operação  →  fração da CPU = ciclos/s ÷ clock</div>
+    <div class="card">
+      <div class="presets" id="cpuPresets"></div>
+      <div class="ctl">
+        <label>forma de E/S
+          <span class="seg" id="cpuSeg"><button type="button" data-v="poll">polling</button><button type="button" data-v="int">interrupção</button><button type="button" data-v="dma">DMA</button></span>
+        </label>
+        <label>clock da CPU (MHz)<input id="cMhz" type="number" min="1"></label>
+        <label id="lRate">taxa (bytes/s)<input id="cRate" type="text"></label>
+        <label id="lUnit">unidade por operação (bytes)<input id="cUnit" type="text"></label>
+        <label id="lFixed">ou consultas por segundo<input id="cFixed" type="text" placeholder="vazio = taxa ÷ unidade"></label>
+        <label id="lCyc">ciclos por operação<input id="cCyc" type="number" min="0"></label>
+        <label id="lSetup">setup do DMA (ciclos)<input id="cSetup" type="number" min="0"></label>
+        <label id="lIntr">interrupção de fim (ciclos)<input id="cIntr" type="number" min="0"></label>
+        <label id="lAct">% do tempo transferindo<input id="cAct" type="number" min="0" max="100"></label>
+      </div>
+      <div class="err" id="errCpu" role="alert"></div>
+      <div class="chain" id="cpuChain"></div>
+      <h4>Um período, em escala</h4>
+      <div id="cpuPeriod"></div>
+      <ol class="steps" id="cpuSteps"></ol>
+    </div>
+    <h3>O mesmo disco (4 MB/s, CPU de 500 MHz) nas três formas</h3>
+    <div class="cmpbars" id="cmpBars"></div>
+    <div class="two-col">
+      <div class="note"><b class="t">Polling (slide 28)</b><p>A CPU consulta o registrador de status periodicamente. Tempo previsível e hardware barato (bom em embarcado pequeno), mas paga as consultas <b>mesmo quando o dispositivo está parado</b>.</p></div>
+      <div class="note"><b class="t">Interrupção (slide 33)</b><p>O controlador avisa a CPU quando está pronto ou deu erro. Como uma exceção, mas <b>não sincronizada</b> com a instrução; a causa identifica o dispositivo, e os mais urgentes têm prioridade maior. Só paga quando há transferência.</p></div>
+      <div class="note"><b class="t">DMA (slide 36)</b><p>A CPU só <b>inicia</b> (endereço do dispositivo, endereço de memória, nº de bytes) e <b>recebe uma interrupção</b> no fim. O bloco inteiro passa entre dispositivo e memória sem ela.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= DMA INSIDE ================= -->
+  <section class="block" id="dma">
+    <h2>6 · O controlador DMA por dentro</h2>
+    <p class="src">slides 36–37 (passos do DMA, controlador e modos) · P3 anterior, Q1</p>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>peça (slide 37)</th><th>para que serve</th></tr></thead>
+      <tbody>
+        <tr><td><b>IOADDR</b></td><td>endereço de memória da próxima palavra; <b>incrementa</b> a cada palavra transferida</td></tr>
+        <tr><td><b>DC</b> (data count)</td><td>quantas palavras faltam; <b>decrementa</b> a cada palavra; em 0, a transferência acabou</td></tr>
+        <tr><td><b>DATAIO</b></td><td>buffer que segura a palavra em trânsito entre o dispositivo e a memória</td></tr>
+        <tr><td><b>CONTROLE</b></td><td>máquina de estados: pede o barramento, gera os sinais e avisa o fim</td></tr>
+        <tr><td><b>DMA REQ</b> (DMA → CPU)</td><td>"quero o barramento"</td></tr>
+        <tr><td><b>DMA ACK</b> (CPU → DMA)</td><td>"o barramento é seu": a CPU terminou o ciclo corrente e saiu do barramento</td></tr>
+        <tr><td><b>INT REQ</b> (DMA → CPU)</td><td>interrupção de fim: DC chegou a 0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card">
+      <div class="ctl" style="margin-top:0">
+        <label>palavras a transferir<input id="dN" type="number" min="1" max="6"></label>
+        <label>endereço inicial na memória<input id="dAddr" type="number" min="0"></label>
+      </div>
+      <div class="stepper">
+        <button class="btn" type="button" id="dFirst">⏮</button>
+        <button class="btn" type="button" id="dPrev">◀ anterior</button>
+        <button class="btn" type="button" id="dNext">próximo ▶</button>
+        <button class="btn" type="button" id="dLast">⏭</button>
+        <span class="pos" id="dPos"></span>
+      </div>
+      <div class="dmastate" id="dText"></div>
+      <div class="dmabox" id="dBox"></div>
+      <p class="muted">A sequência por palavra (pedir, receber o ACK, transferir, devolver o barramento) é o modo <b>cycle stealing</b>, o que a Q1 pede no diagrama de tempo. No modo por blocos, o DMA REQ ficaria levantado até o fim.</p>
+    </div>
+
+    <h3>Os 3 modos, ciclo a ciclo</h3>
+    <p class="muted">Cada caractere do programa da CPU é um ciclo: <b>B</b> usa o barramento, <b>.</b> é trabalho interno. Na linha do barramento, <b>C</b> = CPU, <b>D</b> = DMA transfere uma palavra, <b>⏸</b> = CPU parada esperando o barramento.</p>
+    <div class="card">
+      <div class="ctl" style="margin-top:0">
+        <label>programa da CPU<input id="mProg" class="wide" type="text" spellcheck="false"></label>
+        <label>palavras do DMA<input id="mN" type="number" min="1" max="20"></label>
+      </div>
+      <div class="err" id="errModes" role="alert"></div>
+      <div class="tbl" id="mOut"></div>
+    </div>
+    <div class="tbl"><table class="ref">
+      <thead><tr><th>modo (slide 37)</th><th>prioridade</th><th>o que acontece</th><th>efeito</th></tr></thead>
+      <tbody>
+        <tr><td><b>por blocos</b> (burst)</td><td>do DMA</td><td>pega o barramento e só devolve depois do bloco inteiro</td><td>a transferência termina mais rápido; a CPU para sempre que precisa do barramento</td></tr>
+        <tr><td><b>cycle stealing</b></td><td>da CPU</td><td>rouba um ciclo por palavra e devolve o barramento no ciclo seguinte</td><td>a CPU perde no máximo um ciclo por palavra; a transferência demora mais</td></tr>
+        <tr><td><b>transparente</b></td><td>iguais</td><td>só usa ciclos em que a CPU não está usando o barramento</td><td>a CPU nunca espera; a transferência depende de sobrar barramento</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two-col">
+      <div class="note"><b class="t">DMA e cache (slide 40)</b><p>Se o DMA escreve na memória um bloco que está na cache, a cópia da cache fica velha. Se a cache é write-back e tem o bloco alterado, o DMA lê da memória o valor velho. Solução: descarregar o bloco da cache ou usar regiões de memória não cacheáveis para E/S.</p></div>
+      <div class="note"><b class="t">DMA e memória virtual (slide 41)</b><p>Páginas virtuais vizinhas podem estar longe na memória física. Com endereço físico, o DMA precisa quebrar a transferência em pedaços do tamanho da página, encadear várias transferências ou usar páginas físicas contíguas.</p></div>
+    </div>
+    <p class="muted">A conta de latência de uma operação DMA inteira (a Q2 da P3 anterior) tem calculadora no <a href="arquitetura_notebook_p3.html#es--dmaconta">caderno</a>.</p>
+  </section>
+</main>
+
+<footer>Feito a partir dos slides do cap. 6 e da P3 anterior. As fórmulas são as mesmas do <a href="arquitetura_notebook_p3.html#es">caderno da P3</a>.</footer>
+
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nf = (x, d) => Number(x).toLocaleString('pt-BR', { maximumFractionDigits: d == null ? 2 : d });
+function pct(f) {                      // fraction -> "20%", "0,15%", "0,0024%"
+  const p = f * 100;
+  if (p === 0) return '0%';
+  const d = p >= 10 ? 1 : p >= 1 ? 2 : Math.max(2, 1 - Math.floor(Math.log10(p)) + 1);
+  return nf(p, d) + '%';
+}
+function parseNum(s) {                 // accepts 4000000, 4e6, 4M, 50K, 8KB, 4MB/s
+  s = String(s).trim().replace(/\s+/g, '').replace(/[Bb](\/s)?$/, '').replace(',', '.');
+  const m = s.match(/^([0-9]*\.?[0-9]+(?:e[0-9]+)?)([kKmMgG]?)$/);
+  if (!m) return NaN;
+  const mul = { '': 1, k: 1e3, K: 1e3, m: 1e6, M: 1e6, g: 1e9, G: 1e9 }[m[2]];
+  return parseFloat(m[1]) * mul;
+}
+function human(x) {                    // bytes/s or bytes, K = 10^3
+  if (x >= 1e6 && x % 1e5 === 0) return nf(x / 1e6) + ' M';
+  if (x >= 1e3 && x % 100 === 0) return nf(x / 1e3) + ' K';
+  return nf(x) + ' ';
+}
+function segInit(seg, cb) { seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; segSet(seg, b.dataset.v); cb(b.dataset.v); }); }
+function segSet(seg, v) { seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); seg.dataset.v = v; }
+
+/* ================= engines (same formulas as the notebook's I/O engine) ================= */
+function syncRead(c) {
+  const steps = [{ what: 'endereço', ns: c.clk, k: 'k-addr' }, { what: 'memória', ns: c.mem, k: 'k-mem' }, { what: 'dado', ns: c.clk, k: 'k-send' }];
+  const total = steps.reduce((s, x) => s + x.ns, 0);
+  return { steps, total, bw: c.bytes / total * 1000 };
+}
+function asyncRead(c) {
+  const th = c.th, m = c.mem;
+  const total = th + Math.max(3 * th, m) + 3 * th;
+  return { total, mid: Math.max(3 * th, m), memBound: m > 3 * th, bw: c.bytes / total * 1000 };
+}
+/* block transfer on a synchronous bus, laid out cycle by cycle (slides 16–19) */
+function busBlock(c) {
+  const cyc = 1000 / c.mhz;
+  const sub = c.sub, nSub = c.block / sub;
+  const send = Math.ceil(sub * 32 / c.bus);
+  const first = Math.ceil(c.firstNs / cyc), next = Math.ceil(c.nextNs / cyc);
+  const lane1 = [], lane2 = [];
+  let t = 0;
+  lane1.push({ k: 'k-addr', s: t, d: 1, t: 'end.' }); t += 1;
+  lane1.push({ k: 'k-mem', s: t, d: first, t: 'memória: ' + sub + ' pal. (' + first + ')' }); t += first;
+  let sendStart = t;
+  for (let g = 0; g < nSub; g++) {
+    if (g > 0) {
+      let memStart, memEnd;
+      if (c.overlap) { memStart = prevSend; memEnd = memStart + next; lane2.push({ k: 'k-mem', s: memStart, d: next, t: next > 3 ? 'lê ' + sub : '' }); sendStart = Math.max(prevSend + send + c.gap, memEnd); if (sendStart > prevSend + send + c.gap) lane1.push({ k: 'k-wait', s: prevSend + send + c.gap, d: sendStart - (prevSend + send + c.gap), t: '' }); }
+      else { memStart = prevSend + send + c.gap; memEnd = memStart + next; lane1.push({ k: 'k-mem', s: memStart, d: next, t: next > 2 ? 'mem.' : '' }); sendStart = memEnd; }
+    }
+    lane1.push({ k: 'k-send', s: sendStart, d: send, t: send > 1 ? 'dados' : 'd' });
+    if (c.gap) lane1.push({ k: 'k-gap', s: sendStart + send, d: c.gap, t: c.gap > 1 ? 'int.' : '' });
+    var prevSend = sendStart;
+    sendStart = sendStart + send + c.gap;
+  }
+  const perBlock = prevSend + send + c.gap;
+  const transactions = c.total / c.block;
+  const cycles = perBlock * transactions, ns = cycles * cyc, bytes = c.total * 4;
+  return { cyc, send, first, next, nSub, perBlock, transactions, cycles, ns, bytes, lane1, lane2,
+    tps: transactions / ns * 1e9, bw: bytes / ns * 1000 };
+}
+function cpuLoad(c) {
+  let ops, perOp, explain;
+  if (c.method === 'dma') { ops = c.rate / c.unit; perOp = c.setup + c.intr; }
+  else { ops = c.fixed > 0 ? c.fixed : c.rate / c.unit; perOp = c.cyc; }
+  const act = c.method === 'poll' ? 1 : c.act / 100;
+  const cpsActive = ops * perOp;
+  const fracActive = cpsActive / (c.mhz * 1e6);
+  return { ops, perOp, cpsActive, fracActive, frac: fracActive * act, act,
+    period: 1 / ops, busy: perOp / (c.mhz * 1e6) };
+}
+function dmaModes(cpu, n, mode) {
+  const prog = cpu.replace(/[^B.]/g, '');
+  let pc = 0, left = n, t = 0, lastDMA = false;
+  const bus = [], stall = [], cpuOp = [];
+  const want = () => prog.length ? prog[pc % prog.length] : '.';
+  const LIMIT = 4 * (n + prog.length) + 40;
+  while (left > 0 && t < LIMIT) {
+    const w = want();
+    let owner = '-', cpuRuns = true;
+    if (mode === 'bloco') owner = 'D';
+    else if (mode === 'roubo') { if (!lastDMA) owner = 'D'; }
+    else if (w !== 'B') owner = 'D';
+    if (owner === 'D') { left--; lastDMA = true; if (w === 'B') cpuRuns = false; }
+    else { lastDMA = false; if (w === 'B') owner = 'C'; }
+    bus.push(owner); stall.push(!cpuRuns); cpuOp.push(cpuRuns ? w : 'x');
+    if (cpuRuns) pc++;
+    t++;
+  }
+  return { bus, stall, cpuOp, cycles: t, stalls: stall.filter(Boolean).length, done: left === 0 };
+}
+
+/* ================= 1 · parts ================= */
+const PARTS = {
+  cpu: ['CPU (com a cache)', 'Executa o programa e, sem DMA, é ela que move cada dado de E/S. Na E/S, ela inicia as transferências, consulta (polling) ou atende interrupções. Com um só mestre, é a única que inicia transações no barramento (slide 20).'],
+  mem: ['Memória principal', 'Guarda os dados que a CPU e os dispositivos trocam. Responde a pedidos de leitura e escrita pelo barramento; não inicia nada sozinha.'],
+  pmbus: ['Barramento processador–memória', 'Canal curto e rápido, projetado junto com a organização da memória (slide 5). É compartilhado: um de cada vez, por isso pode virar gargalo.'],
+  lines: ['As linhas de um barramento (slide 6)', 'Linhas de dados/endereços: por onde passam os dados e os endereços, multiplexados (as mesmas linhas, um de cada vez) ou separados. Linhas de controle: dizem o tipo da transação e a sincronizam, com clock (síncrono) ou request/acknowledge (assíncrono).'],
+  bridge: ['Bridge', 'Liga o barramento de E/S ao barramento processador–memória (slide 5). Assim, dispositivos lentos e padronizados não atrasam o barramento rápido.'],
+  iobus: ['Barramento de E/S', 'Mais longo, com muitas conexões, especificado por padrões para que dispositivos de fabricantes diferentes funcionem juntos (slide 5).'],
+  dma: ['Controlador DMA', 'Um segundo mestre do barramento: depois que a CPU o inicializa, ele pede o barramento e move um bloco entre dispositivo e memória sozinho, avisando o fim com uma interrupção (slides 36–37). Detalhes na seção 6.'],
+  ctrl: ['Controladores de E/S', 'A interface entre o barramento e o dispositivo. Têm registradores de status (o que o polling lê) e de dados, e geram as interrupções (slides 28 e 33).'],
+  serial: ['Conexões seriais com switches', 'A alternativa moderna ao barramento compartilhado: ligações ponto a ponto rápidas com switches, como numa rede de computadores (slide 4).']
+};
+function showPart(p) {
+  document.querySelectorAll('#sysSvg .part').forEach(g => g.classList.toggle('on', g.dataset.p === p));
+  $('sysInfo').innerHTML = '<h4>' + esc(PARTS[p][0]) + '</h4><p>' + esc(PARTS[p][1]) + '</p>';
+}
+$('sysSvg').addEventListener('click', e => { const g = e.target.closest('.part'); if (g) showPart(g.dataset.p); });
+showPart('lines');
+
+/* ================= 2 · cycles → transactions ================= */
+const BLK = [
+  { id: 'ex1', name: 'Exemplo 1 (slides 16–17)', c: { mhz: 200, bus: 64, block: 4, sub: 4, firstNs: 200, nextNs: 0, gap: 2, total: 256, overlap: true } },
+  { id: 'ex2', name: 'Exemplo 2 (slides 18–19)', c: { mhz: 200, bus: 64, block: 16, sub: 4, firstNs: 200, nextNs: 20, gap: 2, total: 256, overlap: true } },
+  { id: 'ex2n', name: 'Exemplo 2 sem sobreposição', c: { mhz: 200, bus: 64, block: 16, sub: 4, firstNs: 200, nextNs: 20, gap: 2, total: 256, overlap: false } }
+];
+const bIds = { mhz: 'bMhz', bus: 'bBus', block: 'bBlock', sub: 'bSub', firstNs: 'bFirst', nextNs: 'bNext', gap: 'bGap', total: 'bTotal' };
+let blkPreset = null;
+BLK.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = p.name; b.dataset.id = p.id; b.addEventListener('click', () => loadBlk(p)); $('blkPresets').appendChild(b); });
+function loadBlk(p) { Object.keys(bIds).forEach(k => { $(bIds[k]).value = p.c[k]; }); $('bOverlap').checked = p.c.overlap; blkPreset = p; renderBlk(); }
+function readBlk() { const c = {}; Object.keys(bIds).forEach(k => { c[k] = parseFloat($(bIds[k]).value); }); c.overlap = $('bOverlap').checked; return c; }
+function renderBlk() {
+  document.querySelectorAll('#blkPresets .chipbtn').forEach(b => b.classList.toggle('on', blkPreset && b.dataset.id === blkPreset.id));
+  const c = readBlk(), err = $('errBlk');
+  const bad = m => { err.textContent = m; ['blkGantt', 'blkSteps', 'blkRes'].forEach(i => { $(i).innerHTML = ''; }); };
+  if (Object.keys(bIds).some(k => !(c[k] >= 0)) || !(c.mhz > 0) || !(c.bus >= 8) || !(c.block >= 1) || !(c.sub >= 1)) return bad('Preencha todos os campos com números positivos.');
+  if (c.block % c.sub) return bad('As palavras por bloco precisam ser múltiplo de "de quantas em quantas" a memória lê.');
+  if (c.total % c.block) return bad('As palavras a ler precisam ser múltiplo do bloco.');
+  err.textContent = '';
+  const r = busBlock(c);
+  /* chain of units */
+  const wordsPerXfer = c.bus / 32;
+  $('uChain').innerHTML = [
+    ['1 ciclo', nf(r.cyc) + ' ns', '1000 ÷ ' + nf(c.mhz) + ' MHz'],
+    ['1 transferência', c.bus + ' bits = ' + nf(wordsPerXfer) + ' pal.', '1 ciclo de barramento'],
+    ['1 bloco', c.block + ' palavras', nf(c.block / wordsPerXfer) + ' transferências'],
+    ['1 transação', 'endereço + 1 bloco', r.perBlock + ' ciclos'],
+    ['a leitura toda', c.total + ' palavras', nf(r.transactions) + ' transações']
+  ].map((u, i) => (i ? '<span class="op">→</span>' : '') + '<div class="u"><b>' + u[0] + '</b>' + esc(u[1]) + '<small>' + esc(u[2]) + '</small></div>').join('');
+  /* gantt */
+  const lnW = innerWidth <= 760 ? 80 : 118;
+  const px = Math.max(3, Math.min(22, Math.floor(Math.min(760, ($('blkGantt').clientWidth || 760) - lnW - 12) / r.perBlock)));
+  const drawLane = (name, segs) => '<div class="lane"><span class="ln">' + name + '</span><div class="track" style="width:' + (r.perBlock * px) + 'px">' +
+    segs.map(s => '<div class="seg-b ' + s.k + '" style="left:' + (s.s * px) + 'px;width:' + (s.d * px) + 'px" title="' + s.d + ' ciclo' + (s.d > 1 ? 's' : '') + '">' + (s.d * px >= 26 ? s.t : '') + '</div>').join('') + '</div></div>';
+  let ticks = '';
+  const step = r.perBlock > 40 ? 10 : 5;
+  for (let t = 0; t <= r.perBlock; t += step) ticks += '<span style="left:' + (t * px) + 'px">' + t + '</span>';
+  if (r.perBlock % step) ticks += '<span style="left:' + (r.perBlock * px) + 'px">' + r.perBlock + '</span>';
+  $('blkGantt').innerHTML = drawLane('barramento', r.lane1) + (r.lane2.length ? drawLane('memória (próximo grupo)', r.lane2) : '') +
+    '<div class="axis"><span class="ln"></span><div class="ticks" style="width:' + (r.perBlock * px) + 'px">' + ticks + '</div></div>';
+  /* steps */
+  const st = [];
+  st.push('Ciclo = 1000 ÷ ' + nf(c.mhz) + ' MHz = <b>' + nf(r.cyc) + ' ns</b>. Barramento de ' + c.bus + ' bits leva ' + nf(wordsPerXfer) + ' palavra' + (wordsPerXfer > 1 ? 's' : '') + ' de 32 bits por ciclo.');
+  st.push('Endereço: <b>1 ciclo</b>. Primeiro acesso: ' + nf(c.firstNs) + ' ÷ ' + nf(r.cyc) + ' = <b>' + r.first + ' ciclos</b>.');
+  st.push('Enviar ' + c.sub + ' palavras = ' + (c.sub * 32) + ' bits ÷ ' + c.bus + ' = <b>' + r.send + ' ciclo' + (r.send > 1 ? 's' : '') + '</b>, mais <b>' + c.gap + '</b> de intervalo.');
+  if (r.nSub > 1) st.push('O bloco tem ' + r.nSub + ' grupos de ' + c.sub + '. Cada grupo seguinte: acesso de ' + nf(c.nextNs) + ' ns = ' + r.next + ' ciclos, ' +
+    (c.overlap ? 'feito <b>durante</b> o envio + intervalo do grupo anterior (' + (r.send + c.gap) + ' ciclos)' + (r.next > r.send + c.gap ? ', mas não cabe: sobram ' + (r.next - r.send - c.gap) + ' de espera' : ', então fica escondido') + '.'
+               : 'feito <b>depois</b> do envio anterior: soma ' + r.next + ' ciclos por grupo.'));
+  st.push('Por bloco: <b>' + r.perBlock + ' ciclos</b>. ' + c.total + ' ÷ ' + c.block + ' = ' + nf(r.transactions) + ' transações → ' + nf(r.transactions) + ' × ' + r.perBlock + ' = <b>' + nf(r.cycles) + ' ciclos</b> × ' + nf(r.cyc) + ' ns = <b>' + nf(r.ns) + ' ns</b> de latência.');
+  st.push('Transações/s = ' + nf(r.transactions) + ' ÷ ' + nf(r.ns) + ' ns = <b>' + nf(r.tps / 1e6) + ' M/s</b>. Bandwidth = ' + c.total + ' × 4 B ÷ ' + nf(r.ns) + ' ns = <b>' + nf(r.bw) + ' MB/s</b>.');
+  $('blkSteps').innerHTML = st.map(x => '<li>' + x + '</li>').join('');
+  $('blkRes').innerHTML = [['ciclos por bloco', r.perBlock], ['latência', nf(r.ns) + ' ns'], ['transações/s', nf(r.tps / 1e6) + ' M'], ['bandwidth', nf(r.bw) + ' MB/s']]
+    .map(x => '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>').join('');
+}
+Object.values(bIds).forEach(id => $(id).addEventListener('input', () => { blkPreset = null; renderBlk(); }));
+$('bOverlap').addEventListener('change', () => { blkPreset = null; renderBlk(); });
+loadBlk(BLK[1]);
+
+/* ================= 3 · sync vs async ================= */
+function loadSync() { $('sClk').value = 50; $('sTh').value = 40; $('sMem').value = 200; $('sBytes').value = 4; renderSync(); }
+function renderSync() {
+  const c = { clk: +$('sClk').value, th: +$('sTh').value, mem: +$('sMem').value, bytes: +$('sBytes').value };
+  if (!(c.clk > 0 && c.th > 0 && c.mem >= 0 && c.bytes > 0)) { $('sGantt').innerHTML = ''; $('sSteps').innerHTML = ''; return; }
+  const s = syncRead(c), a = asyncRead(c);
+  const lnW = innerWidth <= 760 ? 80 : 118;
+  const maxT = Math.max(s.total, a.total), px = Math.min(700, ($('sGantt').clientWidth || 700) - lnW - 12) / maxT;
+  const seg = (k, s0, d, t) => '<div class="seg-b ' + k + '" style="left:' + (s0 * px) + 'px;width:' + (d * px) + 'px">' + (d * px > 40 ? t : '') + '</div>';
+  let t = 0, sl = '';
+  s.steps.forEach(x => { sl += seg(x.k, t, x.ns, x.what + ' ' + nf(x.ns)); t += x.ns; });
+  let al = seg('k-hs', 0, c.th, '1');
+  [2, 3, 4].forEach((n, i) => { al += seg('k-hs', c.th + i * c.th, c.th, String(n)); });
+  [5, 6, 7].forEach((n, i) => { al += seg('k-hs', c.th + a.mid + i * c.th, c.th, String(n)); });
+  const ml = seg('k-mem', c.th, c.mem, 'memória ' + nf(c.mem) + ' ns');
+  const lane = (n, inner) => '<div class="lane"><span class="ln">' + n + '</span><div class="track" style="width:' + Math.ceil(maxT * px) + 'px">' + inner + '</div></div>';
+  let ticks = ''; const stp = maxT > 300 ? 100 : 50;
+  for (let x = 0; x <= maxT; x += stp) ticks += '<span style="left:' + (x * px) + 'px">' + x + '</span>';
+  $('sGantt').innerHTML = lane('síncrono', sl) + lane('assíncrono', al) + lane('memória (assínc.)', ml) +
+    '<div class="axis"><span class="ln">ns</span><div class="ticks" style="width:' + Math.ceil(maxT * px) + 'px">' + ticks + '</div></div>';
+  $('sSteps').innerHTML = [
+    '<b>Síncrono</b>: endereço (1 ciclo = ' + nf(c.clk) + ' ns) + memória (' + nf(c.mem) + ' ns) + dado (1 ciclo = ' + nf(c.clk) + ' ns) = <b>' + nf(s.total) + ' ns</b> → ' + c.bytes + ' B ÷ ' + nf(s.total) + ' ns = <b>' + nf(s.bw, 1) + ' MB/s</b>.',
+    '<b>Assíncrono</b>: T = t<sub>h</sub> + max(3·t<sub>h</sub>, t<sub>mem</sub>) + 3·t<sub>h</sub> = ' + nf(c.th) + ' + max(' + nf(3 * c.th) + ', ' + nf(c.mem) + ') + ' + nf(3 * c.th) + ' = <b>' + nf(a.total) + ' ns</b> → <b>' + nf(a.bw, 1) + ' MB/s</b>.',
+    'Por que o max: os passos 2, 3 e 4 acontecem <b>enquanto</b> a memória lê (ela já tem o endereço desde o passo 1). ' + (a.memBound ? 'Aqui a memória é a mais lenta, então ela manda.' : 'Aqui o handshake é o mais lento, então ele manda.'),
+    s.total < a.total ? 'Neste caso o síncrono ganha: um ciclo de ' + nf(c.clk) + ' ns custa pouco perto de 4 passos de handshake.' : s.total > a.total ? 'Neste caso o assíncrono ganha.' : 'Empate.'
+  ].map(x => '<li>' + x + '</li>').join('');
+}
+['sClk', 'sTh', 'sMem', 'sBytes'].forEach(id => $(id).addEventListener('input', renderSync));
+$('sReset').addEventListener('click', loadSync);
+loadSync();
+
+/* handshake */
+const HS = [
+  { who: 'dispositivo', cause: 'novo pedido de E/S', text: 'Coloca o endereço nas linhas de dados e levanta ReadReq.', s: { ReadReq: 1, Data: 'endereço', Ack: 0, DataRdy: 0 } },
+  { who: 'memória', cause: 'ReadReq ↑', text: 'Reconhece o pedido, lê o endereço das linhas de dados e levanta Ack.', s: { ReadReq: 1, Data: 'endereço', Ack: 1, DataRdy: 0 } },
+  { who: 'dispositivo', cause: 'Ack ↑', text: 'Vê o Ack, abaixa ReadReq e libera as linhas de dados.', s: { ReadReq: 0, Data: '', Ack: 1, DataRdy: 0 } },
+  { who: 'memória', cause: 'ReadReq ↓', text: 'Vê ReadReq baixo e abaixa Ack.', s: { ReadReq: 0, Data: '', Ack: 0, DataRdy: 0 } },
+  { who: 'memória', cause: 'terminou de ler (o acesso começou no passo 1)', text: 'Com o dado pronto, coloca-o nas linhas de dados e levanta DataRdy.', s: { ReadReq: 0, Data: 'dado', Ack: 0, DataRdy: 1 } },
+  { who: 'dispositivo', cause: 'DataRdy ↑', text: 'Vê DataRdy, lê o dado e levanta Ack.', s: { ReadReq: 0, Data: 'dado', Ack: 1, DataRdy: 1 } },
+  { who: 'memória', cause: 'Ack ↑', text: 'Vê o Ack, abaixa DataRdy e libera as linhas de dados.', s: { ReadReq: 0, Data: '', Ack: 1, DataRdy: 0 } },
+  { who: 'dispositivo', cause: 'DataRdy ↓', text: 'Vê DataRdy baixo e abaixa Ack. Fim; pode começar outro pedido.', s: { ReadReq: 0, Data: '', Ack: 0, DataRdy: 0 } }
+];
+let hStep = 0;
+function renderHs() {
+  const X0 = 120, W = 84, rows = ['ReadReq', 'Data', 'Ack', 'DataRdy'], Y = [40, 85, 130, 175], H = 22;
+  const who = { ReadReq: 'disp.', Data: '', Ack: '', DataRdy: 'mem.' };
+  let g = '<rect class="phase" x="' + (X0 + hStep * W) + '" y="14" width="' + W + '" height="196" rx="4"/>';
+  for (let k = 0; k < HS.length; k++) g += '<text x="' + (X0 + k * W + W / 2) + '" y="10" text-anchor="middle" fill="var(--muted)" font-size="11">' + (k === 0 ? 'início' : 'passo ' + k) + '</text>';
+  rows.forEach((r, i) => {
+    const y = Y[i];
+    g += '<text class="signame" x="10" y="' + (y + 4) + '">' + r + '</text>';
+    if (who[r]) g += '<text x="10" y="' + (y + 18) + '" fill="var(--muted)" font-size="10">' + who[r] + '</text>';
+    for (let k = 0; k <= hStep; k++) {
+      const x = X0 + k * W;
+      if (r === 'Data') {
+        const v = HS[k].s.Data;
+        if (v) { const col = v === 'dado' ? 'var(--c-mem)' : 'var(--c-cpu)'; g += '<path d="M' + (x + 4) + ' ' + y + ' l6 -10 h' + (W - 20) + ' l6 10 l-6 10 h-' + (W - 20) + ' z" fill="none" stroke="' + col + '" stroke-width="2"/><text x="' + (x + W / 2) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10.5" fill="' + col + '">' + v + '</text>'; }
+        else g += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + W) + '" y2="' + y + '" stroke="var(--muted)" stroke-dasharray="4 3"/>';
+      } else {
+        const lv = HS[k].s[r], prev = k ? HS[k - 1].s[r] : 0;
+        const yy = lv ? y - H / 2 : y + H / 2, yp = prev ? y - H / 2 : y + H / 2;
+        const col = 'var(--ink)';
+        if (lv !== prev) g += '<line x1="' + x + '" y1="' + yp + '" x2="' + x + '" y2="' + yy + '" stroke="var(--ok)" stroke-width="3"/>';
+        g += '<line x1="' + x + '" y1="' + yy + '" x2="' + (x + W) + '" y2="' + yy + '" stroke="' + col + '" stroke-width="2"/>';
+      }
+    }
+  });
+  $('hsWave').innerHTML = g;
+  const h = HS[hStep];
+  $('hsInfo').innerHTML = '<b>' + (hStep === 0 ? 'início' : 'passo ' + hStep) + '</b><span>' + esc(h.text) + '</span><b>quem age</b><span>' + esc(h.who) + '</span><b>reage a</b><span>' + esc(h.cause) + '</span>' +
+    '<b>tempo</b><span>' + (hStep === 0 ? 'o pedido começa aqui' : hStep === 1 ? 't<sub>h</sub>; a memória começa a ler' : hStep <= 4 ? 'passos 2–4 correm junto com a leitura da memória: max(3·t<sub>h</sub>, t<sub>mem</sub>)' : '3·t<sub>h</sub> para os passos 5–7') + '</span>';
+  $('hPos').textContent = hStep + ' de 7';
+  $('hFirst').disabled = $('hPrev').disabled = hStep === 0;
+  $('hNext').disabled = hStep === 7;
+}
+$('hFirst').addEventListener('click', () => { hStep = 0; renderHs(); });
+$('hPrev').addEventListener('click', () => { hStep--; renderHs(); });
+$('hNext').addEventListener('click', () => { hStep++; renderHs(); });
+renderHs();
+
+/* ================= 4 · arbitration ================= */
+const ARB = { mode: 'daisy', req: [true, false, true, true], rounds: [], ptr: 0 };
+function arbWinner() {
+  const n = ARB.req.length;
+  if (ARB.mode === 'daisy') return ARB.req.findIndex(Boolean);
+  for (let k = 0; k < n; k++) { const i = (ARB.ptr + k) % n; if (ARB.req[i]) return i; }
+  return -1;
+}
+function renderArb() {
+  const w = arbWinner(), n = ARB.req.length;
+  let h = '<div class="arb">' + (ARB.mode === 'daisy' ? 'árbitro<br>(grant)' : 'árbitro<br>central') + '</div>';
+  for (let i = 0; i < n; i++) {
+    const lit = ARB.mode === 'daisy' ? (w >= 0 && i <= w) : i === w;
+    h += '<div class="link' + (lit ? ' lit' : '') + '"></div>';
+    h += '<div class="dev' + (ARB.req[i] ? ' req' : '') + (i === w ? ' win' : '') + '"><b>disp. ' + (i + 1) + '</b><small>' + (ARB.mode === 'daisy' ? (i === 0 ? 'mais prioritário' : i === n - 1 ? 'menos prioritário' : '&nbsp;') : 'linha própria') + '</small>' +
+      '<label><input type="checkbox" data-i="' + i + '"' + (ARB.req[i] ? ' checked' : '') + '> pede</label></div>';
+  }
+  $('arbChain').innerHTML = h;
+  $('arbText').innerHTML = w < 0 ? 'Ninguém pediu: o barramento fica livre.' :
+    ARB.mode === 'daisy' ? 'O grant sai do árbitro e passa por ' + (w === 0 ? 'ninguém antes do disp. 1' : 'disp. ' + Array.from({ length: w }, (_, i) => i + 1).join(', ') + ' (que não pediram, então repassam)') + ': o <b>disp. ' + (w + 1) + '</b> fica com o barramento. A ordem física da corrente é a prioridade.'
+      : 'Cada dispositivo tem a sua linha de request, e o árbitro vê todos os pedidos de uma vez. Neste exemplo ele faz rodízio a partir do disp. ' + (ARB.ptr + 1) + ': o <b>disp. ' + (w + 1) + '</b> ganha. (O rodízio é só um exemplo de política; o slide 22 não fixa uma.)';
+  $('arbRounds').innerHTML = ARB.rounds.length ? 'rodadas: ' + ARB.rounds.map((r, i) => '<span>' + (i + 1) + ': ' + (r < 0 ? '—' : 'disp. ' + (r + 1)) + '</span>').join('') : '<span class="muted">Clique em "próxima rodada" com todos pedindo: na daisy chain o disp. 1 ganha sempre e o 4 nunca (falta de fairness).</span>';
+}
+$('arbChain').addEventListener('change', e => { const c = e.target.closest('[data-i]'); if (c) { ARB.req[+c.dataset.i] = c.checked; renderArb(); } });
+segInit($('arbSeg'), v => { ARB.mode = v; ARB.rounds = []; ARB.ptr = 0; renderArb(); });
+segSet($('arbSeg'), 'daisy');
+$('arbRound').addEventListener('click', () => { const w = arbWinner(); ARB.rounds.push(w); if (w >= 0) ARB.ptr = (w + 1) % ARB.req.length; renderArb(); });
+$('arbReset').addEventListener('click', () => { ARB.rounds = []; ARB.ptr = 0; renderArb(); });
+renderArb();
+
+/* ================= 5 · CPU time ================= */
+const CPU = [
+  { id: 'mouse', name: 'Mouse, polling (sl. 29–30)', c: { method: 'poll', mhz: 500, rate: '', unit: '', fixed: '30', cyc: 400 } },
+  { id: 'floppy', name: 'Floppy, polling (sl. 31)', c: { method: 'poll', mhz: 500, rate: '50K', unit: '2', fixed: '', cyc: 400 } },
+  { id: 'hdp', name: 'Disco, polling (sl. 32)', c: { method: 'poll', mhz: 500, rate: '4M', unit: '16', fixed: '', cyc: 400 } },
+  { id: 'hdi', name: 'Disco, interrupção (sl. 34–35)', c: { method: 'int', mhz: 500, rate: '4M', unit: '16', fixed: '', cyc: 500, act: 5 } },
+  { id: 'hdd', name: 'Disco, DMA (sl. 38–39)', c: { method: 'dma', mhz: 500, rate: '4M', unit: '8K', setup: 1000, intr: 500, act: 100 } }
+];
+let cpuPreset = null;
+CPU.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = p.name; b.dataset.id = p.id; b.addEventListener('click', () => loadCpu(p)); $('cpuPresets').appendChild(b); });
+function loadCpu(p) {
+  const c = p.c;
+  segSet($('cpuSeg'), c.method);
+  $('cMhz').value = c.mhz; $('cRate').value = c.rate; $('cUnit').value = c.unit; $('cFixed').value = c.fixed || '';
+  $('cCyc').value = c.cyc || 400; $('cSetup').value = c.setup || 1000; $('cIntr').value = c.intr || 500; $('cAct').value = c.act != null ? c.act : 100;
+  cpuPreset = p; renderCpu();
+}
+function renderCpu() {
+  document.querySelectorAll('#cpuPresets .chipbtn').forEach(b => b.classList.toggle('on', cpuPreset && b.dataset.id === cpuPreset.id));
+  const method = $('cpuSeg').dataset.v;
+  const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+  show('lFixed', method === 'poll'); show('lCyc', method !== 'dma'); show('lSetup', method === 'dma'); show('lIntr', method === 'dma'); show('lAct', method !== 'poll');
+  const c = { method, mhz: +$('cMhz').value, rate: parseNum($('cRate').value), unit: parseNum($('cUnit').value), fixed: parseNum($('cFixed').value),
+    cyc: +$('cCyc').value, setup: +$('cSetup').value, intr: +$('cIntr').value, act: +$('cAct').value };
+  const err = $('errCpu');
+  const fixedOk = method === 'poll' && c.fixed > 0;
+  if (!(c.mhz > 0) || (!fixedOk && !(c.rate > 0 && c.unit > 0)) || (method !== 'poll' && !(c.act >= 0 && c.act <= 100))) {
+    err.textContent = 'Preencha clock, taxa e unidade (ou, no polling, consultas por segundo). Aceita 50K, 4M, 8K.';
+    ['cpuChain', 'cpuPeriod', 'cpuSteps'].forEach(i => { $(i).innerHTML = ''; }); return;
+  }
+  err.textContent = '';
+  const r = cpuLoad(c);
+  const opName = method === 'poll' ? 'consultas' : method === 'int' ? 'interrupções' : 'transferências DMA';
+  const chain = [];
+  if (fixedOk) chain.push(['operações/s', nf(r.ops) + ' ' + opName, 'dado no enunciado']);
+  else { chain.push(['taxa', human(c.rate) + 'B/s', 'do dispositivo']); chain.push(['unidade', human(c.unit) + 'B', method === 'dma' ? 'um bloco inteiro por DMA' : 'por ' + (method === 'poll' ? 'consulta' : 'interrupção')]); chain.push(['operações/s', nf(r.ops) + ' ' + opName, 'taxa ÷ unidade']); }
+  chain.push(['ciclos/s', nf(r.cpsActive), '× ' + nf(r.perOp) + ' ciclos' + (method === 'dma' ? ' (' + c.setup + ' + ' + c.intr + ')' : '')]);
+  chain.push(['fração da CPU', pct(r.fracActive), '÷ ' + nf(c.mhz) + ' MHz' + (method === 'poll' ? '' : ' (transferindo)')]);
+  if (method !== 'poll' && c.act < 100) chain.push(['na média', pct(r.frac), '× ' + nf(c.act) + '% do tempo']);
+  $('cpuChain').innerHTML = chain.map((u, i) => (i ? '<span class="op">→</span>' : '') + '<div class="u"><b>' + u[0] + '</b>' + esc(u[1]) + '<small>' + esc(u[2]) + '</small></div>').join('');
+  /* one period at scale */
+  const fmtT = s => s >= 1e-3 ? nf(s * 1e3, 3) + ' ms' : s >= 1e-6 ? nf(s * 1e6, 3) + ' µs' : nf(s * 1e9, 1) + ' ns';
+  const busyPct = Math.min(100, r.busy / r.period * 100);
+  $('cpuPeriod').innerHTML = '<p class="muted" style="margin:0 0 4px">A cada <b>' + fmtT(r.period) + '</b> (1 ' + ({ poll: 'consulta', int: 'interrupção', dma: 'transferência DMA' })[method] + '), a CPU fica ocupada <b>' + fmtT(r.busy) + '</b> (' + nf(r.perOp) + ' ciclos ÷ ' + nf(c.mhz) + ' MHz). Em azul, a parte da barra que é da CPU:</p>' +
+    '<div class="period"><i style="left:0;width:max(2px,' + busyPct + '%)"></i><span>' + pct(r.fracActive) + '</span></div>';
+  const st = [];
+  if (method === 'poll') st.push('No polling a CPU paga <b>sempre</b>, mesmo com o dispositivo parado: para não perder nada, precisa consultar na taxa máxima.');
+  if (method === 'int') st.push('Na interrupção a CPU só paga quando há transferência: ' + pct(r.fracActive) + ' enquanto o disco transfere, × ' + nf(c.act) + '% do tempo = <b>' + pct(r.frac) + '</b> na média.');
+  if (method === 'dma') st.push('No DMA a CPU paga só o setup e a interrupção de fim, <b>uma vez por bloco de ' + human(c.unit) + 'B</b>; cada transferência leva ' + human(c.unit) + 'B ÷ ' + human(c.rate) + 'B/s = ' + fmtT(r.period) + '.');
+  if (method === 'poll' && r.fracActive > 0.1) st.push('Mais de 10% da CPU só consultando: o slide 32 chama isso de inaceitável para o disco.');
+  if (cpuPreset && cpuPreset.id === 'hdd') st.push('O slide 39 escreve 1,5 × 10⁻³ = 0,2%; o valor exato é 0,15% (arredondado no slide).');
+  if (cpuPreset && cpuPreset.id === 'mouse') st.push('O slide 30 escreve 12 × 10³ ÷ 500 × 10⁶ = 0,002%; o valor exato é 0,0024%.');
+  $('cpuSteps').innerHTML = st.map(x => '<li>' + x + '</li>').join('');
+}
+segInit($('cpuSeg'), () => { cpuPreset = null; renderCpu(); });
+['cMhz', 'cRate', 'cUnit', 'cFixed', 'cCyc', 'cSetup', 'cIntr', 'cAct'].forEach(id => $(id).addEventListener('input', () => { cpuPreset = null; renderCpu(); }));
+loadCpu(CPU[2]);
+/* comparison bars, fixed to the slides' disk */
+(function () {
+  const p = cpuLoad({ method: 'poll', mhz: 500, rate: 4e6, unit: 16, cyc: 400 });
+  const i = cpuLoad({ method: 'int', mhz: 500, rate: 4e6, unit: 16, cyc: 500, act: 5 });
+  const iA = cpuLoad({ method: 'int', mhz: 500, rate: 4e6, unit: 16, cyc: 500, act: 100 });
+  const d = cpuLoad({ method: 'dma', mhz: 500, rate: 4e6, unit: 8e3, setup: 1000, intr: 500, act: 100 });
+  const rows = [['polling (sempre)', p.frac], ['interrupção, transferindo', iA.frac], ['interrupção, ativo 5%', i.frac], ['DMA, transferindo 100%', d.frac]];
+  const max = 0.25;
+  $('cmpBars').innerHTML = rows.map(r => '<div class="cmpbar"><span>' + r[0] + '</span><div class="bar"><i style="width:' + (r[1] / max * 100) + '%"></i></div><b>' + pct(r[1]) + '</b></div>').join('') +
+    '<p class="muted" style="margin:2px 0">A interrupção custa mais ciclos por operação que o polling (500 contra 400), mas só enquanto o disco transfere. O DMA troca 250 mil interrupções por segundo por 500 transferências de 8 KB.</p>';
+  window.__cmp = { p: p.frac, iA: iA.frac, i: i.frac, d: d.frac };
+})();
+
+/* ================= 6 · DMA inside ================= */
+let dStep = 0;
+function dmaScript(n, base) {
+  const S = [];
+  const st = (o) => S.push(Object.assign({ req: 0, ack: 0, intr: 0, bus: 'livre', ioaddr: null, dc: null, dataio: '—', mem: {}, memChg: -1, chg: [] }, o));
+  const words = Array.from({ length: n }, (_, k) => 'w' + k);
+  st({ text: 'Estado inicial: o controlador está parado e o barramento livre.', ioaddr: '—', dc: '—' });
+  st({ text: '<b>1. A CPU (pelo SO) inicializa o DMA</b>: escreve nos registradores o endereço de memória (' + base + '), o número de palavras (' + n + ') e qual dispositivo. Para isso ela mesma usa o barramento.', bus: 'CPU', ioaddr: base, dc: n, chg: ['ioaddr', 'dc'] });
+  const mem = {};
+  for (let k = 0; k < n; k++) {
+    const addr = base + k, left = n - k;
+    st({ text: '<b>2. Palavra ' + (k + 1) + '</b>: o disco entrega ' + words[k] + ' ao DATAIO, e o CONTROLE levanta <b>DMA REQ</b>.', req: 1, ioaddr: addr, dc: left, dataio: words[k], mem: Object.assign({}, mem), chg: ['dataio'] });
+    st({ text: 'A CPU termina o ciclo de barramento corrente e responde <b>DMA ACK</b>: o barramento agora é do DMA.', req: 1, ack: 1, bus: 'DMA', ioaddr: addr, dc: left, dataio: words[k], mem: Object.assign({}, mem) });
+    mem[addr] = words[k];
+    st({ text: 'O DMA coloca IOADDR (' + addr + ') e DATAIO no barramento: a memória grava ' + words[k] + ' no endereço ' + addr + '.', req: 1, ack: 1, bus: 'DMA', ioaddr: addr, dc: left, dataio: words[k], mem: Object.assign({}, mem), memChg: addr });
+    st({ text: 'O DMA abaixa DMA REQ, a CPU abaixa ACK e retoma o barramento. <b>IOADDR++</b> (' + (addr + 1) + ') e <b>DC−−</b> (' + (left - 1) + ').', ioaddr: addr + 1, dc: left - 1, bus: 'CPU', mem: Object.assign({}, mem), chg: ['ioaddr', 'dc'] });
+  }
+  st({ text: '<b>3. DC = 0</b>: não há mais palavras. O controle levanta <b>INT REQ</b> e a CPU trata a interrupção de fim (os 500 ciclos do slide 38).', intr: 1, ioaddr: base + n, dc: 0, mem: Object.assign({}, mem) });
+  return S;
+}
+function renderDma() {
+  const n = Math.max(1, Math.min(6, parseInt($('dN').value, 10) || 3)), base = Math.max(0, parseInt($('dAddr').value, 10) || 0);
+  const S = dmaScript(n, base);
+  dStep = Math.max(0, Math.min(dStep, S.length - 1));
+  const s = S[dStep];
+  $('dText').innerHTML = s.text;
+  $('dPos').textContent = 'passo ' + dStep + ' de ' + (S.length - 1);
+  $('dFirst').disabled = $('dPrev').disabled = dStep === 0;
+  $('dNext').disabled = $('dLast').disabled = dStep === S.length - 1;
+  const sig = (name, on, dir) => '<div class="sig' + (on ? ' on' : '') + '"><span>' + name + '</span><span>' + dir + ' ' + (on ? '1' : '0') + '</span></div>';
+  const reg = (name, v, k) => '<div class="reg' + (s.chg.includes(k) ? ' chg' : '') + '"><span>' + name + '</span><span>' + (v == null ? '—' : v) + '</span></div>';
+  let mem = '';
+  for (let a = base; a < base + n; a++) mem += '<div class="cell-m' + (a === s.memChg ? ' chg' : '') + '"><span>' + a + '</span><span>' + (s.mem[a] || '·') + '</span></div>';
+  const done = Object.keys(s.mem).length;
+  const queue = Array.from({ length: n }, (_, k) => 'w' + k).map((w, k) => '<div class="cell-m"><span>' + w + '</span><span>' + (k < done ? 'enviada' : s.dataio === w ? 'no DATAIO' : 'esperando') + '</span></div>').join('');
+  $('dBox').innerHTML =
+    '<div class="databus' + (s.bus === 'livre' ? ' idle' : '') + '">barramento de dados/endereços: ' + (s.bus === 'livre' ? 'livre' : 'com a ' + s.bus) + '</div>' +
+    '<div class="blk cpu"><h4>CPU</h4>' + sig('DMA REQ', s.req, '←') + sig('DMA ACK', s.ack, '→') + sig('INT REQ', s.intr, '←') + '</div>' +
+    '<div class="blk dma"><h4>controlador DMA</h4>' + reg('IOADDR', s.ioaddr, 'ioaddr') + reg('DC', s.dc, 'dc') + reg('DATAIO', s.dataio, 'dataio') + '<div class="reg"><span>CONTROLE</span><span>' + (s.intr ? 'fim' : s.req ? 'transferindo' : s.dc === n ? 'pronto' : s.dc === '—' ? 'parado' : 'esperando') + '</span></div></div>' +
+    '<div class="blk mem"><h4>memória</h4>' + mem + '</div>' +
+    '<div class="blk dev"><h4>disco</h4>' + queue + '</div>';
+}
+['dN', 'dAddr'].forEach(id => $(id).addEventListener('input', () => { dStep = 0; renderDma(); }));
+$('dFirst').addEventListener('click', () => { dStep = 0; renderDma(); });
+$('dPrev').addEventListener('click', () => { dStep--; renderDma(); });
+$('dNext').addEventListener('click', () => { dStep++; renderDma(); });
+$('dLast').addEventListener('click', () => { dStep = 1e9; renderDma(); });
+$('dN').value = 3; $('dAddr').value = 1000;
+renderDma();
+
+/* modes */
+function renderModes() {
+  const prog = $('mProg').value.toUpperCase().replace(/[^B.]/g, ''), n = Math.max(1, Math.min(20, parseInt($('mN').value, 10) || 1));
+  const err = $('errModes');
+  const R = ['bloco', 'roubo', 'transparente'].map(m => [m, dmaModes(prog, n, m)]);
+  const tr = R.find(x => x[0] === 'transparente')[1];
+  err.textContent = !prog ? 'Escreva o programa da CPU com B e . (ponto).' : (!tr.done ? 'A CPU usa o barramento em todo ciclo: no modo transparente o DMA nunca termina.' : '');
+  if (!prog) { $('mOut').innerHTML = ''; return; }
+  const names = { bloco: 'por blocos', roubo: 'cycle stealing', transparente: 'transparente' };
+  const W = Math.max(...R.map(x => x[1].cycles));
+  let h = '<table class="tl"><tr><th class="rl">ciclo</th>' + Array.from({ length: W }, (_, i) => '<th>' + (i + 1) + '</th>').join('') + '</tr>';
+  R.forEach(([m, r]) => {
+    h += '<tr><th class="rl">' + names[m] + ' · barramento</th>' + Array.from({ length: W }, (_, i) => { const o = r.bus[i]; return o == null ? '<td></td>' : '<td class="' + (o === 'C' ? 'C' : o === 'D' ? 'D' : 'i') + '">' + (o === '-' ? '·' : o) + '</td>'; }).join('') + '</tr>';
+    h += '<tr><th class="rl">CPU</th>' + Array.from({ length: W }, (_, i) => { const o = r.cpuOp[i]; return o == null ? '<td></td>' : o === 'x' ? '<td class="x">⏸</td>' : '<td class="i">' + o + '</td>'; }).join('') + '</tr>';
+  });
+  h += '</table><table class="ref" style="margin-top:8px"><thead><tr><th>modo</th><th>DMA termina no ciclo</th><th>CPU parada</th></tr></thead><tbody>' +
+    R.map(([m, r]) => '<tr><td>' + names[m] + '</td><td>' + (r.done ? r.cycles : 'nunca') + '</td><td>' + r.stalls + ' ciclo' + (r.stalls === 1 ? '' : 's') + '</td></tr>').join('') + '</tbody></table>';
+  $('mOut').innerHTML = h;
+}
+$('mProg').value = 'B.BB..B.B.'; $('mN').value = 4;
+['mProg', 'mN'].forEach(id => $(id).addEventListener('input', renderModes));
+renderModes();
+
+/* theme */
+$('themeBtn').addEventListener('click', () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = dark ? 'light' : 'dark';
+  root.setAttribute('data-theme', t);
+  try { localStorage.setItem('arqp3es-theme', t); } catch (e) {}
+});
+
+let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { renderBlk(); renderSync(); }, 120); });
+
+window.ES = { busBlock, syncRead, asyncRead, cpuLoad, dmaModes, parseNum };
+})();
+</script>
+</body>
+</html>
