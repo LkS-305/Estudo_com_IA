@@ -19,6 +19,7 @@ Estudo_com_IA/
 │   │   └── arquitetura_notebook_p2.html
 │   ├── P3/
 │   │   ├── arquitetura_notebook_p3.html
+│   │   ├── arquitetura_notebook_p3_exercicios.html
 │   │   ├── divisao_de_bits.html
 │   │   └── entrada_saida_visual.html
 │   └── Tarefa_Paralelismo/
@@ -53,6 +54,10 @@ como o endereço se divide em tag, índice e offsets (e em VPN, PPN e offset na 
 cada campo e onde o acesso cai na cache, com os exemplos dos slides. `entrada_saida_visual.html` faz o mesmo
 para E/S: as peças do sistema, um bloco ciclo a ciclo no barramento, síncrono × assíncrono e o handshake sinal
 por sinal, arbitração, o tempo da CPU em polling, interrupção e DMA, e o controlador DMA passo a passo.
+`arquitetura_notebook_p3_exercicios.html` traz as listas dos caps. 5 e 6 resolvidas passo a passo (enunciado,
+o que a questão testa, cada conta explicada, erros comuns e o simulador com os números da questão), mais os
+exemplos dos slides que as listas não repetem. Os quatro arquivos da P3 se ligam por caminhos relativos:
+mantenha-os juntos na pasta `P3/`.
 O paralelismo (cap. 7) não cai na P3: virou uma tarefa à parte, em `Tarefa_Paralelismo/`. Mantenha `P3/` e
 `Tarefa_Paralelismo/` lado a lado para o link entre os dois cadernos funcionar.
 

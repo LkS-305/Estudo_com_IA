@@ -425,6 +425,18 @@ svg.dp .vt{font-size:10px;fill:var(--accent);font-weight:600}
   .outline li{grid-template-columns:1fr;gap:2px}
 }
 @media (prefers-reduced-motion: reduce){ .side{transition:none} }
+/* ---------- hide / show the sidebar (desktop; phones keep the drawer) ----------
+   #sideBtn sits at the left edge of the top bar, so it is the screen's top-left corner when the sidebar
+   is hidden. The state is remembered per notebook (localStorage "<key>-side"). */
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px, var(--pad-x, 56px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-width:900px){ .side-btn{display:none} }
 </style>
 
 <style>
@@ -526,18 +538,27 @@ p,li{max-width:var(--measure)}
   main,.topbar{padding-left:16px;padding-right:16px}
   main{padding-left:18px;padding-right:18px}
 }
+/* the four P3 files, side by side (relative links, same folder) */
+.sibs{display:flex;flex-wrap:wrap;gap:4px}
+.sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--rule);border-radius:99px}
+.sibs a:hover{color:var(--ink);border-color:var(--rule-strong)}
+.sibs a[aria-current]{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:600}
+/* room for the sidebar button (#sideBtn) at the left edge of the top bar */
+@media (min-width:901px){ .topbar{padding-left:max(56px,var(--gut),calc((100% - var(--pw)) / 2))} }
 </style>
 
-<script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('arqp3-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR'})();</script>
+<script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('arqp3-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR';try{if(JSON.parse(localStorage.getItem('arqp3-side'))==='hidden')document.documentElement.setAttribute('data-side','hidden')}catch(e){}})();</script>
 <div class="app">
 <aside class="side" id="side">
   <div class="brand">Arquitetura/P3/<strong>Arquitetura · P3 · Memória e E/S</strong></div>
+  <nav class="sibs" aria-label="Cadernos da P3"><a href="arquitetura_notebook_p3.html" aria-current="page">Teoria</a><a href="arquitetura_notebook_p3_exercicios.html">Exercícios</a><a href="divisao_de_bits.html">Bits do endereço</a><a href="entrada_saida_visual.html">E/S visual</a></nav>
   <input class="search" id="search" type="search" placeholder="Buscar no caderno" aria-label="Buscar no caderno">
   <div class="search-count" id="searchCount"></div>
   <nav class="tree" id="tree" aria-label="Sumário"></nav>
 </aside>
 <div class="col">
 <header class="topbar">
+  <button class="btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
   <button class="btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
   <div class="crumb" id="crumb"></div>
   <button class="btn theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐</button>
@@ -553,6 +574,7 @@ p,li{max-width:var(--measure)}
   <div class="note warn"><b class="t">A prova segue os slides, não o livro</b><p>O professor enfatizou que a P3 cobra o que está nos slides e do jeito que os slides resolvem. Por isso o eixo deste caderno são os <a href="#start--exemplos">exemplos dos slides</a>: cada um resolvido passo a passo e carregado num widget. O que vem só do livro continua aqui, mas em caixas tracejadas marcadas <b>fora dos slides</b>: leia depois, se sobrar tempo.</p></div>
   <div class="note"><b class="t">Paralelismo não cai na P3</b><p>O cap. 7 dos slides (multicores, multiprocessadores e clusters) virou uma tarefa à parte. O estudo está no caderno <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">Estudo dirigido: paralelismo</a>, na pasta <code>Tarefa_Paralelismo/</code>. A coerência de cache continua aqui porque está nos slides do cap. 5 (lâminas 83–90).</p></div>
   <p>O que a P3 anterior cobrou é quase tudo conta e desenho: rastrear uma cache, calcular CPI com L2, calcular a latência de uma transferência DMA e desenhar o DMA e a memória virtual. Cada um desses procedimentos tem um widget no ponto do capítulo onde o assunto é ensinado, já carregado com os números da prova.</p>
+  <div class="note"><b class="t">Exercícios em caderno separado</b><p>As duas listas (caps. 5 e 6) estão resolvidas passo a passo no <a href="arquitetura_notebook_p3_exercicios.html">caderno de exercícios</a>, nesta mesma pasta. Este caderno fica com a teoria, os exemplos dos slides, a P3 anterior e as fórmulas. Os botões no alto da barra lateral levam de um arquivo a outro.</p></div>
 
   <section class="sub" id="start--legenda" data-nav="Como ler">
     <div class="sub-head"><h2>Como ler</h2></div>
@@ -625,6 +647,7 @@ p,li{max-width:var(--measure)}
       <li><a href="#es--sinc">Barramento síncrono × assíncrono</a>, o <a href="#es--handshake">handshake de 7 passos</a> e os <a href="#es--blocos">exemplos 1 e 2 de blocos</a>. Para enxergar as peças e o tempo, use a <a href="entrada_saida_visual.html">página visual de E/S</a>.</li>
       <li><a href="#es--polling">Polling</a>, <a href="#es--int">interrupção</a>, <a href="#es--dma">DMA</a>, os <a href="#es--modos">3 modos do DMA</a> e a <a href="#es--dmaconta">conta da Q2</a>. Desenhe o controlador e o diagrama de tempo da <a href="#p3ant--q1">Q1</a> no papel.</li>
       <li>A tabela de <a href="#start--exemplos">exemplos dos slides</a> inteira, no papel, sem olhar as respostas. Na dúvida sobre uma conta, a página de <a href="#formulas">todas as fórmulas</a> diz o que é cada valor.</li>
+      <li>As listas no <a href="arquitetura_notebook_p3_exercicios.html">caderno de exercícios</a>: tente cada questão antes de abrir o passo a passo.</li>
       <li>A <a href="#p3ant">P3 anterior</a> inteira, de novo, sem abrir as resoluções; depois os <a href="#p3ant--teoria">treinos dissertativos</a>.</li>
     </ol>
   </section>
@@ -654,12 +677,13 @@ p,li{max-width:var(--measure)}
 
   <section class="sub" id="start--correcoes" data-nav="Correções nas fontes">
     <div class="sub-head"><h2>Correções nas fontes</h2></div>
-    <p>Todo exemplo dos slides, das duas listas e da prova foi refeito à mão e por script (os mesmos motores que rodam os widgets; 124.729 verificações). O que não fecha:</p>
+    <p>Todo exemplo dos slides, das duas listas e da prova foi refeito à mão e por script (os mesmos motores que rodam os widgets; 124.738 verificações). O que não fecha:</p>
     <div class="tbl"><table>
       <thead><tr><th>Arquivo · lugar</th><th>O que está escrito</th><th>O certo</th></tr></thead>
       <tbody>
         <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Exercício 1</td><td>0x000012B4 cai na <b>linha 171</b> (índice <code>00 1010 1011</code>)</td><td>Os bits [13:4] de 0x12B4 são <code>01 0010 1011</code> = 0x12B = <b>linha 299</b>. Tag 0, palavra 1 estão certos. <a href="#" data-load="addrTool:l5e1">conferir</a></td></tr>
         <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Ex. 4 · slides 16–17</td><td>"endereço 1200 (palavra da MP)" → bloco 300, linha 44; e ao lado a divisão 22/6/2/2 bits</td><td>A conta 300 mod 64 = 44 está certa <b>se 1200 for endereço de palavra</b>, que é a leitura dos slides. A divisão 22/6/2/2 é de endereço de byte, então o slide mistura as duas convenções. Na prova, siga o slide (palavra) e diga que está usando endereço de palavra. <a href="#mem--endereco">ver</a></td></tr>
+        <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Ex. 2</td><td>o miss do 18 é “de conflito”</td><td>É o primeiro acesso ao 18: pelos 3 Cs é <b>compulsório</b>, mesmo expulsando o 26. <a href="arquitetura_notebook_p3_exercicios.html#l5--e2">ver</a></td></tr>
         <tr><td>Os <code>_exercicios.md</code></td><td>"Slides 49 a 51 do Capítulo 6"…</td><td>Os números de slide citados nas listas <b>não batem com os PDFs</b> (o cap. 6 tem 43 lâminas). Este caderno usa a numeração dos PDFs; cada exercício abaixo diz a lâmina real.</td></tr>
         <tr><td>Slides cap. 6 · sl. 39 · <a href="#f-ex6">lista 6 ex. 6</a></td><td>fração da CPU = 1,5 × 10⁻³ = 0,2%</td><td>1,5 × 10⁻³ = <b>0,15%</b>; o slide arredondou. A lista diz "0,15% a 0,2%", o que está certo.</td></tr>
       </tbody>
@@ -680,7 +704,8 @@ p,li{max-width:var(--measure)}
 <span class="d">│   │   ├──</span> <a href="#f-res6">capitulo6_resumo.md</a> · <a href="#f-ex6">capitulo6_exercicios.md</a>
 <span class="d">│   │   ├──</span> capitulo7_resumo.md · capitulo7_exercicios.md       <span class="d">não cai na P3</span>
 <span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
-<span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno</span>
+<span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno (teoria)</span>
+<span class="d">│   ├──</span> <a href="arquitetura_notebook_p3_exercicios.html">arquitetura_notebook_p3_exercicios.html</a>          <span class="d">as listas dos caps. 5 e 6, passo a passo</span>
 <span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade e a divisão do endereço, visual</span>
 <span class="d">│   └──</span> <a href="entrada_saida_visual.html">entrada_saida_visual.html</a>                        <span class="d">barramento, handshake, arbitração, polling, interrupção e DMA, visual</span>
 <span class="d">└──</span> Tarefa_Paralelismo/
@@ -935,38 +960,20 @@ p,li{max-width:var(--measure)}
   </section>
 
   <section class="sub" id="mem--ex" data-nav="Exercícios">
-    <div class="sub-head"><h2>Exercícios</h2><span class="chip ext">tem extra do livro</span></div>
-    <p>Da <a href="#f-ex5">lista do cap. 5</a> (com a correção do Ex. 1) e dos exemplos dos slides. O exercício 5.4 e o fim do 5.6 vêm do livro e estão marcados. Resolva no papel antes de abrir.</p>
-    <details class="sol"><summary><span class="q">5.1</span> Cache direta de 16 KB, blocos de 4 palavras, endereço de byte de 32 bits: campos, e onde cai 0x000012B4?</summary><div class="body">
-      <p class="solsrc">lista 5, Ex. 1 · <a href="#" data-load="addrTool:l5e1">abrir no divisor</a></p>
-      <p>Bloco = 16 bytes; 16 KB / 16 = 1024 linhas. Byte 2 bits, palavra 2, índice 10, tag 32 − 14 = 18.</p>
-      <p>0x12B4 = <code>0000 0000 0000 0000 0001 0010 1011 0100</code>. Bits [1:0] = 00, [3:2] = 01 (palavra 1), [13:4] = <code>01 0010 1011</code> = <b>299</b>, tag = 0. A lista diz linha 171: errado.</p></div></details>
-    <details class="sol"><summary><span class="q">5.2</span> Mesma sequência dos slides 9–14 numa cache direta de 4 blocos de 2 palavras. Quantos hits?</summary><div class="body">
-      <p>Blocos: 22→11, 26→13, 22→11, 26→13, 16→8, 3→1, 16→8, 18→9. Linhas (mod 4): 3, 1, 3, 1, 0, 1, 0, 1. Hits: 22 (2º), 26 (2º), 16 (2º) = <b>3</b>. O 3 expulsa o 26 da linha 1, e o 18 (bloco 9) expulsa o 3. Confira no simulador com 4 blocos, 1 via, 2 palavras/bloco.</p></div></details>
-    <details class="sol"><summary><span class="q">5.3</span> 0, 8, 0, 6, 8 em direta, 2-way e totalmente associativa (4 blocos, LRU), com os 3 Cs.</summary><div class="body">
-      <p class="solsrc">slides 41–44 · lista 5, Ex. 3 e 10</p>
-      <p>Direta: 0 hits (0 e 8 compulsórios, 0 conflito, 6 compulsório, 8 conflito). 2-way: 1 hit (o 0); o 6 expulsa o 8 (LRU) e o 8 expulsa o 0. Totalmente associativa: 2 hits. Os misses de conflito somem com mais associatividade.</p></div></details>
-    <details class="sol"><summary><span class="q">5.4</span> <span class="chip ext">fora dos slides</span> Livro ex. 5.2.1–5.2.2: 3, 180, 43, 2, 191, 88, 190, 14, 181, 44, 186, 253 (endereços de palavra) em cache direta de 16 blocos de 1 palavra, e de 8 blocos de 2 palavras.</summary><div class="body">
-      <p class="solsrc">livro p. 484 · <a href="#" data-load="simTool:b52">16×1</a> · <a href="#" data-load="simTool:b52b">8×2</a></p>
-      <p>16×1: linhas 3, 4, 11, 2, 15, 8, 14, 14, 5, 12, 10, 13: <b>nenhum hit</b> (190 e 14 caem ambos na linha 14, mas são blocos diferentes). 8×2: blocos 1, 90, 21, 1, 95, 44, 95, 7, 90, 22, 93, 126; hits no 2 (bloco 1), no 190 (bloco 95) e no 181 (bloco 90): <b>3 hits</b>.</p></div></details>
-    <details class="sol"><summary><span class="q">5.5</span> Penalty e banda para bloco de 4 palavras com 1 + 15 + 1 ciclos: DRAM de 1 palavra, de 4 palavras e entrelaçada.</summary><div class="body">
-      <p class="solsrc">slides 26–32 · lista 5, Ex. 5 · <a href="#" data-load="dramTool:sl27">abrir</a></p>
-      <p>65 ciclos (0,25 B/ciclo), 17 (0,94), 20 (0,8).</p></div></details>
-    <details class="sol"><summary><span class="q">5.6</span> I-miss 2%, D-miss 4%, penalty 100, CPI base 2, 36% loads/stores: CPI real?</summary><div class="body">
-      <p class="solsrc">slides 35–36 · lista 5, Ex. 6</p>
-      <p>2 + 0,02×100 + 0,36×0,04×100 = 2 + 2 + 1,44 = <b>5,44</b>; a CPU ideal é 2,72× mais rápida.</p><div class="note ext"><b class="t">Fora dos slides · livro p. 401</b><p>O livro continua: se o pipeline melhorar e o CPI base cair de 2 para 1 com a mesma memória, o CPI vira 1 + 3,44 = 4,44, a cache perfeita passa a ser 4,44× mais rápida, e a fração do tempo em stall sobe de 3,44/5,44 = 63% para 3,44/4,44 = 77%. E se o clock dobrasse com a memória igual? A penalty vira 200 ciclos: CPI = 2 + 4 + 2,88 = 8,88 ciclos curtos = 4,44 ciclos antigos: ganho de só 5,44/4,44 = 1,23×.</p></div></div></details>
-    <details class="sol"><summary><span class="q">5.7</span> L1 + L2: 4 GHz, CPI 1, miss L1 2%, memória 100 ns, L2 5 ns, global 0,5%.</summary><div class="body">
-      <p class="solsrc">slides 49–53 · lista 5, Ex. 7 · <a href="#" data-load="cpiTool:sl53">abrir</a></p>
-      <p>Só L1: 1 + 0,02×400 = 9. Com L2: 1 + 0,02×20 + 0,005×400 = 3,4. Ganho 9/3,4 = 2,6.</p></div></details>
-    <details class="sol"><summary><span class="q">5.8</span> Virtual 32 bits, físico 30 bits (1 GB), página 4 KB: offset, VPN, PPN e nº de PTEs. Quanto ocupa a tabela com PTEs de 4 bytes?</summary><div class="body">
-      <p class="solsrc">lista 5, Ex. 8 · <a href="#" data-load="vmTool:l5e8">abrir</a></p>
-      <p>12, 20, 18, 2²⁰ PTEs. Tabela = 2²⁰ × 4 B = 4 MiB por processo.</p><div class="note ext"><b class="t">Fora dos slides · livro p. 436</b><p>Por esse tamanho existem tabelas de páginas em vários níveis.</p></div></div></details>
-    <details class="sol"><summary><span class="q">5.9</span> Possível ou impossível: cache hit, TLB hit, page table miss? E cache miss, TLB hit, page table hit?</summary><div class="body">
-      <p class="solsrc">slide 70 · lista 5, Ex. 9</p>
-      <p>Impossível: com a página fora da memória não há tradução na TLB nem dado na cache. A segunda é possível: tradução na TLB, bloco ainda não está na cache.</p></div></details>
-    <details class="sol"><summary><span class="q">5.10</span> Com write-through, CPI base 1, 10% de stores e 100 ciclos por escrita na memória, qual o CPI? O que o write buffer muda?</summary><div class="body">
-      <p class="solsrc">slide 20</p>
-      <p>1 + 0,1×100 = <b>11</b>. Com o buffer, a CPU deposita o dado e continua; só para se o buffer encher, isto é, se as escritas chegarem mais rápido do que a memória as absorve.</p></div></details>
+    <div class="sub-head"><h2>Exercícios</h2></div>
+    <div class="note"><b class="t">Estão no caderno de exercícios</b><p>A lista do cap. 5 inteira, resolvida passo a passo, com o porquê de cada conta, os erros comuns e o simulador aberto nos números de cada questão, está no <a href="arquitetura_notebook_p3_exercicios.html#l5">caderno de exercícios</a> (mesma pasta). Os exemplos dos slides que a lista não repete, como o write-through do slide 20 e o FastMATH, estão nos <a href="arquitetura_notebook_p3_exercicios.html#extra">extras</a>.</p></div>
+    <ul class="outline">
+      <li><b>Ex. 1</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e1">divisão do endereço, 0x12B4 (linha 299)</a></span></li>
+      <li><b>Ex. 2</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e2">rastreio 22 26 22 26 16 3 16 18</a></span></li>
+      <li><b>Ex. 3</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e3">0 8 0 6 8: direta, 2-way, totalmente associativa</a></span></li>
+      <li><b>Ex. 4</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e4">para qual linha vai o 1200</a></span></li>
+      <li><b>Ex. 5</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e5">DRAM: 65, 17 e 20 ciclos</a></span></li>
+      <li><b>Ex. 6</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e6">CPI real 5,44</a></span></li>
+      <li><b>Ex. 7</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e7">L1 + L2: CPI 9 → 3,4</a></span></li>
+      <li><b>Ex. 8</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e8">offset, VPN, PPN e PTEs</a></span></li>
+      <li><b>Ex. 9</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e9">TLB, tabela e cache: possível?</a></span></li>
+      <li><b>Ex. 10</b><span><a href="arquitetura_notebook_p3_exercicios.html#l5--e10">os 3 Cs</a></span></li>
+    </ul>
   </section>
 </section>
 
@@ -1148,30 +1155,19 @@ p,li{max-width:var(--measure)}
 
   <section class="sub" id="es--ex" data-nav="Exercícios">
     <div class="sub-head"><h2>Exercícios</h2></div>
-    <details class="sol"><summary><span class="q">6.1</span> Síncrono de 50 ns × assíncrono com handshake de 40 ns, memória de 200 ns, 1 palavra de 4 bytes.</summary><div class="body">
-      <p class="solsrc">slides 12–14 · lista 6, Ex. 1 · <a href="#" data-load="busTool:sl13">abrir</a></p>
-      <p>300 ns e 13,3 MB/s × 360 ns e 11,1 MB/s. E se a memória fosse de 100 ns? Síncrono 200 ns (20 MB/s); assíncrono 40 + max(120, 100) + 120 = 280 ns (14,3 MB/s): agora o handshake domina os passos 2–4.</p></div></details>
-    <details class="sol"><summary><span class="q">6.2</span> Exemplo 1: 256 palavras em blocos de 4, 200 MHz, 64 bits, 200 ns, 2 ciclos de intervalo.</summary><div class="body">
-      <p class="solsrc">slides 16–17 · lista 6, Ex. 2 · <a href="#" data-load="busBlockTool:ex1">abrir</a></p>
-      <p>45 ciclos por bloco, 2880 ciclos, 14,4 µs, 4,44 M transações/s, 71,11 MB/s.</p></div></details>
-    <details class="sol"><summary><span class="q">6.3</span> Exemplo 2: blocos de 16 palavras, 200 ns para as 4 primeiras, 20 ns para cada 4 seguintes, com sobreposição.</summary><div class="body">
-      <p class="solsrc">slides 18–19 · lista 6, Ex. 3 · <a href="#" data-load="busBlockTool:ex2">abrir</a></p>
-      <p>57 ciclos por bloco, 912 ciclos, 4,56 µs, 3,51 M transações/s, 224,56 MB/s (3,16× o exemplo 1). Sem a sobreposição seria 1 + 40 + 4×4 + 3×4 = 69 ciclos por bloco.</p></div></details>
-    <details class="sol"><summary><span class="q">6.4</span> Polling a 400 ciclos, 500 MHz: mouse (30/s), floppy (50 KB/s, 2 B), disco (4 MB/s, 16 B).</summary><div class="body">
-      <p class="solsrc">slides 29–32 · lista 6, Ex. 4 · <a href="#" data-load="ioTool:mouse">mouse</a> · <a href="#" data-load="ioTool:floppy">floppy</a> · <a href="#" data-load="ioTool:hd">disco</a></p>
-      <p>0,002%, 2%, 20%.</p></div></details>
-    <details class="sol"><summary><span class="q">6.5</span> O mesmo disco por interrupção (500 ciclos), ativo 5% do tempo.</summary><div class="body">
-      <p class="solsrc">slides 34–35 · lista 6, Ex. 5 · <a href="#" data-load="ioTool:int">abrir</a></p>
-      <p>25% enquanto transfere, 1,25% na média.</p></div></details>
-    <details class="sol"><summary><span class="q">6.6</span> DMA: setup 1000, interrupção 500, transferências de 8 KB a 4 MB/s, 100% do tempo.</summary><div class="body">
-      <p class="solsrc">slides 38–39 · lista 6, Ex. 6 · <a href="#" data-load="ioTool:dma">abrir</a></p>
-      <p>1500 ciclos a cada 2 ms = 750 K ciclos/s = 0,15% de 500 MHz. Com 8 KB = 8192 B, a transferência leva 2,048 ms e dá 0,146%.</p></div></details>
-    <details class="sol"><summary><span class="q">6.7</span> Explique os três modos de DMA e diga qual deixa a CPU mais livre e qual termina a transferência mais rápido.</summary><div class="body">
-      <p class="solsrc">slide 37 · <a href="#es--modos">modos</a></p>
-      <p>Bloco: o DMA segura o barramento até o fim; é o mais rápido para o DMA e o que mais atrapalha a CPU. Cycle stealing: um ciclo por palavra, devolvendo o barramento; a CPU perde no máximo um ciclo por palavra. Transparente: só ciclos que a CPU não usa; a CPU nunca espera, mas a transferência pode demorar.</p></div></details>
-    <details class="sol"><summary><span class="q">6.8</span> Por que daisy chain não é justo? Qual esquema o PCI usa?</summary><div class="body">
-      <p class="solsrc">slides 21–22 · lista 6, Ex. 8</p>
-      <p>O grant passa primeiro pelos dispositivos de prioridade alta; se eles pedem sempre, o grant nunca chega ao último. O PCI usa arbitração centralizada paralela: request/grant separados por dispositivo e um árbitro central.</p></div></details>
+    <div class="note"><b class="t">Estão no caderno de exercícios</b><p>A lista do cap. 6 inteira, resolvida passo a passo, está no <a href="arquitetura_notebook_p3_exercicios.html#l6">caderno de exercícios</a> (mesma pasta), com as variações que a prova costuma fazer (memória de 100 ns, blocos sem sobreposição, 8 KB = 8192 B) e os <a href="arquitetura_notebook_p3_exercicios.html#extra--modos">três modos do DMA</a>. A conta de latência de um DMA inteiro, a da Q2, continua aqui na <a href="#es--dmaconta">calculadora de DMA</a>.</p></div>
+    <ul class="outline">
+      <li><b>Ex. 1</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e1">síncrono 300 ns × assíncrono 360 ns</a></span></li>
+      <li><b>Ex. 2</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e2">blocos de 4 palavras: 45 ciclos, 71,11 MB/s</a></span></li>
+      <li><b>Ex. 3</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e3">blocos de 16 palavras: 57 ciclos, 224,56 MB/s</a></span></li>
+      <li><b>Ex. 4</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e4">polling: 0,002%, 2%, 20%</a></span></li>
+      <li><b>Ex. 5</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e5">interrupção: 25% e 1,25%</a></span></li>
+      <li><b>Ex. 6</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e6">DMA: 0,15%</a></span></li>
+      <li><b>Ex. 7</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e7">DMA e coerência com a cache</a></span></li>
+      <li><b>Ex. 8</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e8">arbitração do barramento</a></span></li>
+      <li><b>Ex. 9</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e9">DMA e memória virtual</a></span></li>
+      <li><b>Ex. 10</b><span><a href="arquitetura_notebook_p3_exercicios.html#l6--e10">latência × throughput</a></span></li>
+    </ul>
   </section>
 </section>
 
@@ -1655,7 +1651,7 @@ p,li{max-width:var(--measure)}
     <div class="sub-head"><h2>O que tem dentro</h2></div>
     <ul class="outline">
       <li><b>Ex. 1</b><span>divisão do endereço, 0x12B4. <b>Resposta errada</b> (linha 299, não 171). → <a href="#mem--endereco">Endereço</a></span></li>
-      <li><b>Ex. 2</b><span>22 26 22 26 16 3 16 18 (slides 9–14). Certo. → <a href="#mem--exemplo">Exemplo</a></span></li>
+      <li><b>Ex. 2</b><span>22 26 22 26 16 3 16 18 (slides 9–14). Contas certas; o tipo do último miss, não. → <a href="#mem--exemplo">Exemplo</a></span></li>
       <li><b>Ex. 3</b><span>0 8 0 6 8 em três organizações (slides 41–44). Certo. → <a href="#mem--assoc">Associatividade</a></span></li>
       <li><b>Ex. 4</b><span>palavra 1200 → linha 44 (slides 16–17). Certo como endereço de palavra. → <a href="#mem--endereco">Endereço</a></span></li>
       <li><b>Ex. 5</b><span>DRAM 65/17/20. Certo. → <a href="#mem--dram">DRAM</a></span></li>
@@ -1668,8 +1664,8 @@ p,li{max-width:var(--measure)}
   </section>
   <section class="sub" id="f-ex5--uso" data-nav="Como usar">
     <div class="sub-head"><h2>Como usar</h2></div>
-    <p>Faça cada um no papel e confira no widget indicado. Os exercícios do <a href="#mem--ex">fim do capítulo</a> no caderno trazem estes e mais dois do livro.</p>
-    <div class="note bad"><b class="t">Problemas</b><p>Ex. 1: os bits [13:4] de 0x12B4 são 0x12B = 299; a lista escreve 0x0AB = 171. Ex. 4: a divisão 22/6/2/2 é para endereço de byte, mas a conta usa 1200 como endereço de palavra. Os números de slide citados ("Slide 7", "Slides 16 e 17", "Slides 22 a 24"…) não correspondem ao PDF: o caderno usa a numeração real.</p></div>
+    <p>Faça cada um no papel e confira no widget indicado. Todos estão resolvidos passo a passo no <a href="arquitetura_notebook_p3_exercicios.html#l5">caderno de exercícios</a>, mais os extras dos slides e um do livro.</p>
+    <div class="note bad"><b class="t">Problemas</b><p>Ex. 1: os bits [13:4] de 0x12B4 são 0x12B = 299; a lista escreve 0x0AB = 171. Ex. 2: chama de conflito o miss do 18, que é compulsório (primeiro acesso). Ex. 4: a divisão 22/6/2/2 é para endereço de byte, mas a conta usa 1200 como endereço de palavra. Os números de slide citados ("Slide 7", "Slides 16 e 17", "Slides 22 a 24"…) não correspondem ao PDF: o caderno usa a numeração real.</p></div>
   </section>
 </section>
 
@@ -1713,7 +1709,7 @@ p,li{max-width:var(--measure)}
   </section>
   <section class="sub" id="f-ex6--uso" data-nav="Como usar">
     <div class="sub-head"><h2>Como usar</h2></div>
-    <p>Refaça os Ex. 1–6 nas calculadoras do capítulo. A lista <b>não tem</b> nenhum exercício como a Q2 da P3 (DMA com barramento e memória juntos): para isso use a <a href="#es--dmaconta">calculadora de DMA</a>.</p>
+    <p>Todos estão resolvidos passo a passo no <a href="arquitetura_notebook_p3_exercicios.html#l6">caderno de exercícios</a>; refaça os Ex. 1–6 nas calculadoras de lá. A lista <b>não tem</b> nenhum exercício como a Q2 da P3 (DMA com barramento e memória juntos): para isso use a <a href="#es--dmaconta">calculadora de DMA</a>.</p>
     <div class="note bad"><b class="t">Problemas</b><p>Os números de slide citados ("Slides 49 a 51", "Slides 65 e 66") não existem no PDF de 43 lâminas; o caderno dá a lâmina real em cada seção.</p></div>
   </section>
 </section>
@@ -1748,7 +1744,7 @@ p,li{max-width:var(--measure)}
       <li><b>§5.1–5.4</b><span>p. 374–418: caches, desempenho, associatividade, multinível. → <a href="#mem">cap. 5 dos slides</a></span></li>
       <li><b>§5.7</b><span>p. 427–454: memória virtual e TLB (Fig. 5.32 = combinações). → <a href="#mem--vm">Memória virtual</a></span></li>
       <li><b>§5.8–5.10</b><span>p. 454–470: framework, 3 Cs, FSM, coerência. → <a href="#mem--3c">3 Cs</a>, <a href="#mem--coerencia">coerência</a></span></li>
-      <li><b>exercícios 5.2, 5.7, 5.11, 5.13</b><span>p. 484–493: rastreamento de cache e de TLB, bons para treinar a Q3. → <a href="#mem--ex">exercícios</a></span></li>
+      <li><b>exercícios 5.2, 5.7, 5.11, 5.13</b><span>p. 484–493: rastreamento de cache e de TLB, bons para treinar a Q3. → <a href="arquitetura_notebook_p3_exercicios.html#extra--livro">5.2 resolvido</a></span></li>
     </ul>
   </section>
   <section class="sub" id="f-livro--uso" data-nav="Lacunas">
@@ -2077,6 +2073,17 @@ NB.hooks.push(runSearch);
     const next = cur === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next); store.set('arqp3-theme', next);
   });
+})();
+
+/* desktop: hide / show the sidebar (#sideBtn); remembered per notebook */
+(function(){
+  const b = $('#sideBtn'); if (!b) return;
+  const set = h => { if (h) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+    const t = h ? 'Mostrar a barra lateral' : 'Ocultar a barra lateral';
+    b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!h));
+    store.set('arqp3-side', h ? 'hidden' : 'shown'); };
+  set(store.get('arqp3-side', 'shown') === 'hidden');
+  b.addEventListener('click', () => set(root.getAttribute('data-side') !== 'hidden'));
 })();
 
 $('#menuBtn').addEventListener('click', () => {
@@ -2526,6 +2533,9 @@ const SIM = [
   { id: 'sl9', name: 'Slides 9–14 (direta, 8×1)', src: 'Cap. 5 slides 9–14 · livro p. 386–387',
     cfg: { blocks: 8, ways: 1, wordsPerBlock: 1, policy: 'LRU' }, seq: [22, 26, 22, 26, 16, 3, 16, 18],
     expect: { hits: 3, misses: 5, hm: 'MMHHMMHM' } },
+  { id: 'l5e2b', name: 'Slides 9–14 em 4 blocos de 2 palavras', src: 'variação do exemplo dos slides 9–14',
+    cfg: { blocks: 4, ways: 1, wordsPerBlock: 2, policy: 'LRU' }, seq: [22, 26, 22, 26, 16, 3, 16, 18],
+    expect: { hits: 3, misses: 5, hm: 'MMHHMMHM' } },
   { id: 'sl42', name: 'Slide 42 (direta, 4 blocos)', src: 'Cap. 5 slides 41–42 · livro p. 405',
     cfg: { blocks: 4, ways: 1, wordsPerBlock: 1, policy: 'LRU' }, seq: [0, 8, 0, 6, 8], expect: { hits: 0, hm: 'MMMMM' } },
   { id: 'sl43', name: 'Slide 43 (2-way, LRU)', src: 'Cap. 5 slide 43 · livro p. 405',
@@ -2581,7 +2591,9 @@ const SNOOP = [
 
 const BUS1 = [
   { id: 'sl13', name: 'Slides 12–14', src: 'Cap. 6 slides 12–14', cfg: { clockNs: 50, th: 40, memNs: 200, bytes: 4 },
-    expect: { sync: 300, async: 360 } }
+    expect: { sync: 300, async: 360 } },
+  { id: 'mem100', name: 'Memória de 100 ns', src: 'variação dos slides 12–14', cfg: { clockNs: 50, th: 40, memNs: 100, bytes: 4 },
+    expect: { sync: 200, async: 280 } }
 ];
 
 const BUSBLOCK = [
@@ -2598,7 +2610,8 @@ const IOOV = [
   { id: 'floppy', kind: 'poll', name: 'Polling · floppy', src: 'Cap. 6 slide 31', cfg: { mhz: 500, cycles: 400, bytesPerSec: 50e3, bytesPerPoll: 2 }, expect: { frac: 0.02 } },
   { id: 'hd', kind: 'poll', name: 'Polling · disco', src: 'Cap. 6 slide 32', cfg: { mhz: 500, cycles: 400, bytesPerSec: 4e6, bytesPerPoll: 16 }, expect: { frac: 0.20 } },
   { id: 'int', kind: 'int', name: 'Interrupção · disco 5%', src: 'Cap. 6 slides 34–35', cfg: { mhz: 500, cycles: 500, bytesPerSec: 4e6, bytesPer: 16, active: 0.05 }, expect: { frac: 0.0125, fracActive: 0.25 } },
-  { id: 'dma', kind: 'dma', name: 'DMA · 8 KB', src: 'Cap. 6 slides 38–39', cfg: { mhz: 500, setup: 1000, intr: 500, bytesPerSec: 4e6, xferBytes: 8e3, active: 1 }, expect: { frac: 0.0015 } }
+  { id: 'dma', kind: 'dma', name: 'DMA · 8 KB', src: 'Cap. 6 slides 38–39', cfg: { mhz: 500, setup: 1000, intr: 500, bytesPerSec: 4e6, xferBytes: 8e3, active: 1 }, expect: { frac: 0.0015 } },
+  { id: 'dma8192', kind: 'dma', name: 'DMA · 8192 B', src: 'lista 6, ex. 6 (8 KB = 8192 B)', cfg: { mhz: 500, setup: 1000, intr: 500, bytesPerSec: 4e6, xferBytes: 8192, active: 1 }, expect: { frac: 0.00146484375 } }
 ];
 
 const DMA = [
@@ -3091,7 +3104,7 @@ function snoopWidget(host) {
 function busWidget(host) {
   host.innerHTML = '';
   head(host, 'Leitura de uma palavra · síncrono × assíncrono');
-  const p = LIB.BUS1[0].cfg, f = {};
+  const p = (LIB.BUS1.find(x => x.id === host.dataset.preset) || LIB.BUS1[0]).cfg, f = {};
   const ctl = el('div', 'ctl'); host.appendChild(ctl);
   f.clk = numField(ctl, 'clock síncrono', 'ns/ciclo', p.clockNs, compute);
   f.th = numField(ctl, 'passo do handshake', 'ns', p.th, compute);
@@ -3107,7 +3120,7 @@ function busWidget(host) {
     out.innerHTML = '<div class="two"><div><h4>Síncrono</h4>' + list(s) + readout([['total', n(s.total, 2) + ' ns'], ['banda', n(s.bw, 2) + ' MB/s']]) + '</div><div><h4>Assíncrono</h4>' + list(a) + readout([['total', n(a.total, 2) + ' ns'], ['banda', n(a.bw, 2) + ' MB/s']]) + '</div></div>';
   }
   compute();
-  return { load: () => { const q = LIB.BUS1[0].cfg; f.clk.value = q.clockNs; f.th.value = q.th; f.mem.value = q.memNs; f.bytes.value = q.bytes; compute(); return true; } };
+  return { load: id => { const q = (LIB.BUS1.find(x => x.id === id) || LIB.BUS1[0]).cfg; f.clk.value = q.clockNs; f.th.value = q.th; f.mem.value = q.memNs; f.bytes.value = q.bytes; compute(); return true; } };
 }
 
 /* =====================================================================
