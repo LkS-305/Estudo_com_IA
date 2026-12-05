@@ -6,7 +6,7 @@
 <title>Arquitetura · P3 · E/S visual: barramentos, polling, interrupção e DMA</title>
 <meta name="description" content="Visualização do cap. 6 dos slides: as peças de um sistema de E/S e para que serve cada uma, ciclos e transferências no barramento, síncrono × assíncrono e o handshake, arbitração, polling, interrupção e DMA por dentro.">
 <script>
-  (function () { try { var t = localStorage.getItem('arqp3es-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  (function () { try { var t = localStorage.getItem('arqp3es-theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('arqp3es-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
 </script>
 <style>
 :root{
@@ -43,12 +43,6 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
 a{color:var(--accent)}
 code,.mono{font-family:var(--mono);font-size:.92em}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
-.top-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.top-in .brand{font:600 13px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-.top-in nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
-.top-in nav a{font:500 13px var(--sans);text-decoration:none;color:var(--ink-2);padding:4px 8px;border-radius:6px}
-.top-in nav a:hover{background:var(--surface-2)}
 .iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 10px;font:500 13px var(--sans);cursor:pointer}
 main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
 .eyebrow{font:600 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
@@ -210,23 +204,84 @@ table.ref tr.cur td{background:var(--accent-soft)}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13.5px}
 @media (max-width:760px){
   h1{font-size:24px} .lead{font-size:16px}
-  header.top{position:static}
-  .top-in nav{margin-left:0}
   .dmabox{grid-template-columns:1fr 1fr}
   .cmpbar{grid-template-columns:120px 1fr 70px}
   .lane .ln,.axis .ln{width:72px;font-size:11px}
 }
+
+/* ---------- layout: sidebar + slim top bar, the same as the P3 notebooks ---------- */
+:root{--side-w:272px}
+@media (min-width:1500px){ :root{--side-w:292px} }
+@media (min-width:1800px){ :root{--side-w:316px} }
+@media (min-width:901px) and (max-width:1279px){ :root{--side-w:240px} }
+html{scroll-padding-top:58px}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--surface-2);border-right:1px solid var(--rule);padding:20px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.side .brand{font:13px var(--mono);color:var(--muted);letter-spacing:.02em}
+.side .brand strong{display:block;font:650 20px/1.2 var(--sans);color:var(--ink);margin-top:2px}
+.sibs{display:flex;flex-wrap:wrap;gap:4px}
+.sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--rule);border-radius:99px}
+.sibs a:hover{color:var(--ink);border-color:var(--rule-strong)}
+.sibs a[aria-current]{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:600}
+.toc-h{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
+.toc{display:flex;flex-direction:column;gap:1px}
+.toc a{display:block;text-decoration:none;color:var(--ink-2);font-size:14.5px;line-height:1.35;padding:6px 10px;border-radius:6px;border-left:2px solid transparent}
+.toc a:hover{background:var(--surface)}
+.toc a[aria-current]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.side-links{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--rule)}
+.side-links a{font-size:13.5px;text-decoration:none}
+.side-links a:hover{text-decoration:underline}
+.col{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:9px 20px 9px 56px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.topbar .crumb{font:13px var(--mono);color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .crumb b{color:var(--ink)}
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+#menuBtn{display:none}
+@media (min-width:901px){
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-height:760px) and (min-width:901px){ .side{gap:10px;padding-top:14px} .toc a{padding:5px 10px} }
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side-btn{display:none}
+  #menuBtn{display:inline-flex}
+  .topbar{padding:9px 14px}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 0 100vmax transparent}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+}
+@media (prefers-reduced-motion: reduce){ .side{transition:none} }
+@media (min-width:901px){ .topbar{padding-left:max(56px,calc((100% - 1080px) / 2 + 20px));padding-right:max(20px,calc((100% - 1080px) / 2 + 20px))} }
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in">
-  <span class="brand">Arquitetura · P3</span>
-  <nav>
-    <a href="#pecas">Peças</a><a href="#unidades">Ciclo → transação</a><a href="#sinc">Síncrono × assíncrono</a><a href="#arb">Arbitração</a><a href="#cpu">Polling · int. · DMA</a><a href="#dma">DMA por dentro</a>
-    <a href="arquitetura_notebook_p3.html#es">↩ teoria</a><a href="arquitetura_notebook_p3_exercicios.html#l6">exercícios</a><a href="divisao_de_bits.html">bits do endereço</a>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand">Arquitetura/P3/<strong>E/S visual</strong></div>
+  <nav class="sibs" aria-label="Cadernos da P3"><a href="arquitetura_notebook_p3.html">Teoria</a><a href="arquitetura_notebook_p3_exercicios.html">Exercícios</a><a href="divisao_de_bits.html">Bits do endereço</a><a href="entrada_saida_visual.html" aria-current="page">E/S visual</a></nav>
+  <p class="toc-h">Nesta página</p>
+  <nav class="toc" id="toc" aria-label="Nesta página">
+    <a href="#pecas">As peças</a>
+    <a href="#unidades">Ciclo → transação</a>
+    <a href="#sinc">Síncrono × assíncrono</a>
+    <a href="#arb">Arbitração</a>
+    <a href="#cpu">Polling, interrupção e DMA</a>
+    <a href="#dma">O DMA por dentro</a>
   </nav>
+  <div class="side-links">
+    <a href="arquitetura_notebook_p3.html#es">Teoria: armazenamento e E/S</a>
+    <a href="arquitetura_notebook_p3_exercicios.html#l6">Exercícios: lista do cap. 6</a>
+  </div>
+</aside>
+<div class="col">
+<header class="topbar">
+  <button class="iconbtn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
+  <button class="iconbtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
+  <div class="crumb" id="crumb">Arquitetura · P3 / <b>E/S visual</b></div>
   <button class="iconbtn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
-</div></header>
+</header>
 
 <main>
   <p class="eyebrow">Armazenamento e E/S · cap. 6 dos slides</p>
@@ -482,6 +537,8 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 </main>
 
 <footer>Feito a partir dos slides do cap. 6 e da P3 anterior. As fórmulas são as mesmas do <a href="arquitetura_notebook_p3.html#es">caderno da P3</a>; as listas resolvidas passo a passo estão no <a href="arquitetura_notebook_p3_exercicios.html#l6">caderno de exercícios</a>.</footer>
+</div>
+</div>
 
 <script>
 (function () {
@@ -922,6 +979,35 @@ $('themeBtn').addEventListener('click', () => {
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { renderBlk(); renderSync(); }, 120); });
 
 window.ES = { busBlock, syncRead, asyncRead, cpuLoad, dmaModes, parseNum };
+})();
+</script>
+<script>
+/* sidebar: hide/show on desktop (remembered), drawer on phones, and the section being read marked in the contents */
+(function () {
+  const root = document.documentElement, side = document.getElementById('side');
+  const sb = document.getElementById('sideBtn'), mb = document.getElementById('menuBtn');
+  function setSide(h) {
+    if (h) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+    const t = h ? 'Mostrar a barra lateral' : 'Ocultar a barra lateral';
+    sb.title = t; sb.setAttribute('aria-label', t); sb.setAttribute('aria-expanded', String(!h));
+    try { localStorage.setItem('arqp3es-side', h ? 'hidden' : 'shown'); } catch (e) {}
+  }
+  setSide(root.getAttribute('data-side') === 'hidden');
+  sb.addEventListener('click', () => setSide(root.getAttribute('data-side') !== 'hidden'));
+  mb.addEventListener('click', () => mb.setAttribute('aria-expanded', String(side.classList.toggle('open'))));
+  document.addEventListener('click', e => {
+    if (!side.classList.contains('open')) return;
+    if (e.target.closest('.toc a') || (!e.target.closest('#side') && !e.target.closest('#menuBtn'))) { side.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }
+  });
+  const links = [].slice.call(document.querySelectorAll('#toc a'));
+  const targets = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  function mark() {
+    let k = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 120) k = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = targets.length - 1;
+    links.forEach((a, i) => { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
 })();
 </script>
 </body>
