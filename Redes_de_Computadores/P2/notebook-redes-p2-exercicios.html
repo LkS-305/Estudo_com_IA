@@ -495,6 +495,9 @@ i.tp-pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-rig
 /* widgets largos (figuras e tabelas da P1) rolam dentro do quadro em telas estreitas */
 .tool{max-width:100%;overflow-x:auto}
 .topo{max-width:100%;overflow-x:auto}
+.dn-zone{display:block;margin:6px 0}
+.dn-zone textarea{width:100%;font:13px var(--mono);line-height:1.45}
+.trace tr.dim td{color:var(--muted)}
 </style>
 
 <script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('redesp2ex-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR'})();</script>
@@ -1923,6 +1926,166 @@ NB.route = route;
 
   root.L3 = { fragment, traceroute, nat, wildcard, fhrp, glbp };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.L3;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<script>
+/* DNS: leitura de um arquivo de zona no formato do BIND, consulta (nome + tipo, seguindo CNAME) e o passo a
+   passo da resolução (figura de 10 passos do slide "Processo de Resolução de Nomes").
+   Puro (sem DOM); tests/test_dns.js testa este mesmo arquivo. */
+(function (root) {
+  'use strict';
+  const TYPES = ['SOA', 'NS', 'A', 'AAAA', 'MX', 'CNAME', 'PTR', 'TXT'];
+
+  /* A zona do slide (p. 10 de "Redes - DNS.pdf") */
+  const SLIDE_ZONE = [
+    '$TTL 86400',
+    '@   IN  SOA ns1.exemplo.com. admin.exemplo.com. (',
+    '        2024060201 ; Serial',
+    '        3600       ; Refresh',
+    '        1800       ; Retry',
+    '        1209600    ; Expire',
+    '        86400 )    ; Minimum TTL',
+    '',
+    '@       IN  NS    ns1.exemplo.com.',
+    '@       IN  NS    ns2.exemplo.com.',
+    '@       IN  A     192.0.2.1',
+    '@       IN  MX    10 mail.exemplo.com.',
+    '',
+    'ns1     IN  A     192.0.2.2',
+    'ns2     IN  A     192.0.2.3',
+    'mail    IN  A     192.0.2.4',
+    'www     IN  CNAME exemplo.com.'
+  ].join('\n');
+
+  const lc = s => String(s).toLowerCase();
+  const fqdn = (name, origin) => {
+    if (name === '@') return origin;
+    if (/\.$/.test(name)) return lc(name);
+    return lc(name) + '.' + origin;
+  };
+
+  /* parse(text, origin) → { records, soa, ttl, errors }   origin com ponto final, ex. "exemplo.com." */
+  function parse(text, origin) {
+    origin = lc(origin || 'exemplo.com.');
+    if (!/\.$/.test(origin)) origin += '.';
+    const errors = [], records = [];
+    let ttl = null, last = origin;
+    /* junta as linhas entre parênteses e tira os comentários */
+    const lines = [];
+    let buf = '', depth = 0, startLine = 0;
+    String(text).split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.replace(/;.*$/, '');
+      if (!buf) startLine = i + 1;
+      buf += (buf ? ' ' : '') + line;
+      depth += (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
+      if (depth <= 0) { if (buf.trim()) lines.push({ text: buf, n: startLine, indented: /^\s/.test(buf) }); buf = ''; depth = 0; }
+    });
+    if (buf.trim()) errors.push('Linha ' + startLine + ': parêntese aberto e não fechado.');
+    lines.forEach(({ text: l, n, indented }) => {
+      const tok = l.replace(/[()]/g, ' ').trim().split(/\s+/);
+      if (tok[0] === '$TTL') { ttl = Number(tok[1]); if (!(ttl >= 0)) errors.push('Linha ' + n + ': $TTL precisa de um número de segundos.'); return; }
+      if (tok[0] === '$ORIGIN') { origin = lc(tok[1]); return; }
+      let i = 0, name;
+      if (indented) name = last; else { name = fqdn(tok[0], origin); i = 1; }
+      let rttl = ttl, cls = 'IN';
+      while (i < tok.length && (/^\d+$/.test(tok[i]) || /^(IN|CH|HS)$/i.test(tok[i]))) { if (/^\d+$/.test(tok[i])) rttl = Number(tok[i]); else cls = tok[i].toUpperCase(); i++; }
+      const type = (tok[i] || '').toUpperCase(); i++;
+      if (!TYPES.includes(type)) { errors.push('Linha ' + n + ': tipo “' + (tok[i - 1] || '') + '” desconhecido (use ' + TYPES.join(', ') + ').'); return; }
+      const rest = tok.slice(i);
+      let data;
+      if (type === 'SOA') {
+        if (rest.length < 7) { errors.push('Linha ' + n + ': o SOA precisa de servidor, e-mail e 5 números.'); return; }
+        data = { mname: fqdn(rest[0], origin), rname: fqdn(rest[1], origin), serial: +rest[2], refresh: +rest[3], retry: +rest[4], expire: +rest[5], minimum: +rest[6] };
+      } else if (type === 'MX') {
+        if (rest.length < 2 || !/^\d+$/.test(rest[0])) { errors.push('Linha ' + n + ': MX é “prioridade servidor”, ex.: MX 10 mail.exemplo.com.'); return; }
+        data = { pref: +rest[0], host: fqdn(rest[1], origin) };
+      } else if (type === 'A') {
+        if (!/^(\d{1,3})(\.\d{1,3}){3}$/.test(rest[0] || '') || rest[0].split('.').some(o => +o > 255)) { errors.push('Linha ' + n + ': o A precisa de um IPv4 (ex.: 192.0.2.1).'); return; }
+        data = rest[0];
+      } else if (['NS', 'CNAME', 'PTR'].includes(type)) {
+        if (!rest[0]) { errors.push('Linha ' + n + ': ' + type + ' precisa de um nome.'); return; }
+        data = fqdn(rest[0], origin);
+      } else data = rest.join(' ');
+      if (rttl == null) { errors.push('Linha ' + n + ': sem TTL (falta o $TTL no início).'); return; }
+      records.push({ name, ttl: rttl, cls, type, data, line: n });
+      last = name;
+    });
+    const soa = records.find(r => r.type === 'SOA');
+    if (!soa) errors.push('A zona não tem SOA.');
+    const cn = {};
+    records.forEach(r => { if (r.type === 'CNAME') cn[r.name] = (cn[r.name] || 0) + 1; });
+    records.forEach(r => { if (cn[r.name] && r.type !== 'CNAME') errors.push('“' + r.name + '” tem CNAME e também ' + r.type + ': um apelido não pode ter outros registros.'); });
+    return { records, soa: soa ? soa.data : null, ttl, origin, errors };
+  }
+
+  const show = r => r.type === 'MX' ? r.data.pref + ' ' + r.data.host : r.type === 'SOA' ? r.data.mname + ' ' + r.data.rname + ' ' + r.data.serial : r.data;
+
+  /* lookup(zone, nome, tipo) → { rcode: 'NOERROR'|'NXDOMAIN'|'NODATA'|'FORA', answers: [...], steps: [...] } */
+  function lookup(zone, qname, qtype) {
+    qtype = String(qtype).toUpperCase();
+    let name = fqdn(String(qname).trim() || '@', zone.origin);
+    const answers = [], steps = [];
+    for (let hop = 0; hop < 8; hop++) {
+      if (!(name === zone.origin || name.endsWith('.' + zone.origin))) {
+        steps.push(name + ' está fora da zona ' + zone.origin + ': esta zona não responde por ele (outro servidor autoritativo).');
+        return { rcode: answers.length ? 'NOERROR' : 'FORA', answers, steps };
+      }
+      const here = zone.records.filter(r => r.name === name);
+      if (!here.length) {
+        steps.push('Nenhum registro com o nome ' + name + ' → NXDOMAIN (o nome não existe). A resposta negativa fica em cache por ' + (zone.soa ? zone.soa.minimum : '?') + ' s (o “Minimum TTL” do SOA).');
+        return { rcode: answers.length ? 'NOERROR' : 'NXDOMAIN', answers, steps };
+      }
+      const exact = here.filter(r => r.type === qtype);
+      if (exact.length) {
+        exact.forEach(r => answers.push(r));
+        steps.push(name + ' tem ' + exact.length + ' registro' + (exact.length > 1 ? 's' : '') + ' ' + qtype + ': ' + exact.map(show).join(' · ') + ' (TTL ' + exact[0].ttl + ' s).');
+        if (qtype === 'MX') steps.push('Para entregar e-mail, o remetente ainda pergunta o A de ' + exact.map(r => r.data.host).join(', ') + ' (menor prioridade primeiro).');
+        return { rcode: 'NOERROR', answers, steps };
+      }
+      const cname = here.find(r => r.type === 'CNAME');
+      if (cname) {
+        answers.push(cname);
+        steps.push(name + ' é um apelido (CNAME) de ' + cname.data + ': o servidor segue o apelido e procura ' + qtype + ' de ' + cname.data);
+        name = cname.data;
+        continue;
+      }
+      steps.push(name + ' existe, mas não tem registro ' + qtype + ' → resposta vazia (NODATA). Tipos que ele tem: ' + [...new Set(here.map(r => r.type))].join(', ') + '.');
+      return { rcode: answers.length ? 'NOERROR' : 'NODATA', answers, steps };
+    }
+    steps.push('Cadeia de CNAME longa demais (loop?).');
+    return { rcode: 'SERVFAIL', answers, steps };
+  }
+
+  /* Os 10 passos da figura do slide. cached = a resposta já está no cache do resolvedor. */
+  function resolution(qname, ip, cached) {
+    const n = String(qname).replace(/\.$/, '');
+    const parts = n.split('.');
+    const tld = parts[parts.length - 1], dom = parts.slice(-2).join('.');
+    const S = (k, from, to, kind, msg) => ({ k, from, to, kind, msg });
+    if (cached) return [
+      S(1, 'Cliente', 'Resolvedor', 'recursiva', 'O navegador (pelo resolvedor do sistema) pergunta ' + n + ' ao servidor DNS configurado e espera a resposta final.'),
+      S(8, 'Resolvedor', 'Cliente', 'resposta', 'O resolvedor já tem ' + n + ' em cache (TTL ainda válido) e responde ' + ip + ' na hora: os passos 2 a 7 não acontecem.'),
+      S(9, 'Cliente', 'Servidor web', 'HTTP', 'O navegador abre a conexão com ' + ip + ' (TCP, porta 80 ou 443) e pede a página.'),
+      S(10, 'Servidor web', 'Cliente', 'HTTP', 'O servidor web devolve a página.')
+    ];
+    return [
+      S(1, 'Cliente', 'Resolvedor', 'recursiva', 'O navegador pergunta ' + n + ' ao servidor DNS configurado (consulta recursiva: “me traga a resposta final”). Não está em cache.'),
+      S(2, 'Resolvedor', 'Raiz', 'iterativa', 'O resolvedor pergunta a um dos servidores raiz (consulta iterativa).'),
+      S(3, 'Raiz', 'Resolvedor', 'referência', 'A raiz não sabe o IP, mas sabe quem cuida de .' + tld + ': devolve a referência para os servidores do TLD .' + tld + '.'),
+      S(4, 'Resolvedor', 'TLD', 'iterativa', 'O resolvedor pergunta ao servidor do TLD .' + tld + '.'),
+      S(5, 'TLD', 'Resolvedor', 'referência', 'O TLD devolve a referência para os servidores autoritativos de ' + dom + ' (os registros NS da zona).'),
+      S(6, 'Resolvedor', 'Autoritativo', 'iterativa', 'O resolvedor pergunta ao servidor autoritativo de ' + dom + '.'),
+      S(7, 'Autoritativo', 'Resolvedor', 'resposta', 'O autoritativo responde com o registro: ' + n + ' → ' + ip + '.'),
+      S(8, 'Resolvedor', 'Cliente', 'resposta', 'O resolvedor guarda a resposta em cache (pelo TTL do registro) e a devolve ao navegador.'),
+      S(9, 'Cliente', 'Servidor web', 'HTTP', 'O navegador abre a conexão com ' + ip + ' (TCP, porta 80 ou 443) e pede a página.'),
+      S(10, 'Servidor web', 'Cliente', 'HTTP', 'O servidor web devolve a página.')
+    ];
+  }
+
+  root.Dns = { SLIDE_ZONE, TYPES, parse, lookup, resolution, show };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.Dns;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3950,7 +4113,7 @@ mount('lanTool', host => {
 
 /* ============ 7. Glossário: busca, filtro por capítulo e letras ============ */
 const gnorm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const GL_CAPS = [[0, 'Todos'], [1, 'Cap. 1 · Revisão da P1'], [2, 'Cap. 2 · Rot. estático'], [3, 'Cap. 3 · Rot. dinâmico'], [4, 'Cap. 4 · OSPF no Cisco'], [5, 'Cap. 5 · Camada 3'], [6, 'Cap. 6 · Camada 4'], [7, 'Cap. 7 · LAN e HA'], [8, 'Cap. 8 · Aplicação']];
+const GL_CAPS = [[0, 'Todos'], [1, 'Cap. 1 · Revisão da P1'], [2, 'Cap. 2 · Rot. estático'], [3, 'Cap. 3 · Rot. dinâmico'], [4, 'Cap. 4 · OSPF no Cisco'], [5, 'Cap. 5 · Camada 3'], [6, 'Cap. 6 · Camada 4'], [7, 'Cap. 7 · LAN e HA'], [8, 'Cap. 8 · DNS e aplicação']];
 function glHighlight(html, q){
   if (!q) return html;
   return html.replace(/(^|>)([^<]+)/g, (m, p, txt) => {   // só em trechos de texto, fora das tags
@@ -4481,6 +4644,69 @@ mount("cwndTool", host => {
   host.addEventListener("input", render);
   render();
   return { load(arg){ const [a, b, x] = String(arg).split("|"); $("#cwT", host).value = a; $("#cwN", host).value = b; $("#cwX", host).value = x || ""; render(); return host; } };
+});
+
+/* ============ K. DNS: consulta numa zona do BIND e o passo a passo da resolução ============ */
+mount('dnsTool', host => {
+  const DNS = window.Dns;
+  host.innerHTML = '<div class="tool-head"><span class="tool-label">Laboratório · DNS</span>'
+    + '<span class="seg" id="dnMode" role="group" aria-label="Parte">' + segBtns([['zona', 'Consultar a zona'], ['res', 'Resolução passo a passo']], 'zona') + '</span></div>'
+    + '<div id="dnZona">'
+    + '<div class="ctl"><label><span class="lbl-row"><span>Nome</span><span class="hint">www, mail, @, ftp…</span></span><input class="in w-m" id="dnQ" value="www" spellcheck="false" autocomplete="off"></label>'
+    + '<label><span class="lbl-row"><span>Tipo</span></span><select class="in" id="dnT">' + DNS.TYPES.map(t => opt(t, t, t === 'A')).join('') + '</select></label>'
+    + '<button type="button" class="btn" id="dnReset">Zona do slide</button></div>'
+    + '<div class="presets" id="dnTry"></div>'
+    + '<label class="dn-zone"><span class="lbl-row"><span>Arquivo de zona de exemplo.com. (edite à vontade)</span></span><textarea class="in" id="dnZ" rows="16" spellcheck="false"></textarea></label>'
+    + '<p class="err" id="dnErr"></p><div id="dnOut"></div></div>'
+    + '<div id="dnRes" hidden><div class="ctl"><label class="check"><input type="checkbox" id="dnCache"> <span>a resposta já está no cache do resolvedor</span></label>'
+    + '<button type="button" class="btn" id="dnPrev">← passo</button><button type="button" class="btn primary" id="dnNext">passo →</button><button type="button" class="btn" id="dnAll">todos</button></div>'
+    + '<div id="dnSteps"></div></div>';
+  const z = $('#dnZ', host), q = $('#dnQ', host), t = $('#dnT', host), out = $('#dnOut', host), err = $('#dnErr', host);
+  const TRIES = [['www', 'A'], ['@', 'MX'], ['@', 'NS'], ['mail', 'A'], ['ftp', 'A'], ['ns1', 'MX'], ['@', 'SOA']];
+  $('#dnTry', host).innerHTML = '<span class="hint">Experimente:</span>' + TRIES.map(([a, b]) => '<button type="button" class="btn" data-q="' + a + '" data-t="' + b + '">' + a + ' ' + b + '</button>').join('');
+  z.value = DNS.SLIDE_ZONE;
+  const RC = { NOERROR: ['good', 'resposta'], NXDOMAIN: ['bad', 'NXDOMAIN: o nome não existe'], NODATA: ['mid', 'NODATA: o nome existe, o tipo não'], FORA: ['mid', 'fora da zona'], SERVFAIL: ['bad', 'erro'] };
+  function query(){
+    const zone = DNS.parse(z.value, 'exemplo.com.');
+    err.textContent = zone.errors.join(' ');
+    if (!zone.soa) { out.innerHTML = ''; return; }
+    const r = DNS.lookup(zone, q.value, t.value);
+    const rc = RC[r.rcode];
+    out.innerHTML = '<p><span class="verdict ' + rc[0] + '">' + esc(rc[1]) + '</span></p><ol class="fp-steps">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>'
+      + (r.answers.length ? Rd.tbl(['Nome', 'TTL', 'Classe', 'Tipo', 'Valor'], r.answers.map(a => [Rd.m(esc(a.name)), Rd.m(String(a.ttl)), a.cls, a.type, Rd.m(esc(DNS.show(a)))])) : '')
+      + (t.value === 'SOA' && zone.soa ? Rd.tbl(['Campo do SOA', 'Valor', 'Significado'], [
+          ['Servidor primário', Rd.m(esc(zone.soa.mname)), 'servidor DNS principal da zona'],
+          ['E-mail do responsável', Rd.m(esc(zone.soa.rname)), 'troque o primeiro ponto por @: ' + esc(zone.soa.rname.replace('.', '@').replace(/\.$/, ''))],
+          ['Serial', Rd.m(String(zone.soa.serial)), 'versão da zona; o secundário só copia se o serial aumentou'],
+          ['Refresh', Rd.m(String(zone.soa.refresh)), 'de quanto em quanto tempo o secundário confere o serial (' + (zone.soa.refresh / 3600) + ' h)'],
+          ['Retry', Rd.m(String(zone.soa.retry)), 'espera antes de tentar de novo depois de uma falha (' + (zone.soa.retry / 60) + ' min)'],
+          ['Expire', Rd.m(String(zone.soa.expire)), 'sem conseguir falar com o primário por este tempo, o secundário para de responder (' + (zone.soa.expire / 86400) + ' dias)'],
+          ['Minimum TTL', Rd.m(String(zone.soa.minimum)), 'quanto tempo guardar em cache uma resposta negativa (' + (zone.soa.minimum / 3600) + ' h)']]) : '');
+  }
+  let k = 0, steps = [];
+  function res(){
+    const zone = DNS.parse(DNS.SLIDE_ZONE, 'exemplo.com.');
+    const ip = DNS.lookup(zone, 'www', 'A').answers.filter(a => a.type === 'A').map(a => a.data)[0];
+    steps = DNS.resolution('www.exemplo.com', ip, $('#dnCache', host).checked);
+    k = Math.min(k, steps.length - 1);
+    $('#dnSteps', host).innerHTML = Rd.tbl(['Passo', 'De → para', 'Tipo', 'O que acontece'], steps.map((s, i) => ({ cls: i === k ? 'cur' : (i > k ? 'dim' : ''), cells: [String(s.k), esc(s.from + ' → ' + s.to), s.kind, i <= k ? esc(s.msg) : '…'] })), 'trace')
+      + '<p class="muted">Cliente → resolvedor é <b>recursiva</b> (ele quer a resposta pronta). Resolvedor → raiz, TLD e autoritativo são <b>iterativas</b> (cada um responde o que sabe ou indica outro). As consultas DNS vão por UDP, porta 53.</p>';
+    $('#dnPrev', host).disabled = k === 0; $('#dnNext', host).disabled = k === steps.length - 1;
+  }
+  host.addEventListener('click', e => {
+    const m = e.target.closest('#dnMode button');
+    if (m) { $$('#dnMode button', host).forEach(x => x.setAttribute('aria-pressed', String(x === m))); $('#dnZona', host).hidden = m.dataset.v !== 'zona'; $('#dnRes', host).hidden = m.dataset.v !== 'res'; if (m.dataset.v === 'res') res(); return; }
+    const b = e.target.closest('button[data-q]');
+    if (b) { q.value = b.dataset.q; t.value = b.dataset.t; query(); }
+  });
+  $('#dnReset', host).addEventListener('click', () => { z.value = DNS.SLIDE_ZONE; query(); });
+  $('#dnPrev', host).addEventListener('click', () => { if (k > 0) { k--; res(); } });
+  $('#dnNext', host).addEventListener('click', () => { if (k < steps.length - 1) { k++; res(); } });
+  $('#dnAll', host).addEventListener('click', () => { k = steps.length - 1; res(); });
+  $('#dnCache', host).addEventListener('change', () => { k = 0; res(); });
+  z.addEventListener('input', query); q.addEventListener('input', query); t.addEventListener('change', query);
+  query(); res();
+  return { load(arg){ const [a, b] = String(arg).split('|'); q.value = a; if (b) t.value = b; query(); return host; } };
 });
 })();
 </script>
