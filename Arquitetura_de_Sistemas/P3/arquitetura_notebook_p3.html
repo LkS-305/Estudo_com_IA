@@ -706,7 +706,7 @@ p,li{max-width:var(--measure)}
 <span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
 <span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno (teoria)</span>
 <span class="d">│   ├──</span> <a href="arquitetura_notebook_p3_exercicios.html">arquitetura_notebook_p3_exercicios.html</a>          <span class="d">as listas dos caps. 5 e 6, passo a passo</span>
-<span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade e a divisão do endereço, visual</span>
+<span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade, divisão do endereço e bancos, visual</span>
 <span class="d">│   └──</span> <a href="entrada_saida_visual.html">entrada_saida_visual.html</a>                        <span class="d">barramento, handshake, arbitração, polling, interrupção e DMA, visual</span>
 <span class="d">└──</span> Tarefa_Paralelismo/
     <span class="d">└──</span> <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">paralelismo_estudo_dirigido.html</a>       <span class="d">o cap. 7, como tarefa à parte</span></div>
@@ -813,7 +813,7 @@ p,li{max-width:var(--measure)}
 
   <section class="sub" id="mem--dram" data-nav="Memória principal e banda">
     <div class="sub-head"><h2>Memória principal e banda</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slides 25–33 · a conta não está na 5ª ed. (ideia em §5.2 p. 379–380 e §5.4 p. 398) · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 5</p>
+    <p class="src">slides 25–33 · a conta não está na 5ª ed. (ideia em §5.2 p. 379–380 e §5.4 p. 398) · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 5 · <a href="arquitetura_notebook_p3_exercicios.html#l5--e5">Ex. 5 resolvido</a> · <a href="divisao_de_bits.html#banco">os 4 bancos, visual</a></p>
     <p>Bloco de 4 palavras, barramento de 1 palavra: <b>1 ciclo</b> para mandar o endereço, <b>15 ciclos</b> por acesso à DRAM, <b>1 ciclo</b> por transferência.</p>
     <div class="tbl"><table>
       <thead><tr><th>organização</th><th>miss penalty</th><th>banda</th></tr></thead>
@@ -823,7 +823,7 @@ p,li{max-width:var(--measure)}
         <tr><td>4 bancos entrelaçados: acessos em paralelo, transferências em série</td><td>1 + 15 + 4×1 = <b>20</b></td><td>16/20 = 0,8 B/ciclo</td></tr>
       </tbody>
     </table></div>
-    <p>O entrelaçado quase empata com o largo sem precisar de barramento largo: é o compromisso custo × desempenho do slide 32. DRAM moderna (slide 33): a DRAM lê uma linha inteira do array; <b>modo burst</b> entrega palavras seguidas da mesma linha; <b>DDR</b> transfere na subida e na descida do clock; <b>QDR</b> separa entrada e saída.</p>
+    <p>O entrelaçado quase empata com o largo sem precisar de barramento largo: é o compromisso custo × desempenho do slide 32. A <a href="divisao_de_bits.html#banco">página dos bits</a> mostra em que banco cada palavra fica, o número do bloco indo aos 4 bancos e as três organizações ciclo a ciclo. DRAM moderna (slide 33): a DRAM lê uma linha inteira do array; <b>modo burst</b> entrega palavras seguidas da mesma linha; <b>DDR</b> transfere na subida e na descida do clock; <b>QDR</b> separa entrada e saída.</p>
     <div class="tool dram" id="dramTool" data-preset="sl27"></div>
   </section>
 

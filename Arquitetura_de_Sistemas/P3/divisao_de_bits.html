@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arquitetura · P3 · Divisão dos bits do endereço</title>
-<meta name="description" content="Visualização da divisão do endereço em tag, índice e offsets na cache e em VPN, PPN e offset na memória virtual, com os exemplos dos slides do cap. 5.">
+<meta name="description" content="Visualização da divisão do endereço em tag, índice e offsets na cache e em VPN, PPN e offset na memória virtual, e a memória entrelaçada em 4 bancos, com os exemplos dos slides do cap. 5.">
 <script>
   (function () { try { var t = localStorage.getItem('arqp3bits-theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('arqp3bits-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
 </script>
@@ -280,6 +280,70 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   .strip{gap:4px}
 }
 
+/* interleaved memory: bank grid, hardware drawing, cycle timeline, comparison bars */
+.note ul{margin:4px 0;padding-left:20px} .note li{margin:4px 0}
+.bankwrap{overflow-x:auto;margin:12px 0 4px}
+table.banks{border-collapse:separate;border-spacing:0;font:13px var(--mono);width:100%}
+table.banks th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:5px 8px;text-align:center;border-bottom:2px solid var(--rule-strong);white-space:nowrap;vertical-align:bottom}
+table.banks th.sel{color:var(--f-word);border-bottom-color:var(--f-word)}
+table.banks td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);white-space:nowrap}
+table.banks td[data-w]{cursor:pointer}
+table.banks td[data-w]:hover{outline:1px solid var(--rule-strong);outline-offset:-1px}
+table.banks td.pos{border-left:0;text-align:right;color:var(--muted);padding-right:12px}
+table.banks td small{display:block;font-size:11px;color:var(--muted)}
+table.banks td.bcol{background:color-mix(in srgb,var(--f-word-soft) 60%,transparent)}
+table.banks tr.blk td{background:var(--surface-2);border-top:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2)}
+table.banks tr.blk td.pos{color:var(--ink);font-weight:700}
+table.banks td.me{background:var(--f-word-soft)!important;color:var(--f-word);font-weight:700;outline:2px solid var(--f-word);outline-offset:-2px}
+table.banks tr.dots td{color:var(--muted);border-left:0;padding:2px 8px;white-space:normal}
+.hwwrap{overflow-x:auto;margin:8px 0}
+svg.hw{display:block;width:100%;min-width:600px;height:auto;font-family:var(--sans)}
+svg.hw text{fill:var(--ink);font-size:13px}
+svg.hw text.b{font-weight:700}
+svg.hw text.m{font:12px var(--mono);fill:var(--muted)}
+svg.hw text.w{font:700 12.5px var(--mono);fill:var(--f-word)}
+svg.hw tspan.tg{fill:var(--f-tag);font-weight:700}
+svg.hw tspan.wd{fill:var(--f-word);font-weight:700}
+svg.hw .box{fill:var(--surface);stroke:var(--rule-strong);stroke-width:1.5}
+svg.hw .box.busy{fill:var(--f-idx-soft);stroke:var(--f-idx);stroke-width:2.5}
+svg.hw .box.done{stroke:var(--f-idx);stroke-width:2}
+svg.hw .box.full{fill:var(--f-word-soft);stroke:var(--f-word);stroke-width:2}
+svg.hw .box.sent{opacity:.5}
+svg.hw .wire{stroke:var(--rule-strong);stroke-width:2;fill:none}
+svg.hw .wire.wide{stroke-width:8}
+svg.hw .wire.addr.on{stroke:var(--f-tag);stroke-width:4}
+svg.hw .wire.data.on{stroke:var(--f-word);stroke-width:4}
+svg.hw .wire.data.wide.on{stroke-width:9}
+svg.hw .wire.on{stroke-dasharray:9 5;animation:ilflow .6s linear infinite}
+@keyframes ilflow{to{stroke-dashoffset:-14}}
+svg.hw .track{fill:var(--surface-2);stroke:var(--rule);stroke-width:1}
+svg.hw .prog{fill:var(--f-idx)}
+svg.hw .mux{fill:var(--surface-2);stroke:var(--ink-2);stroke-width:1.5}
+.ilnow{min-height:3.4em;font-size:15px;margin:8px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 6px 6px 0}
+.tlwrap{overflow-x:auto;margin:10px 0 4px;padding-bottom:4px}
+.tl{display:grid;grid-template-columns:128px repeat(var(--n),minmax(var(--cw),1fr));row-gap:4px;font:12px var(--mono);min-width:calc(128px + var(--n) * var(--cw))}
+.tl .lab{grid-column:1;font:600 12.5px var(--sans);color:var(--ink-2);padding-right:8px;align-self:center;white-space:nowrap}
+.tl .cyc{border:0;background:transparent;color:var(--muted);font:10.5px var(--mono);padding:2px 0;cursor:pointer;text-align:center;min-width:0}
+.tl .cyc:hover{color:var(--ink)}
+.tl .sg{position:relative;z-index:1;margin:0 1px;border:1px solid var(--fc);background:var(--fs);color:var(--fc);border-radius:4px;padding:3px 2px;font:600 11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center;cursor:pointer;min-width:0;opacity:.45}
+.tl .sg.past,.tl .sg.now{opacity:1}
+.tl .sg.now{box-shadow:0 0 0 2px var(--fc)}
+.tl .cur{position:relative;z-index:2;pointer-events:none;border-radius:3px;background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+.k-addr{--fc:var(--f-tag);--fs:var(--f-tag-soft)}
+.k-acc{--fc:var(--f-idx);--fs:var(--f-idx-soft)}
+.k-xfer{--fc:var(--f-word);--fs:var(--f-word-soft)}
+.cbars{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.cbar{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:9px 12px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.cbar:hover{border-color:var(--accent)}
+.cbar.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cbar .nm{font:600 14px var(--sans)}
+.cbar .nm small{display:block;font:12.5px var(--mono);color:var(--muted);font-weight:400;margin-top:2px}
+.cbar .track{display:flex;gap:1px;height:18px}
+.cbar .track i{display:block;height:100%;min-width:2px;background:var(--fc);border-radius:2px}
+.cbar .fx{display:block;font:12.5px var(--mono);color:var(--ink-2);margin-top:5px}
+@media (max-width:640px){ table.banks td,table.banks th{padding:5px 4px} .cbar{grid-template-columns:1fr;gap:6px} #ilOrg{flex-wrap:wrap} #ilOrg button+button{border-left:0} }
+@media (prefers-reduced-motion: reduce){ svg.hw .wire.on{animation:none} }
+
 /* ---------- layout: sidebar + slim top bar, the same as the P3 notebooks ---------- */
 :root{--side-w:272px}
 @media (min-width:1500px){ :root{--side-w:292px} }
@@ -339,6 +403,7 @@ html{scroll-padding-top:58px}
     <a href="#assoc">Associatividade</a>
     <a href="#divisor">Divisor de endereço</a>
     <a href="#campos">Para que serve cada campo</a>
+    <a href="#banco">Memória entrelaçada</a>
     <a href="#vm">Memória virtual</a>
     <a href="#regras">Regras</a>
   </nav>
@@ -511,9 +576,81 @@ html{scroll-padding-top:58px}
     <div class="note"><b class="t">Por que a tag não precisa do endereço inteiro</b><p>Slide 8: para saber qual bloco está na linha bastaria guardar o endereço do bloco, mas os bits do índice já são conhecidos (são o número da linha). Por isso só os bits de cima, a tag, são guardados. Quanto mais vias, menos conjuntos, menos bits de índice, e a tag fica maior.</p></div>
   </section>
 
+  <!-- ================= MEMÓRIA ENTRELAÇADA ================= -->
+  <section class="block" id="banco">
+    <h2>5 · Memória entrelaçada: o bloco espalhado por 4 bancos</h2>
+    <p class="src">slides 25 (as três organizações da memória), 26–32 (1 ciclo de endereço, 15 de acesso, 1 por transferência) · lista 5, Ex. 5 · <a href="arquitetura_notebook_p3_exercicios.html#l5--e5">Ex. 5 resolvido</a> · teoria: <a href="arquitetura_notebook_p3.html#mem--dram">memória principal e banda</a></p>
+    <p>Num miss, a cache precisa das 4 palavras do bloco, e a DRAM gasta 15 ciclos em cada leitura. Na memória <b>entrelaçada</b> (interleaved), a memória é dividida em <b>4 bancos</b>: 4 memórias independentes de 1 palavra de largura. As palavras são distribuídas em rodízio: a palavra 0 no banco 0, a 1 no banco 1, a 2 no 2, a 3 no 3, a 4 de novo no banco 0, e assim por diante. Assim as 4 palavras de um bloco ficam sempre em 4 bancos diferentes e podem ser lidas <b>ao mesmo tempo</b>.</p>
+    <div class="note warn"><b class="t">Banco não é bloco</b><p>Um <b>banco</b> é uma memória física: guarda <b>muitas</b> palavras, uma de cada bloco. É uma <b>coluna</b> da grade abaixo. Um <b>bloco</b> são 4 palavras seguidas, <b>1 em cada banco</b>: é uma <b>linha</b> da grade. "Um bloco contém 4 bancos" está errado: cada banco é que contém um pedaço de todos os blocos.</p></div>
+
+    <h3>Onde cada palavra mora</h3>
+    <div class="eqgrid">
+      <div><b>banco</b><code>palavra mod 4</code>os 2 bits de baixo do endereço da palavra</div>
+      <div><b>posição dentro do banco</b><code>⌊palavra ÷ 4⌋ = número do bloco</code>o resto dos bits</div>
+      <div><b>palavra, se o endereço é de byte</b><code>⌊byte ÷ 4⌋</code>os 2 bits de baixo são o byte dentro da palavra</div>
+    </div>
+    <div class="card">
+      <div class="presets" id="ilPresets"></div>
+      <div class="ctl">
+        <label>endereço de
+          <span class="seg" id="ilUnit"><button type="button" data-v="word">palavra</button><button type="button" data-v="byte">byte</button></span>
+        </label>
+        <label>endereço (decimal, 0x… ou 0b…)<input id="ilAddr" type="text" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <div class="err" id="errIl" role="alert"></div>
+      <div class="bankwrap"><table class="banks" id="ilGrid"></table></div>
+      <div class="maplegend" id="ilLegend"></div>
+      <div class="stripwrap"><div class="strip" id="ilStrip"></div></div>
+      <ol class="steps" id="ilSteps"></ol>
+    </div>
+    <div class="note ext"><b class="t">Fora dos slides: a divisão em bits</b><p>Os slides 25–32 desenham os bancos e fazem as contas, mas não cortam o endereço para os bancos. O corte acima sai direto da regra "a palavra k do bloco fica no banco k": <code>| número do bloco (posição) | banco (2 bits) |</code> e, com endereço de byte, <code>| bloco | banco (2) | byte (2) |</code>. Os 2 bits do banco são os mesmos 2 bits do <b>offset da palavra</b> na <a href="#divisor">divisão da cache</a> com bloco de 4 palavras.</p></div>
+
+    <h3>Lendo um bloco, ciclo a ciclo</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0">O bloco lido é o do endereço acima. Escolha a organização da memória e avance um ciclo por vez, anime, ou clique num ciclo da linha do tempo.</p>
+    <div class="card" style="margin-top:8px">
+      <div class="ctl" style="margin-top:0">
+        <label>organização da memória
+          <span class="seg" id="ilOrg"><button type="button" data-v="w1">1 palavra de largura</button><button type="button" data-v="wide">4 palavras de largura</button><button type="button" data-v="ilv">4 bancos entrelaçados</button></span>
+        </label>
+      </div>
+      <div class="hwwrap"><svg class="hw" id="ilHw" viewBox="0 0 820 310" role="img" aria-label="Diagrama da leitura de um bloco"></svg></div>
+      <div class="stepper">
+        <button class="btn" type="button" id="ilFirst" aria-label="primeiro ciclo">⏮</button>
+        <button class="btn" type="button" id="ilPrev">◀ ciclo</button>
+        <button class="btn" type="button" id="ilNext">ciclo ▶</button>
+        <button class="btn" type="button" id="ilLast" aria-label="último ciclo">⏭</button>
+        <button class="btn" type="button" id="ilPlay">▶ animar</button>
+        <span class="pos" id="ilPos"></span>
+      </div>
+      <p class="ilnow" id="ilNow"></p>
+      <div class="tlwrap"><div class="tl" id="ilTl"></div></div>
+      <div class="legend">
+        <span><i class="k-addr" style="background:var(--fs);border:2px solid var(--fc)"></i>endereço no barramento</span>
+        <span><i class="k-acc" style="background:var(--fs);border:2px solid var(--fc)"></i>acesso à DRAM (15 ciclos)</span>
+        <span><i class="k-xfer" style="background:var(--fs);border:2px solid var(--fc)"></i>transferência de dados</span>
+      </div>
+    </div>
+
+    <h3>As três organizações lado a lado</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0">Cada barra é a linha do tempo de um miss, na mesma escala. Clique numa delas para vê-la ciclo a ciclo acima.</p>
+    <div class="cbars" id="ilBars"></div>
+    <div class="two-col">
+      <div class="note"><b class="t">Um banco só: 4 × 15</b><p>A DRAM de 1 palavra tem <b>um</b> decodificador de endereço e uma saída de 1 palavra. Enquanto lê uma palavra (15 ciclos) ela não começa a seguinte: as 4 leituras fazem fila, 4 × 15 = 60 ciclos.</p></div>
+      <div class="note"><b class="t">4 bancos: 15 uma vez</b><p>Cada banco é uma memória independente, com o seu decodificador e a sua saída. O mesmo número de bloco chega aos 4 e os 4 leem juntos: os 15 ciclos acontecem uma vez. O que continua em fila é o barramento de 1 palavra: 4 × 1.</p></div>
+      <div class="note"><b class="t">Largura de 4 palavras: 17, mas mais cara</b><p>Memória e barramento de 4 palavras leem e entregam o bloco de uma vez (1 + 15 + 1). Custa 4 vezes os fios do barramento e um multiplexador entre a cache e a CPU. O entrelaçado chega perto (20 ciclos) com o barramento estreito: é o custo × desempenho do slide 32.</p></div>
+    </div>
+    <div class="note warn"><b class="t">Erros comuns</b><ul>
+      <li><b>Contar 4 × 15 no entrelaçado.</b> Os 4 bancos leem ao mesmo tempo: os 15 ciclos acontecem uma vez só. 4 × 15 é a DRAM de 1 palavra.</li>
+      <li><b>Contar 1 transferência.</b> O barramento continua de 1 palavra: as 4 palavras saem uma por ciclo, 4 × 1. Transferência única só na memória de 4 palavras de largura.</li>
+      <li><b>Mandar o endereço 4 vezes.</b> O número do bloco vai uma vez, por broadcast, aos 4 bancos: 1 ciclo. Também na DRAM de 1 palavra o slide conta o endereço uma vez só.</li>
+      <li><b>"1 bloco contém 4 bancos".</b> É o contrário: cada banco contém uma palavra de cada bloco. O bloco é uma linha da grade; o banco, uma coluna.</li>
+      <li><b>Dar a banda em palavras.</b> A banda dos slides é em bytes: 16 B ÷ ciclos.</li>
+    </ul></div>
+  </section>
+
   <!-- ================= VM ================= -->
   <section class="block" id="vm">
-    <h2>5 · Memória virtual: o mesmo endereço, cortado duas vezes</h2>
+    <h2>6 · Memória virtual: o mesmo endereço, cortado duas vezes</h2>
     <p class="src">slides 55–61 (tradução e tabela de páginas), 62–68 (TLB e cache) · P3 anterior, Q3b</p>
     <p>O endereço virtual se divide em <b style="color:var(--f-vpn)">número da página virtual (VPN)</b> e <b style="color:var(--f-poff)">offset da página</b>. Só o VPN é traduzido (TLB ou tabela de páginas); o offset passa <b>sem mudar</b>. O endereço físico que sai (<b style="color:var(--f-ppn)">PPN</b> | offset) é então cortado <b>de novo</b>, agora pela cache, em tag | índice | offset. As duas divisões não precisam coincidir.</p>
     <div class="card">
@@ -547,7 +684,7 @@ html{scroll-padding-top:58px}
 
   <!-- ================= REGRAS ================= -->
   <section class="block" id="regras">
-    <h2>6 · Regras de bolso: o que muda quando…</h2>
+    <h2>7 · Regras de bolso: o que muda quando…</h2>
     <p class="src">slides 18 (tamanho do bloco), 40 (espectro da associatividade), 45 (mais vias)</p>
     <p>Cada botão aplica a mudança na cache do <a href="#divisor">divisor</a> e mostra quais campos cresceram e quais encolheram.</p>
     <div class="rules">
@@ -1197,12 +1334,259 @@ $('mapLines').addEventListener('change', () => { MP.lines = +$('mapLines').value
 $('mapGrid').addEventListener('click', e => { const c = e.target.closest('[data-a]'); if (c) { MP.sel = +c.dataset.a; renderMap(); } });
 renderMap();
 
+/* ================= section 5: interleaved memory ================= */
+/* timing of the slides 26–31: 1 bus cycle for the address, 15 per DRAM access, 1 per word transfer; block of 4 words = 16 bytes */
+const IL_T = { addr: 1, acc: 15, xfer: 1, words: 4, bytes: 16 };
+const ORG_NAME = { w1: 'DRAM de 1 palavra de largura', wide: 'DRAM de 4 palavras de largura', ilv: '4 bancos entrelaçados' };
+function ilvSplit(a, unit) {
+  const byte = unit === 'byte' ? a % 4 : 0, word = unit === 'byte' ? Math.floor(a / 4) : a;
+  return { a, unit, byte, word, bank: word % 4, block: Math.floor(word / 4) };
+}
+/* the bus/DRAM schedule of one miss: segments { row, from, to (cycles, inclusive), kind: addr|acc|xfer, k: word of the block (-1 = all) } */
+function ilvPlan(org) {
+  const T = IL_T, segs = [{ row: 'addr', from: 1, to: T.addr, kind: 'addr', k: -1 }];
+  let t = T.addr + 1, formula;
+  if (org === 'w1') {            // one word wide: access and transfer each word in turn
+    for (let k = 0; k < T.words; k++) {
+      segs.push({ row: 'dram', from: t, to: t + T.acc - 1, kind: 'acc', k }); t += T.acc;
+      segs.push({ row: 'data', from: t, to: t + T.xfer - 1, kind: 'xfer', k }); t += T.xfer;
+    }
+    formula = T.addr + ' + ' + T.words + '×' + T.acc + ' + ' + T.words + '×' + T.xfer;
+  } else if (org === 'wide') {   // four words wide: one access, one transfer
+    segs.push({ row: 'dram', from: t, to: t + T.acc - 1, kind: 'acc', k: -1 }); t += T.acc;
+    segs.push({ row: 'data', from: t, to: t + T.xfer - 1, kind: 'xfer', k: -1 });
+    formula = T.addr + ' + ' + T.acc + ' + ' + T.xfer;
+  } else {                       // four banks: the accesses overlap, the transfers queue on the 1-word bus
+    for (let k = 0; k < T.words; k++) segs.push({ row: 'b' + k, from: t, to: t + T.acc - 1, kind: 'acc', k });
+    t += T.acc;
+    for (let k = 0; k < T.words; k++) segs.push({ row: 'data', from: t + k * T.xfer, to: t + (k + 1) * T.xfer - 1, kind: 'xfer', k });
+    formula = T.addr + ' + ' + T.acc + ' + ' + T.words + '×' + T.xfer;
+  }
+  const total = Math.max.apply(null, segs.map(s => s.to));
+  const rows = [{ id: 'addr', name: 'endereço' }]
+    .concat(org === 'ilv' ? [0, 1, 2, 3].map(k => ({ id: 'b' + k, name: 'banco ' + k })) : [{ id: 'dram', name: org === 'wide' ? 'DRAM (4 pal.)' : 'DRAM (1 pal.)' }])
+    .concat([{ id: 'data', name: 'dados (' + (org === 'wide' ? '4 pal.)' : '1 pal.)') }]);
+  return { org, segs, total, rows, formula, bw: T.bytes / total };
+}
+const bwTxt = x => x.toFixed(2).replace('.', ',');
+
+const IL = { unit: 'word', org: 'ilv', c: 1, timer: null, s: null, preset: 'il1200' };
+const IL_PRESETS = [
+  { id: 'il1200', name: 'palavra 1200 (slides 16–17)', unit: 'word', addr: '1200' },
+  { id: 'il4800', name: 'byte 4800 (a mesma palavra)', unit: 'byte', addr: '4800' },
+  { id: 'il13', name: 'palavra 13', unit: 'word', addr: '13' },
+  { id: 'il12b4', name: 'byte 0x12B4 (lista 5, Ex. 1)', unit: 'byte', addr: '0x12B4' }
+];
+
+function ilRead() {
+  const a = parseAddr($('ilAddr').value), max = pow2(IL.unit === 'byte' ? 32 : 30);
+  if (!(a >= 0) || a >= max) { $('errIl').textContent = 'Escreva um endereço de ' + (IL.unit === 'byte' ? 'byte' : 'palavra') + ' de 0 a ' + fmt(max - 1) + ' (decimal, 0x… ou 0b…).'; return null; }
+  $('errIl').textContent = '';
+  return ilvSplit(a, IL.unit);
+}
+
+function renderIl() {
+  document.querySelectorAll('#ilPresets .chipbtn').forEach(b => b.classList.toggle('on', b.dataset.id === IL.preset));
+  segSet($('ilUnit'), IL.unit);
+  const s = ilRead();
+  if (!s) { ['ilGrid', 'ilLegend', 'ilStrip', 'ilSteps'].forEach(i => { $(i).innerHTML = ''; }); return; }
+  IL.s = s;
+  const byteU = IL.unit === 'byte';
+
+  /* the grid: one column per bank, one row per block */
+  const rows = Array.from(new Set([0, 1, s.block - 1, s.block, s.block + 1].filter(b => b >= 0))).sort((x, y) => x - y);
+  let g = '<thead><tr><th>posição<br>(= bloco)</th>' + [0, 1, 2, 3].map(k => '<th class="' + (k === s.bank ? 'sel' : '') + '">banco ' + k + '</th>').join('') + '</tr></thead><tbody>';
+  let prev = -1;
+  rows.forEach(b => {
+    if (b > prev + 1) g += '<tr class="dots"><td class="pos">⋮</td><td colspan="4">⋮ blocos ' + (prev + 1) + (b - prev - 1 > 1 ? ' a ' + (b - 1) : '') + '</td></tr>';
+    prev = b;
+    g += '<tr' + (b === s.block ? ' class="blk"' : '') + '><td class="pos">' + fmt(b) + '</td>';
+    for (let k = 0; k < 4; k++) {
+      const w = b * 4 + k, cls = (k === s.bank ? 'bcol' : '') + (k === s.bank && b === s.block ? ' me' : '');
+      g += '<td class="' + cls + '" data-w="' + w + '" title="palavra ' + w + ': banco ' + k + ', posição ' + b + '">' +
+        (byteU ? '<b>pal. ' + fmt(w) + '</b><small>bytes ' + fmt(w * 4) + '–' + fmt(w * 4 + 3) + '</small>' : fmt(w)) + '</td>';
+    }
+    g += '</tr>';
+  });
+  g += '<tr class="dots"><td class="pos">⋮</td><td colspan="4">⋮ cada banco tem uma posição por bloco</td></tr></tbody>';
+  $('ilGrid').innerHTML = g;
+  $('ilLegend').innerHTML = '<span><code>linha ' + fmt(s.block) + '</code> o bloco ' + fmt(s.block) + ': as palavras ' + fmt(s.block * 4) + ' a ' + fmt(s.block * 4 + 3) + ', 1 em cada banco</span>' +
+    '<span><code>coluna</code> o banco ' + s.bank + ' guarda uma palavra de cada bloco: ' + [0, 1, 2].map(b => b * 4 + s.bank).join(', ') + ', … ' + fmt(s.word) + ', …</span>';
+
+  /* the address cut for the banks */
+  const n = Math.max(s.a.toString(2).length, byteU ? 5 : 3);
+  $('ilStrip').innerHTML = stripHTML([
+    { k: 'blk', cls: 'fx-blk', name: 'posição = nº do bloco', bits: n - 2 - (byteU ? 2 : 0), val: s.block },
+    { k: 'bank', cls: 'fx-word', name: 'banco', bits: 2, val: s.bank }
+  ].concat(byteU ? [{ k: 'byte', cls: 'fx-byte', name: 'byte', bits: 2, val: s.byte }] : []), n);
+
+  const st = [];
+  if (byteU) st.push('Endereço de byte ' + fmt(s.a) + ' = <code>' + bin(s.a, n) + '</code>: palavra = ⌊' + fmt(s.a) + ' ÷ 4⌋ = <b>' + fmt(s.word) + '</b>; os 2 bits de baixo (<code>' + bin(s.byte, 2) + '</code>) são o byte ' + s.byte + ' dentro dela e não chegam aos bancos.');
+  else st.push('Endereço de palavra ' + fmt(s.a) + ' = <code>' + bin(s.a, n) + '</code>.');
+  st.push('Banco = ' + fmt(s.word) + ' mod 4 = <b>' + s.bank + '</b>: os 2 bits de baixo do endereço da palavra (<code>' + bin(s.bank, 2) + '</code>).');
+  st.push('Posição dentro do banco = ⌊' + fmt(s.word) + ' ÷ 4⌋ = <b>' + fmt(s.block) + '</b>: o resto dos bits (<code>' + bin(s.block, n - 2 - (byteU ? 2 : 0)) + '</code>). É o <b>número do bloco</b>: as palavras ' + fmt(s.block * 4) + ' a ' + fmt(s.block * 4 + 3) + ' ficam todas na posição ' + fmt(s.block) + ', uma em cada banco.');
+  st.push('Num miss, a cache manda só o ' + fmt(s.block) + '. Cada banco lê a sua posição ' + fmt(s.block) + ' e devolve uma palavra do bloco: o banco 0 a ' + fmt(s.block * 4) + ', o 1 a ' + fmt(s.block * 4 + 1) + ', o 2 a ' + fmt(s.block * 4 + 2) + ' e o 3 a ' + fmt(s.block * 4 + 3) + '.');
+  st.push('O banco é a <b>palavra dentro do bloco</b> (' + fmt(s.word) + ' mod 4 = ' + s.bank + '): com bancos entrelaçados, a palavra k de qualquer bloco está sempre no banco k.');
+  $('ilSteps').innerHTML = st.map(x => '<li>' + x + '</li>').join('');
+  renderIlRun();
+}
+
+/* the hardware at cycle c */
+function hwSVG(P, c, s) {
+  const W = k => fmt(s.block * 4 + k);
+  const act = P.segs.filter(x => x.from <= c && c <= x.to);
+  const addrOn = act.some(x => x.kind === 'addr'), xf = act.find(x => x.kind === 'xfer');
+  const seg = (kind, k) => P.segs.find(x => x.kind === kind && x.k === k);
+  const prog = x => c < x.from ? 0 : c > x.to ? 1 : (c - x.from + 1) / (x.to - x.from + 1);
+  const t = (x, y, txt, cls) => '<text x="' + x + '" y="' + y + '" text-anchor="middle"' + (cls ? ' class="' + cls + '"' : '') + '>' + txt + '</text>';
+  const bar = (x, y, w, f) => '<rect class="track" x="' + x + '" y="' + y + '" width="' + w + '" height="6" rx="3"/><rect class="prog" x="' + x + '" y="' + y + '" width="' + (w * f).toFixed(1) + '" height="6" rx="3"/>';
+  let h = '<rect class="box" x="10" y="10" width="150" height="56" rx="6"/>' + t(85, 33, 'cache', 'b') + t(85, 52, 'miss: bloco ' + fmt(s.block), 'm');
+  h += '<path class="wire addr' + (addrOn ? ' on' : '') + '" d="M160 38 H810"/>';
+  h += '<text x="172" y="28" class="m">barramento de endereço' + (addrOn ? ': <tspan class="tg">bloco ' + fmt(s.block) + (P.org === 'ilv' ? ', para os 4 bancos' : '') + '</tspan>' : '') + '</text>';
+  let dataLab = 'barramento de dados (' + (P.org === 'wide' ? '4 palavras' : '1 palavra') + ')';
+  if (xf) dataLab += ': <tspan class="wd">' + (xf.k < 0 ? 'pal. ' + W(0) + ' a ' + W(3) : 'pal. ' + W(xf.k)) + '</tspan>';
+  if (P.org === 'ilv') {
+    [255, 410, 565, 720].forEach((cx, k) => {
+      const a = seg('acc', k), out = seg('xfer', k);
+      const busy = c >= a.from && c <= a.to, done = c > a.to, now = xf && xf.k === k, gone = c > out.to;
+      h += '<path class="wire addr' + (addrOn ? ' on' : '') + '" d="M' + cx + ' 38 V80"/>';
+      h += '<rect class="box' + (busy ? ' busy' : done ? ' done' : '') + '" x="' + (cx - 65) + '" y="80" width="130" height="78" rx="6"/>';
+      h += t(cx, 99, 'banco ' + k, 'b') + t(cx, 117, 'posição ' + fmt(s.block), 'm') + t(cx, 135, 'pal. ' + W(k), 'w') + bar(cx - 55, 144, 110, prog(a));
+      h += '<path class="wire" d="M' + cx + ' 158 V180"/>';
+      h += '<rect class="box' + (done ? ' full' + (gone ? ' sent' : '') : '') + '" x="' + (cx - 65) + '" y="180" width="130" height="28" rx="5"/>';
+      h += t(cx, 199, 'reg ' + k + ': ' + (done ? 'pal. ' + W(k) : 'vazio'), done ? 'w' : 'm');
+      h += '<path class="wire data' + (now ? ' on' : '') + '" d="M' + cx + ' 208 L' + (452 + k * 25) + ' 240"/>';
+    });
+    h += '<polygon class="mux" points="440,240 540,240 515,270 465,270"/>' + t(490, 260, 'MUX', 'b');
+    if (xf) h += '<text x="548" y="262" class="m">escolhe o reg ' + xf.k + '</text>';
+    h += '<path class="wire data' + (xf ? ' on' : '') + '" d="M490 270 V296 H85 V66"/>';
+  } else {
+    const wide = P.org === 'wide', busyAny = act.some(x => x.kind === 'acc');
+    h += '<path class="wire addr' + (addrOn ? ' on' : '') + '" d="M487 38 V80"/>';
+    h += '<rect class="box' + (busyAny ? ' busy' : '') + '" x="190" y="80" width="595" height="100" rx="6"/>';
+    h += t(487, 99, wide ? 'DRAM de 4 palavras de largura: lê o bloco inteiro de uma vez' : 'DRAM de 1 palavra de largura: um decodificador, uma leitura por vez', 'b');
+    for (let k = 0; k < 4; k++) {
+      const a = seg('acc', wide ? -1 : k), sx = 210 + k * 142;
+      const busy = c >= a.from && c <= a.to, done = c > a.to;
+      h += '<rect class="box' + (busy ? ' busy' : done ? ' full' : '') + '" x="' + sx + '" y="110" width="128" height="30" rx="5"/>' + t(sx + 64, 130, 'pal. ' + W(k) + (done ? ' ✓' : ''), busy || done ? 'w' : 'm');
+      if (!wide) h += bar(sx, 152, 128, prog(a));
+    }
+    if (wide) h += bar(210, 152, 554, prog(seg('acc', -1)));
+    h += '<path class="wire data' + (wide ? ' wide' : '') + (xf ? ' on' : '') + '" d="M487 180 V296 H85 V66"/>';
+    if (wide) h += '<text x="500" y="240" class="m">o multiplexador fica entre a cache e a CPU</text>';
+  }
+  h += '<text x="100" y="288" class="m">' + dataLab + '</text>';
+  return h;
+}
+
+function ilDescribe(P, c, s) {
+  const W = k => fmt(s.block * 4 + k), words = [0, 1, 2, 3].map(W).join(', ');
+  const act = P.segs.filter(x => x.from <= c && c <= x.to);
+  const a = act.find(x => x.kind === 'addr'), ac = act.filter(x => x.kind === 'acc'), xf = act.find(x => x.kind === 'xfer');
+  let t = '<b>Ciclo ' + c + '</b> · ';
+  if (a) t += P.org === 'ilv' ? 'endereço: a cache manda o número do bloco, <b>' + fmt(s.block) + '</b>, uma vez só. O fio chega aos 4 bancos ao mesmo tempo (broadcast), e cada banco vai ler a sua posição ' + fmt(s.block) + '.'
+    : P.org === 'wide' ? 'endereço: a cache manda o número do bloco, <b>' + fmt(s.block) + '</b>, à DRAM larga, que vai ler as 4 palavras numa leitura só.'
+    : 'endereço: a cache manda o endereço do bloco ' + fmt(s.block) + ' uma vez (o slide conta 1 ciclo). A DRAM vai ler as palavras ' + words + ' uma depois da outra.';
+  else if (ac.length) {
+    const i = c - ac[0].from + 1;
+    t += P.org === 'ilv' ? 'acesso, ciclo ' + i + ' de ' + IL_T.acc + ': os <b>4 bancos leem juntos</b> a posição ' + fmt(s.block) + ', cada um a sua palavra (' + words + '). São 4 memórias independentes, cada uma com o seu decodificador.'
+      : P.org === 'wide' ? 'acesso, ciclo ' + i + ' de ' + IL_T.acc + ': a DRAM de 4 palavras de largura lê as 4 palavras (' + words + ') de uma vez.'
+      : 'acesso à palavra <b>' + W(ac[0].k) + '</b> (' + (ac[0].k + 1) + 'ª de 4), ciclo ' + i + ' de ' + IL_T.acc + '. A DRAM tem um decodificador e 1 palavra de saída: a próxima leitura só começa depois desta.';
+  } else if (xf) t += P.org === 'ilv' ? 'transferência ' + (xf.k + 1) + ' de 4: os bancos já terminaram. O <b>multiplexador</b> escolhe o registrador ' + xf.k + ' e põe a palavra <b>' + W(xf.k) + '</b> no barramento de 1 palavra.'
+    : P.org === 'wide' ? 'transferência: as 4 palavras passam juntas pelo barramento de 4 palavras, em 1 ciclo.'
+    : 'transferência da palavra <b>' + W(xf.k) + '</b> pelo barramento de 1 palavra (1 ciclo).';
+  if (c === P.total) t += ' <b>Fim do miss:</b> ' + P.formula + ' = <b>' + P.total + ' ciclos</b>; banda = ' + IL_T.bytes + ' B ÷ ' + P.total + ' = <b>' + bwTxt(P.bw) + ' B/ciclo</b>.';
+  return t;
+}
+
+function tlHTML(P, c, s) {
+  const n = P.total, R = P.rows.length, W = k => fmt(s.block * 4 + k);
+  let h = '';
+  for (let i = 1; i <= n; i++) h += '<button type="button" class="cyc" style="grid-column:' + (i + 1) + ';grid-row:1" data-c="' + i + '" aria-label="ciclo ' + i + '" title="ciclo ' + i + '">' + (n <= 20 || i === 1 || i % 5 === 0 ? i : '') + '</button>';
+  P.rows.forEach((r, j) => {
+    h += '<span class="lab" style="grid-row:' + (j + 2) + '">' + r.name + '</span>';
+    P.segs.filter(x => x.row === r.id).forEach(x => {
+      const len = x.to - x.from + 1, st = x.to < c ? ' past' : x.from <= c ? ' now' : '';
+      const full = x.kind === 'addr' ? 'endereço: bloco ' + fmt(s.block) : x.kind === 'acc' ? 'acesso (15 ciclos): ' + (x.k < 0 ? 'palavras ' + W(0) + ' a ' + W(3) : 'palavra ' + W(x.k)) : 'transferência: ' + (x.k < 0 ? 'as 4 palavras' : 'palavra ' + W(x.k));
+      const lab = x.kind === 'addr' ? (n <= 20 ? 'end.' : 'e') : x.kind === 'acc' ? (len >= 10 ? (x.k < 0 ? 'lê ' + W(0) + '–' + W(3) : 'lê pal. ' + W(x.k)) : '') : (x.k < 0 ? '×4' : (n <= 20 ? 'p' + x.k : String(x.k)));
+      h += '<button type="button" class="sg k-' + x.kind + st + '" style="grid-row:' + (j + 2) + ';grid-column:' + (x.from + 1) + ' / ' + (x.to + 2) + '" data-c="' + x.from + '" title="ciclos ' + x.from + (len > 1 ? '–' + x.to : '') + ' · ' + full + '">' + lab + '</button>';
+    });
+  });
+  h += '<span class="cur" style="grid-column:' + (c + 1) + ';grid-row:1 / ' + (R + 2) + '"></span>';
+  return h;
+}
+
+function barsHTML() {
+  const plans = ['w1', 'wide', 'ilv'].map(ilvPlan), max = Math.max.apply(null, plans.map(p => p.total));
+  const nm = { addr: 'endereço', acc: 'acesso', xfer: 'transferência' };
+  return plans.map(p => {
+    const runs = [];    // consecutive cycles of the same kind, in time order
+    for (let i = 1; i <= p.total; i++) {
+      const kind = p.segs.find(x => x.from <= i && i <= x.to).kind;
+      if (runs.length && runs[runs.length - 1][0] === kind) runs[runs.length - 1][1]++; else runs.push([kind, 1]);
+    }
+    return '<button type="button" class="cbar' + (p.org === IL.org ? ' on' : '') + '" data-org="' + p.org + '"><span class="nm">' + ORG_NAME[p.org] + '<small>' + p.total + ' ciclos · ' + bwTxt(p.bw) + ' B/ciclo</small></span>' +
+      '<span><span class="track" style="width:' + (p.total / max * 100).toFixed(2) + '%">' + runs.map(r => '<i class="k-' + r[0] + '" style="flex:' + r[1] + '" title="' + nm[r[0]] + ': ' + r[1] + ' ciclo' + (r[1] > 1 ? 's' : '') + '"></i>').join('') + '</span>' +
+      '<span class="fx">' + p.formula + ' = ' + p.total + ' ciclos · ' + IL_T.bytes + ' B ÷ ' + p.total + ' = ' + bwTxt(p.bw) + ' B/ciclo</span></span></button>';
+  }).join('');
+}
+
+function renderIlRun() {
+  const s = IL.s; if (!s) return;
+  const P = ilvPlan(IL.org);
+  IL.c = Math.min(Math.max(1, IL.c), P.total);
+  segSet($('ilOrg'), IL.org);
+  $('ilHw').innerHTML = hwSVG(P, IL.c, s);
+  $('ilHw').setAttribute('aria-label', ORG_NAME[IL.org] + ', ciclo ' + IL.c + ' de ' + P.total);
+  $('ilPos').textContent = 'ciclo ' + IL.c + ' de ' + P.total + ' · ' + ORG_NAME[IL.org];
+  $('ilFirst').disabled = $('ilPrev').disabled = IL.c <= 1;
+  $('ilNext').disabled = $('ilLast').disabled = IL.c >= P.total;
+  $('ilNow').innerHTML = ilDescribe(P, IL.c, s);
+  const tl = $('ilTl');
+  tl.style.setProperty('--n', P.total); tl.style.setProperty('--cw', P.total <= 20 ? '30px' : '12px');
+  tl.innerHTML = tlHTML(P, IL.c, s);
+  $('ilBars').innerHTML = barsHTML();
+}
+function ilStop() { if (IL.timer) { clearInterval(IL.timer); IL.timer = null; } $('ilPlay').textContent = '▶ animar'; }
+function ilGo(c) { ilStop(); IL.c = c; renderIlRun(); }
+
+IL_PRESETS.forEach(p => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = p.name; b.dataset.id = p.id;
+  b.addEventListener('click', () => { IL.unit = p.unit; $('ilAddr').value = p.addr; IL.preset = p.id; renderIl(); });
+  $('ilPresets').appendChild(b);
+});
+segInit($('ilUnit'), v => { if (v !== IL.unit && IL.s) $('ilAddr').value = String(v === 'byte' ? IL.s.word * 4 : IL.s.word); IL.unit = v; IL.preset = null; renderIl(); });
+$('ilAddr').addEventListener('input', () => { IL.preset = null; renderIl(); });
+$('ilGrid').addEventListener('click', e => { const td = e.target.closest('[data-w]'); if (!td) return; const w = +td.dataset.w; $('ilAddr').value = String(IL.unit === 'byte' ? w * 4 : w); IL.preset = null; renderIl(); });
+segInit($('ilOrg'), v => { IL.org = v; ilGo(1); });
+$('ilBars').addEventListener('click', e => { const b = e.target.closest('[data-org]'); if (b) { IL.org = b.dataset.org; ilGo(1); } });
+$('ilTl').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) ilGo(+b.dataset.c); });
+$('ilFirst').addEventListener('click', () => ilGo(1));
+$('ilPrev').addEventListener('click', () => ilGo(IL.c - 1));
+$('ilNext').addEventListener('click', () => ilGo(IL.c + 1));
+$('ilLast').addEventListener('click', () => ilGo(ilvPlan(IL.org).total));
+$('ilPlay').addEventListener('click', () => {
+  if (IL.timer) return ilStop();
+  const total = ilvPlan(IL.org).total;
+  if (IL.c >= total) IL.c = 1;
+  renderIlRun();
+  $('ilPlay').textContent = '⏸ pausar';
+  IL.timer = setInterval(() => {
+    const T = ilvPlan(IL.org).total;
+    if (IL.c >= T) return ilStop();
+    IL.c++; renderIlRun();
+    if (IL.c >= T) ilStop();
+  }, IL.org === 'w1' ? 160 : 420);
+});
+$('ilAddr').value = '1200';
+renderIl();
+
 const want = (location.hash.match(/preset=([\w-]+)/) || [])[1];
 loadPreset(PRESETS.concat(PRESETS_EXT).find(p => p.id === want) || PRESETS.find(p => p.id === 'sl17'));
 vmLoad(VM_PRESETS[0]);
 
 /* exported for the test script */
-window.BITS = { layout, decompose, simulate, parseSeq, PRESETS, PRESETS_EXT, VM_PRESETS };
+window.BITS = { layout, decompose, simulate, parseSeq, ilvSplit, ilvPlan, PRESETS, PRESETS_EXT, VM_PRESETS };
 })();
 </script>
 <script>

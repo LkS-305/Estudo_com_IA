@@ -789,7 +789,7 @@ code.bits .k1{color:var(--amber);font-weight:600} code.bits .k2{color:var(--blue
   <!-- ===================== EX 5 ===================== -->
   <section class="sub" id="l5--e5" data-nav="Ex. 5 · DRAM: 65, 17 e 20 ciclos">
     <div class="sub-head"><h2>Ex. 5 · Miss penalty e banda com três organizações de DRAM</h2><span class="chip slides">slides 26–32</span></div>
-    <p class="src">lista 5, Exercício 5 · teoria: <a href="arquitetura_notebook_p3.html#mem--dram">memória principal e banda</a></p>
+    <p class="src">lista 5, Exercício 5 · teoria: <a href="arquitetura_notebook_p3.html#mem--dram">memória principal e banda</a> · visual: <a href="divisao_de_bits.html#banco">os 4 bancos, ciclo a ciclo</a></p>
     <div class="enun"><b class="t">Enunciado</b>
       <p>Um bloco de 4 palavras (16 bytes) é lido da memória principal por um barramento síncrono: 1 ciclo para mandar o endereço, 15 ciclos de acesso à DRAM por leitura, 1 ciclo para transferir cada dado. Calcule o miss penalty (ciclos) e a banda (bytes por ciclo) para: (1) DRAM de 1 palavra de largura; (2) DRAM de 4 palavras de largura; (3) 4 bancos entrelaçados de 1 palavra.</p></div>
     <div class="note"><b class="t">O que a questão testa</b><p>Saber quais passos são <b>repetidos por palavra</b> e quais acontecem <b>uma vez só</b> em cada organização. O endereço vai sempre uma vez; o que muda é quantos acessos de 15 ciclos e quantas transferências de 1 ciclo há.</p></div>
@@ -801,7 +801,7 @@ code.bits .k1{color:var(--amber);font-weight:600} code.bits .k2{color:var(--blue
         <li><b>Compare.</b><p>O entrelaçado fica perto do largo (20 contra 17 ciclos) com o barramento estreito e barato: o que pesa é o acesso de 15 ciclos, e ele já foi paralelizado. Por isso é a solução dos slides.</p></li>
       </ol>
       <div class="resp"><b class="t">Resposta</b><p>1 palavra: 65 ciclos, 0,25 B/ciclo · 4 palavras: 17 ciclos, 0,94 B/ciclo · entrelaçada: 20 ciclos, 0,80 B/ciclo.</p></div>
-      <div class="note warn"><b class="t">Erros comuns</b><p>Mandar o endereço 4 vezes na DRAM simples (o slide manda uma vez). No entrelaçado, contar 4 × 15: os bancos trabalham em paralelo. Esquecer que a banda é em bytes: 16 B, não 4 palavras.</p></div>
+      <div class="note warn"><b class="t">Erros comuns</b><p>Mandar o endereço 4 vezes na DRAM simples (o slide manda uma vez). No entrelaçado, contar 4 × 15: os bancos trabalham em paralelo. Esquecer que a banda é em bytes: 16 B, não 4 palavras. Achar que “1 bloco contém 4 bancos”: é cada banco que guarda uma palavra de cada bloco (veja a <a href="divisao_de_bits.html#banco">grade dos bancos</a>).</p></div>
     </div></details>
     <div class="tool dram" id="dramTool" data-preset="sl27"></div>
   </section>
