@@ -6,6 +6,9 @@ Conteudo/
 _build/
 _notebook/
 
+# Contexto local de cada matéria (regras que variam por matéria; não vai para o repo)
+*/CLAUDE.md
+
 # Sistema / editor
 .DS_Store
 Thumbs.db
