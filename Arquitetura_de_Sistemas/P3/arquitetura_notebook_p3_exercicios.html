@@ -487,36 +487,36 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 /* ---------- screen fit ----------
    Targets: 14" laptop 1920x1080 at 150% (~1280x640 CSS px) and 125% (~1536x730),
    22" monitor 1920x1080 at 100% (~1920x950) and the same monitor in portrait (~1080x1820).
-   The page column grows with the screen and is centred in the space right of the sidebar;
-   running text keeps a readable measure while tables, tools, formulas and figures use the
-   whole column. The top bar follows the same column so the breadcrumb lines up with the page. */
-:root{--side-w:300px;--pw:790px;--gut:56px;--measure:68ch}
+   Same column as the two auxiliary pages (divisao_de_bits, entrada_saida_visual): up to 1040 px,
+   centred right of the sidebar with a 20 px margin, and running text uses the whole column
+   (the owner wants the page filled, not a narrow measure). The top bar follows the same column. */
+:root{--side-w:272px;--pw:1040px;--gut:20px;--measure:none}
 .app{grid-template-columns:var(--side-w) minmax(0,1fr)}
 .page{max-width:var(--pw)}
 main{padding-left:max(var(--gut),calc((100% - var(--pw)) / 2));padding-right:max(var(--gut),calc((100% - var(--pw)) / 2))}
 .topbar{padding-left:max(var(--gut),calc((100% - var(--pw)) / 2));padding-right:max(var(--gut),calc((100% - var(--pw)) / 2))}
-p,li{max-width:var(--measure)}
-.lead{max-width:calc(var(--measure) - 4ch)}
+p,li{max-width:none}
+.lead{max-width:820px}
 /* lines that are labels, not prose, may use the full column */
 .src,.fex,.fsrc,.note p,.fcard p,details.sol li,td li{max-width:none}
 /* formulas wrap instead of hiding their end behind a sideways scroll */
 .eq{white-space:normal;line-height:1.75}
 /* portrait monitor and small windows that still show the sidebar */
 @media (min-width:901px) and (max-width:1279px){
-  :root{--side-w:260px;--gut:32px;--pw:820px}
+  :root{--side-w:240px}
   .side{padding:18px 12px 32px}
 }
 /* laptop at 150% */
 @media (min-width:1280px){
-  :root{--side-w:272px;--gut:44px;--pw:880px;--measure:72ch}
+  :root{--side-w:272px}
 }
 /* laptop at 125% */
 @media (min-width:1500px){
-  :root{--side-w:292px;--gut:56px;--pw:1000px;--measure:76ch}
+  :root{--side-w:292px}
 }
 /* 22" monitor at 100% */
 @media (min-width:1800px){
-  :root{--side-w:316px;--pw:1080px;--measure:84ch}
+  :root{--side-w:316px}
   body{font-size:16.5px}
   .lead{font-size:18.5px}
   h1{font-size:40px} h2{font-size:27px}
@@ -1536,7 +1536,7 @@ NB.reveal = function(elem){
     try { history.pushState(null, '', '#' + (sec ? sec.id : page.id)); } catch(e){}
     route();
   }
-  requestAnimationFrame(() => elem.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  requestAnimationFrame(() => elem.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 };
 
 /* scroll spy for sub links */
@@ -1631,6 +1631,15 @@ $('#menuBtn').addEventListener('click', () => {
   const open = side.classList.toggle('open');
   $('#menuBtn').setAttribute('aria-expanded', String(open));
 });
+/* The mobile drawer also closes on Escape (focus back to the button) and on a click outside it. */
+function closeDrawer(focus){
+  if (!side.classList.contains('open')) return;
+  side.classList.remove('open');
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
+  if (focus) $('#menuBtn').focus();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(true); });
+document.addEventListener('click', e => { if (!e.target.closest('#side') && !e.target.closest('#menuBtn')) closeDrawer(false); });
 
 
 NB.route = route;
