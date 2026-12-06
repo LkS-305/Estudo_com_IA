@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,500&display=swap">
 <style>
 :root{
-  --ground:#F4F5F9; --side:#EAECF3; --surface:#FFFFFF; --surface-2:#EEF0F6; --code:#EFF1F7; --canvas:#FBFBFD;
-  --ink:#181B2A; --muted:#575D75; --rule:#D6D9E5; --rule-strong:#AEB3C8; --edge:#4A5170;
-  --accent:#3647A6; --accent-ink:#FFFFFF; --accent-soft:#E1E5F8;
+  --ground:#F8F1F0; --side:#F0E3E1; --surface:#FFFFFF; --surface-2:#F3E8E6; --code:#F3E9E7; --canvas:#FDF9F8;
+  --ink:#231A1B; --muted:#6A5658; --rule:#E3D3D0; --rule-strong:#C9B1AD; --edge:#5A4446;
+  --accent:#9A2E3A; --accent-ink:#FFFFFF; --accent-soft:#F4DADD;
   --amber:#8A5A0B; --amber-soft:#F7E8CC;
   --ok:#1D7A4E; --ok-soft:#DAF0E3;
-  --danger:#A6392D; --danger-soft:#F7DEDA;
+  --danger:#C8361F; --danger-soft:#FBE4DE;
   --eps:#7B4AAE; --eps-soft:#EFE6F8;
-  --grid:rgba(54,71,166,.075);
+  --grid:rgba(154,46,58,.07);
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
   --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
@@ -22,26 +22,26 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --ground:#0E1018; --side:#121521; --surface:#161A27; --surface-2:#1D2233; --code:#131725; --canvas:#12151F;
-    --ink:#DFE3F1; --muted:#959CB6; --rule:#2A3045; --rule-strong:#444B66; --edge:#A3AAC6;
-    --accent:#9AA8F6; --accent-ink:#0B0E1C; --accent-soft:#222A52;
+    --ground:#170F10; --side:#1F1415; --surface:#241819; --surface-2:#2C1E20; --code:#211617; --canvas:#1B1213;
+    --ink:#EDE3E2; --muted:#B09C9C; --rule:#3A2A2C; --rule-strong:#54403F; --edge:#C4ADAC;
+    --accent:#F08C96; --accent-ink:#1F0A0D; --accent-soft:#3A1C21;
     --amber:#E6AF57; --amber-soft:#3B2C12;
     --ok:#5FC896; --ok-soft:#173526;
-    --danger:#F08C7D; --danger-soft:#3E1F1B;
+    --danger:#FF7A5C; --danger-soft:#3F1A12;
     --eps:#C6A3F0; --eps-soft:#2C2240;
-    --grid:rgba(154,168,246,.07);
+    --grid:rgba(240,140,150,.07);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --ground:#0E1018; --side:#121521; --surface:#161A27; --surface-2:#1D2233; --code:#131725; --canvas:#12151F;
-  --ink:#DFE3F1; --muted:#959CB6; --rule:#2A3045; --rule-strong:#444B66; --edge:#A3AAC6;
-  --accent:#9AA8F6; --accent-ink:#0B0E1C; --accent-soft:#222A52;
+  --ground:#170F10; --side:#1F1415; --surface:#241819; --surface-2:#2C1E20; --code:#211617; --canvas:#1B1213;
+  --ink:#EDE3E2; --muted:#B09C9C; --rule:#3A2A2C; --rule-strong:#54403F; --edge:#C4ADAC;
+  --accent:#F08C96; --accent-ink:#1F0A0D; --accent-soft:#3A1C21;
   --amber:#E6AF57; --amber-soft:#3B2C12;
   --ok:#5FC896; --ok-soft:#173526;
-  --danger:#F08C7D; --danger-soft:#3E1F1B;
+  --danger:#FF7A5C; --danger-soft:#3F1A12;
   --eps:#C6A3F0; --eps-soft:#2C2240;
-  --grid:rgba(154,168,246,.07);
+  --grid:rgba(240,140,150,.07);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -57,9 +57,13 @@ var sub,var sup{font-style:normal;font-size:.72em}
 mark{background:var(--amber-soft);color:inherit;border-radius:2px;padding:0 1px}
 
 /* ---------- shell ---------- */
-.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .brand{font-family:var(--mono);font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+.sibs{display:flex;flex-wrap:wrap;gap:4px;margin-top:-4px}
+.sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--rule);border-radius:99px}
+.sibs a:hover{color:var(--ink);border-color:var(--rule-strong)}
+.sibs a[aria-current]{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:600}
 .brand strong{display:block;font-family:var(--serif);font-size:22px;line-height:1.15;color:var(--ink);letter-spacing:-.005em;font-weight:600;margin-top:3px}
 .search{width:100%;font:14px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
 .search::placeholder{color:var(--muted)}
@@ -81,14 +85,14 @@ mark{background:var(--amber-soft);color:inherit;border-radius:2px;padding:0 1px}
 
 /* ---------- header ---------- */
 .col{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 56px;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px var(--pad-x);background:var(--ground);border-bottom:1px solid var(--rule)}
 .crumb{flex:1;min-width:0;font:12.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumb b{font-weight:600;color:var(--ink)}
 .top-prog{font:12px var(--mono);color:var(--muted);white-space:nowrap}
 #menuBtn{display:none}
-main{padding:36px 56px 80px;min-width:0;overflow-wrap:break-word}
+main{padding:36px var(--pad-x) 80px;min-width:0;overflow-wrap:break-word}
 .eyebrow,.src,.filehead,.outline li b{overflow-wrap:anywhere}
-.page{max-width:800px}
+.page{max-width:var(--pw)}
 .page[hidden]{display:none!important}
 
 /* ---------- type ---------- */
@@ -97,9 +101,9 @@ h1{font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.1;margi
 h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2;margin:0;text-wrap:balance;letter-spacing:-.005em}
 h3{font-family:var(--sans);font-weight:600;font-size:17px;margin:26px 0 6px}
 h4{font:600 14px var(--sans);color:var(--muted);margin:20px 0 6px}
-p,li{max-width:68ch}
+p,li{max-width:var(--measure)}
 p{margin:0 0 12px}
-.lead{font-size:17.5px;line-height:1.55;color:var(--ink);max-width:62ch}
+.lead{font-size:17.5px;line-height:1.55;color:var(--ink);max-width:calc(var(--measure) - 6ch)}
 .muted{color:var(--muted)}
 .small{font-size:13.5px}
 ul.plain,ol.plain{padding-left:1.25em;margin:0 0 12px}
@@ -368,7 +372,7 @@ svg.mfig polygon.hd{fill:var(--amber);stroke:none}
 
 .dirtree{font:13.5px/1.75 var(--mono);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:12px 16px;overflow-x:auto;white-space:pre}
 .dirtree .d{color:var(--muted)}
-.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);max-width:800px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);max-width:var(--pw)}
 .pager a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);font-weight:600;max-width:48%;overflow-wrap:anywhere;min-width:0}
 .pager a span{font:12px var(--mono);color:var(--muted);font-weight:400}
 .pager a.next{text-align:right;margin-left:auto}
@@ -405,8 +409,35 @@ table.diag td.q{background:var(--danger-soft);color:var(--danger);font-weight:70
 table.diag td.click{cursor:pointer}
 table.gridq td.rep{text-decoration:line-through;color:var(--muted)}
 table.gridq td.odd{background:var(--surface-2)}
+/* ---------- ajuste às telas (skill study-notebook) ----------
+   Notebook a 150% (~1280x640) e a 125% (~1536x730), monitor 1920x950 deitado e 1080x1820 em pé, e celular.
+   A coluna da página cresce com a tela e fica centrada à direita da barra lateral; o texto corrido mantém
+   uma medida legível, e tabelas, ferramentas e figuras usam a coluna inteira. */
+:root{--side-w:300px;--pw:800px;--gut:56px;--measure:68ch;--pad-x:max(var(--gut),calc((100% - var(--pw)) / 2))}
+.src,.note p,details.sol li,td li{max-width:none}
+@media (min-width:901px) and (max-width:1279px){
+  :root{--side-w:260px;--gut:32px;--pw:820px}
+  .side{padding:18px 12px 32px}
+}
+@media (min-width:1280px){ :root{--side-w:272px;--gut:44px;--pw:880px;--measure:72ch} }
+@media (min-width:1500px){ :root{--side-w:292px;--gut:56px;--pw:1000px;--measure:76ch} }
+@media (min-width:1800px){
+  :root{--side-w:316px;--pw:1080px;--measure:84ch}
+  body{font-size:16.5px}
+  .lead{font-size:18.5px}
+  h1{font-size:40px} h2{font-size:27px}
+  .tree{font-size:14.5px}
+}
+@media (min-width:901px) and (max-height:760px){
+  html{scroll-padding-top:60px}
+  .topbar{padding-top:7px;padding-bottom:7px}
+  main{padding-top:26px}
+  .side{gap:10px;padding-top:16px}
+  .brand strong{font-size:19px}
+}
+
 @media (max-width: 900px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr)}
   .topbar{padding:10px 16px}
   #menuBtn{display:inline-flex}
   .side{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:10;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 0 100vmax transparent}
@@ -418,17 +449,31 @@ table.gridq td.odd{background:var(--surface-2)}
   .top-prog{display:none}
 }
 @media (prefers-reduced-motion: reduce){ .side{transition:none} }
+/* ---------- ocultar / mostrar a barra lateral (desktop; no celular fica a gaveta) ----------
+   O #sideBtn fica na borda esquerda da barra do topo; o estado fica salvo por caderno ("<chave>-side"). */
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px, var(--pad-x, 56px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-width:900px){ .side-btn{display:none} }
 </style>
 
+<script id="sideInit">/* barra lateral oculta antes da primeira pintura (fora da contagem de scripts do check_html) */(function(){try{if(JSON.parse(localStorage.getItem('alc2s26p2-side'))==='hidden')document.documentElement.setAttribute('data-side','hidden')}catch(e){}})();</script>
 <div class="app">
 <aside class="side" id="side">
   <div class="brand">Automatos/P2/<strong>Autômatos · P2</strong>Linguagens e Computação</div>
+  <nav class="sibs" aria-label="Cadernos da P2"><a href="automatos_p2_notebook.html" aria-current="page">Caderno</a><a href="automatos_p2_listas.html">Listas</a></nav>
   <input class="search" id="search" type="search" placeholder="Buscar: pilha, CYK, Turing, diagonal…" aria-label="Buscar no caderno">
   <div class="search-count" id="searchCount"></div>
   <nav class="tree" id="tree" aria-label="Sumário"></nav>
 </aside>
 <div class="col">
 <header class="topbar">
+  <button class="btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
   <button class="btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
   <div class="crumb" id="crumb"></div>
   <span class="top-prog" id="topProg"></span>
@@ -2839,6 +2884,19 @@ function runSearch() {
   count.textContent = n ? (n === 1 ? '1 seção encontrada' : n + ' seções encontradas') : 'Nenhuma seção menciona “' + search.value.trim() + '”';
 }
 search.addEventListener('input', runSearch);
+
+/* desktop: ocultar / mostrar a barra lateral (#sideBtn); salvo por caderno */
+(function () {
+  const b = $('#sideBtn'); if (!b) return;
+  const root = document.documentElement;
+  const label = () => { const h = root.getAttribute('data-side') === 'hidden';
+    const t = h ? 'Mostrar a barra lateral' : 'Ocultar a barra lateral';
+    b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!h)); };
+  const set = h => { if (h) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+    store.set('alc2s26p2-side', h ? 'hidden' : 'shown'); label(); };
+  set(store.get('alc2s26p2-side', 'shown') === 'hidden');
+  b.addEventListener('click', () => set(root.getAttribute('data-side') !== 'hidden'));
+})();
 
 $('#menuBtn').addEventListener('click', () => {
   const open = side.classList.toggle('open');
