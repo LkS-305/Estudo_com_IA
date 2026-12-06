@@ -44,27 +44,3 @@ Estudo_com_IA/
     └── P2_pratica/
         └── guia_p2_pratica_redes.html
 ```
-
-A P3 de Arquitetura cobre os caps. 5 e 6 dos slides (hierarquia de memória e E/S) e é guiada pelos exemplos
-dos slides, já que a prova segue os slides e não o livro; o que vem só do livro fica marcado como extra.
-O caderno tem uma página de referência com todas as fórmulas dos caps. 5 e 6, cada valor explicado e com o
-exemplo dos slides. `divisao_de_bits.html` mostra visualmente a memória inteira cortada em blocos e palavras,
-como byte, palavra e bloco (linha) se encaixam, o que é associatividade,
-como o endereço se divide em tag, índice e offsets (e em VPN, PPN e offset na memória virtual), para que serve
-cada campo, como a memória entrelaçada espalha o bloco por 4 bancos (com as três organizações ciclo a ciclo), e um simulador que leva cada endereço pela TLB, pela tabela de páginas e pela cache, dizendo onde dá hit ou miss e por quê e onde o acesso cai na cache, com os exemplos dos slides. `entrada_saida_visual.html` faz o mesmo
-para E/S: as peças do sistema, um bloco ciclo a ciclo no barramento, síncrono × assíncrono e o handshake sinal
-por sinal, arbitração, o tempo da CPU em polling, interrupção e DMA, e o controlador DMA passo a passo.
-`arquitetura_notebook_p3_exercicios.html` traz as listas dos caps. 5 e 6 resolvidas passo a passo (enunciado,
-o que a questão testa, cada conta explicada, erros comuns e o simulador com os números da questão), mais os
-exemplos dos slides que as listas não repetem. Os quatro arquivos da P3 se ligam por caminhos relativos:
-mantenha-os juntos na pasta `P3/`.
-O paralelismo (cap. 7) não cai na P3: virou uma tarefa à parte, em `Tarefa_Paralelismo/`. Mantenha `P3/` e
-`Tarefa_Paralelismo/` lado a lado para o link entre os dois cadernos funcionar.
-
-A P2 de Redes tem dois arquivos: `notebook-redes-p2.html` traz a teoria e a prova antiga resolvida, e
-`notebook-redes-p2-exercicios.html` traz as listas resolvidas e o treino de sequenciamento TCP. Os dois
-precisam ficar na mesma pasta, porque um aponta para o outro.
-
-O guia da P2 prática de Redes (`guia_p2_pratica_redes.html`) cobre o HSRP (gabarito da aula e os 5 cenários
-resolvidos, com laboratório de failover e corretor de comandos) e resume a P1 prática com links para
-`P1_pratica/`. Mantenha as duas pastas lado a lado para os links funcionarem.
