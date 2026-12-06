@@ -8,14 +8,19 @@
   /* tema e barra lateral antes da primeira pintura */
   (function () { try { var t = localStorage.getItem('lab6-theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('lab6-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 :root{
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",var(--sans);
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --side:#DFEDE8; --surface-2:#E7F1ED; --rule-strong:#A9C5BA; --accent-soft:#D8EEE5; --ink-2:#2A3A34;
   --bg:#EDF5F2; --surface:#FFFFFF; --fg:#15211D; --muted:#536860; --line:#D0E1DA;
   --accent:#0F7B5A; --ospf:#1b7a4c; --ospf-bg:rgba(27,122,76,.07); --ext:#7b3fa8;
   --warn:#8a5200; --warn-bg:#fff3d6; --bad:#b3261e; --ok:#1b7a4c; --path:#e0661b;
   --code-bg:#E7F1ED; --code-fg:#15211D; --chip:#E7F1ED;
-  --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -36,9 +41,9 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:58px}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 .kicker{font:600 13px/1 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:6px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:10px 0 8px;letter-spacing:-.01em}
+h1{font-family:var(--cond);font-weight:600;font-size:clamp(28px,5vw,40px);line-height:1.15;margin:10px 0 8px;letter-spacing:-.01em}
 .lead{margin:0;color:var(--muted);max-width:70ch}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
 .chip{display:inline-block;background:var(--chip);color:var(--fg);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
@@ -48,7 +53,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:10px 0 8px;letter-spac
 button{font:inherit;cursor:pointer}
 a{color:var(--accent)}
 section{padding-top:26px}
-h2{font-size:24px;line-height:1.25;margin:10px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+h2{font-family:var(--cond);font-weight:600;font-size:24px;line-height:1.25;margin:10px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
 h2 .n{font:600 15px var(--mono);color:var(--muted);margin-right:8px}
 h3{font-size:18px;margin:24px 0 8px}
 p,li{max-width:76ch}
@@ -97,12 +102,12 @@ svg text{fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:5p
 .dev.off circle,.dev.off rect{stroke:var(--muted);stroke-dasharray:4 3}
 .dev .ico{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
 .dev.pc .ico{stroke:var(--muted)}
-.d-lab{font:700 17px system-ui,sans-serif}
+.d-lab{font:700 17px var(--sans)}
 .d-sub{font:500 14px var(--mono);fill:var(--muted)}
 .t-net{font:600 14px var(--mono);fill:var(--ospf)}
 .t-port{font:500 13px var(--mono);fill:var(--muted)}
 .reg{fill:var(--ospf-bg);stroke:var(--ospf);stroke-width:1.6;stroke-dasharray:6 5}
-.reg-t{font:600 14px system-ui,sans-serif;fill:var(--ospf)}
+.reg-t{font:600 14px var(--sans);fill:var(--ospf)}
 .reg.a1{fill:rgba(31,95,174,.07);stroke:var(--accent)}
 .reg-t.a1{fill:var(--accent)}
 .reg.scen{fill:none;stroke:var(--line);stroke-dasharray:none;stroke-width:2}
@@ -126,12 +131,12 @@ footer{max-width:var(--pw);margin:40px auto 0;padding:14px 20px 40px;border-top:
 @media (min-width:1800px){ :root{--side-w:316px;--pw:1080px} body{font-size:16.5px} }
 @media (min-width:901px) and (max-width:1279px){ :root{--side-w:240px} }
 main{max-width:var(--pw);margin:0 auto;padding:22px 20px 40px}
-.iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--fg);border-radius:6px;padding:4px 10px;font:500 13px system-ui,sans-serif;cursor:pointer}
+.iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--fg);border-radius:6px;padding:4px 10px;font:500 13px var(--sans);cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 14px 32px;display:flex;flex-direction:column;gap:14px}
 .side .brand{font:13px var(--mono);color:var(--muted);letter-spacing:.02em}
-.side .brand strong{display:block;font:650 20px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);margin-top:2px}
+.side .brand strong{display:block;font:600 20px/1.2 var(--cond);color:var(--fg);margin-top:2px}
 .sibs{display:flex;flex-wrap:wrap;gap:4px}
 .sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--line);border-radius:99px}
 .sibs a:hover{color:var(--fg);border-color:var(--rule-strong)}

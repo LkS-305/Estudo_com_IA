@@ -2,10 +2,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redes de Computadores · P2 · prática</title>
 <meta name="description" content="Caderno da P2 prática de Redes de Computadores: HSRP passo a passo (gabarito e os 5 cenários), revisão da P1 prática, laboratório de failover e corretor de comandos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 /* Paleta do guia do Lab 6 (papel claro, azul de link, verde OSPF, roxo de canal, laranja de caminho).
-   Fontes do sistema: o arquivo abre igual sem internet. */
+   Fontes IBM Plex (padrão dos cadernos); sem internet, as do sistema. */
 :root{
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",var(--sans);
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --ground:#EDF5F2; --side:#DFEDE8; --surface:#FFFFFF; --surface-2:#E7F1ED; --code:#E7F1ED;
   --ink:#15211D; --muted:#536860; --rule:#D0E1DA; --rule-strong:#A9C5BA;
   --accent:#0F7B5A; --accent-ink:#FFFFFF; --accent-soft:#D8EEE5;
@@ -16,8 +22,6 @@
   --danger:#b3261e; --danger-soft:#f8deda;
   --path:#e0661b;
   --a0:#1b7a4c; --a1:#1f5fae; --a2:#7b3fa8; --a3:#a3570f;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -60,7 +64,7 @@ code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);padding:
 .app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .brand{font:12.5px var(--mono);color:var(--muted);letter-spacing:.02em}
-.brand strong{display:block;font:650 20px/1.2 var(--sans);color:var(--ink);margin-top:3px;letter-spacing:-.005em}
+.brand strong{display:block;font:600 20px/1.2 var(--cond);color:var(--ink);margin-top:3px;letter-spacing:-.005em}
 .search{width:100%;font:14px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
 .search::placeholder{color:var(--muted)}
 .search-count{font:12px var(--mono);color:var(--muted);min-height:1em}
@@ -96,8 +100,8 @@ main{padding:34px var(--pad-x) 80px;min-width:0;overflow-wrap:break-word}
 
 /* ---------- type ---------- */
 .eyebrow{font:600 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;overflow-wrap:anywhere}
-h1{font:700 clamp(28px,4.4vw,38px)/1.15 var(--sans);margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
-h2{font:650 23px/1.25 var(--sans);margin:0;text-wrap:balance}
+h1{font:600 clamp(28px,4.4vw,38px)/1.15 var(--cond);margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:600 23px/1.25 var(--cond);margin:0;text-wrap:balance}
 h3{font:650 17.5px var(--sans);margin:24px 0 8px}
 h4{font:600 14.5px var(--sans);color:var(--muted);margin:18px 0 6px}
 p,li{max-width:var(--measure)}
