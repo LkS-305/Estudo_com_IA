@@ -3,50 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 6 · OSPF</title>
+<title>Redes de Computadores · P1 prática · Lab 6 · OSPF</title>
+<script>
+  /* tema e barra lateral antes da primeira pintura */
+  (function () { try { var t = localStorage.getItem('lab6-theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('lab6-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
+</script>
 <style>
 :root{
-  --bg:#f7f6f2; --surface:#ffffff; --fg:#1d232b; --muted:#5b6470; --line:#d9d5ca;
-  --accent:#1f5fae; --ospf:#1b7a4c; --ospf-bg:rgba(27,122,76,.07); --ext:#7b3fa8;
+  --side:#DFEDE8; --surface-2:#E7F1ED; --rule-strong:#A9C5BA; --accent-soft:#D8EEE5; --ink-2:#2A3A34;
+  --bg:#EDF5F2; --surface:#FFFFFF; --fg:#15211D; --muted:#536860; --line:#D0E1DA;
+  --accent:#0F7B5A; --ospf:#1b7a4c; --ospf-bg:rgba(27,122,76,.07); --ext:#7b3fa8;
   --warn:#8a5200; --warn-bg:#fff3d6; --bad:#b3261e; --ok:#1b7a4c; --path:#e0661b;
-  --code-bg:#efede6; --code-fg:#1d232b; --chip:#e8e5dc;
+  --code-bg:#E7F1ED; --code-fg:#15211D; --chip:#E7F1ED;
   --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#13161a; --surface:#1b1f25; --fg:#e5e8ec; --muted:#9aa3ae; --line:#2e343c;
-    --accent:#7ab0f2; --ospf:#55c993; --ospf-bg:rgba(85,201,147,.07); --ext:#c7a0f0;
+  --side:#10201B; --surface-2:#182E27; --rule-strong:#355247; --accent-soft:#123A2D; --ink-2:#BFD0C8;
+    --bg:#0C1714; --surface:#13251F; --fg:#DCE8E3; --muted:#90A69D; --line:#22382F;
+    --accent:#4FC49A; --ospf:#55c993; --ospf-bg:rgba(85,201,147,.07); --ext:#c7a0f0;
     --warn:#f2b54e; --warn-bg:#2a2316; --bad:#f2847c; --ok:#55c993; --path:#ff9d55;
-    --code-bg:#0f1216; --code-fg:#dfe3e8; --chip:#262b33; color-scheme:dark;
+    --code-bg:#11201B; --code-fg:#DCE8E3; --chip:#182E27; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#13161a; --surface:#1b1f25; --fg:#e5e8ec; --muted:#9aa3ae; --line:#2e343c;
-  --accent:#7ab0f2; --ospf:#55c993; --ospf-bg:rgba(85,201,147,.07); --ext:#c7a0f0;
+  --side:#10201B; --surface-2:#182E27; --rule-strong:#355247; --accent-soft:#123A2D; --ink-2:#BFD0C8;
+  --bg:#0C1714; --surface:#13251F; --fg:#DCE8E3; --muted:#90A69D; --line:#22382F;
+  --accent:#4FC49A; --ospf:#55c993; --ospf-bg:rgba(85,201,147,.07); --ext:#c7a0f0;
   --warn:#f2b54e; --warn-bg:#2a2316; --bad:#f2847c; --ok:#55c993; --path:#ff9d55;
-  --code-bg:#0f1216; --code-fg:#dfe3e8; --chip:#262b33; color-scheme:dark;
+  --code-bg:#11201B; --code-fg:#DCE8E3; --chip:#182E27; color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:58px}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px 64px}
-header.top{padding:36px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
-header.top .kicker{font:600 13px/1 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.kicker{font:600 13px/1 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:6px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:10px 0 8px;letter-spacing:-.01em}
-header.top p{margin:0;color:var(--muted);max-width:70ch}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.lead{margin:0;color:var(--muted);max-width:70ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
 .chip{display:inline-block;background:var(--chip);color:var(--fg);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
 .chip.ospf{background:var(--ospf-bg);color:var(--ospf);border:1px solid var(--ospf)}
 .chip.pp{background:transparent;color:var(--ext);border:1px solid var(--ext)}
 .chip.wn{background:var(--warn-bg);color:var(--warn)}
 button{font:inherit;cursor:pointer}
-.theme-btn{margin-left:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px}
-nav.toc{margin:18px 0 8px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-nav.toc b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
-nav.toc li{break-inside:avoid;padding:1px 0}
-@media (max-width:640px){nav.toc ol{columns:1}}
 a{color:var(--accent)}
 section{padding-top:26px}
 h2{font-size:24px;line-height:1.25;margin:10px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -117,43 +116,104 @@ svg text{fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:5p
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:6px 2px 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend svg{width:34px;height:12px;min-width:0}
-footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer{max-width:var(--pw);margin:40px auto 0;padding:14px 20px 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* ---------- layout de página auxiliar (skill study-notebook, assets/aux_page.html) ----------
+   Barra lateral com os arquivos da P1 prática e o sumário desta página, barra do topo fina com o botão de
+   ocultar a barra lateral; a coluna cresce com a tela (notebook 150%/125%, monitor deitado e em pé). */
+:root{--pw:1000px;--side-w:272px}
+@media (min-width:1500px){ :root{--side-w:292px;--pw:1040px} }
+@media (min-width:1800px){ :root{--side-w:316px;--pw:1080px} body{font-size:16.5px} }
+@media (min-width:901px) and (max-width:1279px){ :root{--side-w:240px} }
+main{max-width:var(--pw);margin:0 auto;padding:22px 20px 40px}
+.iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--fg);border-radius:6px;padding:4px 10px;font:500 13px system-ui,sans-serif;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.side .brand{font:13px var(--mono);color:var(--muted);letter-spacing:.02em}
+.side .brand strong{display:block;font:650 20px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);margin-top:2px}
+.sibs{display:flex;flex-wrap:wrap;gap:4px}
+.sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--line);border-radius:99px}
+.sibs a:hover{color:var(--fg);border-color:var(--rule-strong)}
+.sibs a[aria-current]{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:600}
+.toc-h{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
+.toc{display:flex;flex-direction:column;gap:1px}
+.toc a{display:block;text-decoration:none;color:var(--ink-2);font-size:14.5px;line-height:1.35;padding:6px 10px;border-radius:6px}
+.toc a:hover{background:var(--surface)}
+.toc a[aria-current]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.side-links{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.side-links a{font-size:13.5px;text-decoration:none}
+.side-links a:hover{text-decoration:underline}
+.col{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:9px 20px 9px 56px;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .crumb{font:13px var(--mono);color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .crumb b{color:var(--fg)}
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+#menuBtn{display:none}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px,calc((100% - var(--pw)) / 2 + 20px));padding-right:max(20px,calc((100% - var(--pw)) / 2 + 20px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-height:760px) and (min-width:901px){ html{scroll-padding-top:50px} .side{gap:10px;padding-top:14px} .toc a{padding:5px 10px} main{padding-top:16px} }
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side-btn{display:none}
+  #menuBtn{display:inline-flex}
+  .topbar{padding:9px 14px}
+  main{padding:18px 16px 40px}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 0 100vmax transparent}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .side{transition:none} }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<header class="top">
-  <div class="kicker">Redes de Computadores · Prática · Lab 6</div>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand">P1_pratica/<strong>Lab 6 · OSPF</strong></div>
+  <nav class="sibs" aria-label="Arquivos da P1 prática"><a href="guia_p1_pratica_redes.html">Guia da prova</a><a href="lab06_ospf.html" aria-current="page">Lab 6</a><a href="lab07_guia.html">Lab 7</a></nav>
+  <p class="toc-h">Nesta página</p>
+  <nav class="toc" id="toc" aria-label="Nesta página">
+    <a href="#resumo">Resumo em 30 segundos</a>
+    <a href="#mapa">Mapa do arquivo</a>
+    <a href="#cenario-a">Cenário A: a rede configurada</a>
+    <a href="#config-a">Configuração de cada roteador</a>
+    <a href="#rotas">Tabelas de rotas esperadas</a>
+    <a href="#usar">Como usar no Packet Tracer</a>
+    <a href="#experimentos">Experimentos</a>
+    <a href="#aula">Como a aula montou a rede (log)</a>
+    <a href="#cenario-b">Cenário B: “Exercício 2”</a>
+    <a href="#cenario-c">Cenário C: “Exercício 1”</a>
+    <a href="#erros">Erros comuns</a>
+    <a href="#cli">Referência rápida da CLI</a>
+    <a href="#fonte">Como este guia foi feito</a>
+  </nav>
+  <div class="side-links">
+    <a href="guia_p1_pratica_redes.html#lab6">Guia da prova: gabarito do Lab 6</a>
+    <a href="lab07_guia.html#p6">Lab 7: OSPF multiárea</a>
+  </div>
+</aside>
+<div class="col">
+<header class="topbar">
+  <button class="iconbtn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
+  <button class="iconbtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
+  <div class="crumb" id="crumb">Redes · P1 prática / <b>Lab 6 · OSPF</b></div>
+  <button class="iconbtn" id="theme" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
+</header>
+<main>
+  <p class="kicker">Redes de Computadores · Prática · Lab 6</p>
   <h1>OSPF no Packet Tracer: o arquivo da aula</h1>
-  <p>O que tem dentro de <code>OSPF-2026-10-19.pkt</code>, como a rede está configurada, o que esperar dos comandos <code>show</code> e como usar os dois cenários que vêm sem configuração.</p>
+  <p class="lead">O que tem dentro de <code>OSPF-2026-10-19.pkt</code>, como a rede está configurada, o que esperar dos comandos <code>show</code> e como usar os dois cenários que vêm sem configuração.</p>
   <div class="bar">
     <span class="chip">Packet Tracer 8.2.2</span>
     <span class="chip">36 equipamentos · 33 cabos</span>
     <span class="chip">3 cenários independentes</span>
     <span class="chip ospf">OSPF processo 1 · área 0</span>
-    <button class="theme-btn" id="theme" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
   </div>
-</header>
 
-<nav class="toc" aria-label="Sumário">
-  <b>Sumário</b>
-  <ol>
-    <li><a href="#resumo">Resumo em 30 segundos</a></li>
-    <li><a href="#mapa">Mapa do arquivo</a></li>
-    <li><a href="#cenario-a">Cenário A: a rede configurada</a></li>
-    <li><a href="#config-a">Configuração de cada roteador</a></li>
-    <li><a href="#rotas">Tabelas de rotas esperadas</a></li>
-    <li><a href="#usar">Como usar no Packet Tracer</a></li>
-    <li><a href="#experimentos">Experimentos</a></li>
-    <li><a href="#aula">Como a aula montou a rede (log)</a></li>
-    <li><a href="#cenario-b">Cenário B: “Exercício 2”</a></li>
-    <li><a href="#cenario-c">Cenário C: “Exercício 1”</a></li>
-    <li><a href="#erros">Erros comuns</a></li>
-    <li><a href="#cli">Referência rápida da CLI</a></li>
-    <li><a href="#fonte">Como este guia foi feito</a></li>
-  </ol>
-</nav>
 
 <!-- ============================================================ -->
 <section id="resumo">
@@ -953,7 +1013,9 @@ node tools/pkt2xml.js lab6_ospf/OSPF-2026-10-19.pkt saida.xml        <span class
 <p><b>Não verificado no Packet Tracer:</b> as tabelas de rotas, os vizinhos, os <code>tracert</code> e os resultados dos experimentos são <b>previsões</b> calculadas a partir das configurações. Nos cenários B e C, as redes e as áreas vêm das <b>notas do professor</b> no <code>.pkt</code> (o resumo do <code>pkt2xml.js</code> as lista em “Notas da área de trabalho”), e os IPs de cada porta e as configurações vêm do <b>gabarito</b> (<code>OSPF-2026-10-19-gabarito.pkt</code>, lido com o mesmo script). Se o Packet Tracer mostrar algo diferente, a divergência é o dado interessante: anote.</p>
 </section>
 
+</main>
 <footer>Lab 6 · OSPF · gerado em 26/10/2026 a partir de <code>OSPF-2026-10-19.pkt</code> · Redes de Computadores · P1 prática</footer>
+</div>
 </div>
 
 <script id="pkt-data" type="application/json">{"devices":[{"name":"10.0.0.2/24","model":"PC-PT","x":252.5,"y":350},{"name":"10.0.1.2/24","model":"PC-PT","x":1278.5,"y":336},{"name":"Switch0","model":"2960-24TT","x":389,"y":348},{"name":"Power Distribution Device0","model":"Power Distribution Device","x":3897,"y":3900},{"name":"Switch1","model":"2960-24TT","x":1112,"y":339},{"name":"Router0","model":"2621XM","x":536.5,"y":347},{"name":"Router3","model":"2621XM","x":744.5,"y":343},{"name":"Router4","model":"2621XM","x":943.5,"y":347},{"name":"Router5","model":"2621XM","x":396.5,"y":165},{"name":"Switch2","model":"2960-24TT","x":262,"y":156},{"name":"10.0.2.2","model":"PC-PT","x":128.5,"y":142},{"name":"Router1","model":"2621XM","x":620.5,"y":986},{"name":"Router2","model":"2621XM","x":805.5,"y":872},{"name":"Router6","model":"2621XM","x":796.5,"y":1126},{"name":"Router7","model":"2621XM","x":979.5,"y":1018},{"name":"Router8","model":"2621XM","x":1160.5,"y":1016},{"name":"Switch3","model":"2950T-24","x":472,"y":984},{"name":"Switch4","model":"2950T-24","x":1324,"y":1020},{"name":"Router9","model":"2621XM","x":481.5,"y":848},{"name":"Power Distribution Device1","model":"Power Distribution Device","x":3899,"y":3900},{"name":"Router10","model":"2621XM","x":1467.5,"y":1018},{"name":"Switch5","model":"2950T-24","x":374,"y":776},{"name":"Switch6","model":"2950T-24","x":1622,"y":1013},{"name":"PC0","model":"PC-PT","x":224.5,"y":774},{"name":"PC1","model":"PC-PT","x":1326.5,"y":1129},{"name":"PC2","model":"PC-PT","x":356.5,"y":997},{"name":"PC3","model":"PC-PT","x":1784.5,"y":1012},{"name":"Router11","model":"2621XM","x":1894.5,"y":271},{"name":"Router12","model":"2621XM","x":2056.5,"y":346},{"name":"Router13","model":"2621XM","x":2051.5,"y":197},{"name":"Switch7","model":"2950T-24","x":1760,"y":277},{"name":"Switch8","model":"2950T-24","x":2058,"y":444},{"name":"Switch9","model":"2950T-24","x":2044,"y":127},{"name":"PC4","model":"PC-PT","x":1639.5,"y":271},{"name":"Laptop0","model":"Laptop-PT","x":2181.5,"y":444},{"name":"PC5","model":"PC-PT","x":2044.5,"y":56}],"links":[{"from":"Router0","to":"Router3","cable":"eCrossOver"},{"from":"Router3","to":"Router4","cable":"eCrossOver"},{"from":"Router4","to":"Switch1","cable":"eStraightThrough"},{"from":"Switch1","to":"10.0.1.2/24","cable":"eStraightThrough"},{"from":"Switch0","to":"Router0","cable":"eStraightThrough"},{"from":"10.0.0.2/24","to":"Switch0","cable":"eStraightThrough"},{"from":"10.0.2.2","to":"Switch2","cable":"eStraightThrough"},{"from":"Switch2","to":"Router5","cable":"eStraightThrough"},{"from":"Router5","to":"Switch0","cable":"eStraightThrough"},{"from":"Router1","to":"Router2","cable":"eCrossOver"},{"from":"Router2","to":"Router7","cable":"eCrossOver"},{"from":"Router1","to":"Router6","cable":"eCrossOver"},{"from":"Router6","to":"Router7","cable":"eCrossOver"},{"from":"Router7","to":"Router8","cable":"eCrossOver"},{"from":"Switch4","to":"Router8","cable":"eStraightThrough"},{"from":"Switch3","to":"Router1","cable":"eStraightThrough"},{"from":"Switch5","to":"Router9","cable":"eStraightThrough"},{"from":"Router9","to":"Switch3","cable":"eStraightThrough"},{"from":"Switch4","to":"Router10","cable":"eStraightThrough"},{"from":"Switch6","to":"Router10","cable":"eStraightThrough"},{"from":"PC0","to":"Switch5","cable":"eStraightThrough"},{"from":"PC2","to":"Switch3","cable":"eStraightThrough"},{"from":"Switch4","to":"PC1","cable":"eStraightThrough"},{"from":"Switch6","to":"PC3","cable":"eStraightThrough"},{"from":"PC4","to":"Switch7","cable":"eStraightThrough"},{"from":"Switch7","to":"Router11","cable":"eStraightThrough"},{"from":"Router11","to":"Router13","cable":"eCrossOver"},{"from":"Router13","to":"Router12","cable":"eCrossOver"},{"from":"Router12","to":"Switch8","cable":"eStraightThrough"},{"from":"Switch8","to":"Laptop0","cable":"eStraightThrough"},{"from":"PC5","to":"Switch9","cable":"eStraightThrough"},{"from":"Router11","to":"Router12","cable":"eCrossOver"},{"from":"Router13","to":"Switch9","cable":"eStraightThrough"}]}</script>
@@ -970,6 +1032,34 @@ node tools/pkt2xml.js lab6_ospf/OSPF-2026-10-19.pkt saida.xml        <span class
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('lab6-theme', next); } catch (e) {}
   });
+
+  /* ---------- barra lateral: ocultar/mostrar (salvo), gaveta no celular, seção em leitura ---------- */
+  (function () {
+    var side = document.getElementById('side'), sb = document.getElementById('sideBtn'), mb = document.getElementById('menuBtn');
+    function setSide(h) {
+      if (h) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+      var t = h ? 'Mostrar a barra lateral' : 'Ocultar a barra lateral';
+      sb.title = t; sb.setAttribute('aria-label', t); sb.setAttribute('aria-expanded', String(!h));
+      try { localStorage.setItem('lab6-side', h ? 'hidden' : 'shown'); } catch (e) {}
+    }
+    setSide(root.getAttribute('data-side') === 'hidden');
+    sb.addEventListener('click', function () { setSide(root.getAttribute('data-side') !== 'hidden'); });
+    mb.addEventListener('click', function () { mb.setAttribute('aria-expanded', String(side.classList.toggle('open'))); });
+    document.addEventListener('click', function (e) {
+      if (!side.classList.contains('open')) return;
+      if (e.target.closest('.toc a') || (!e.target.closest('#side') && !e.target.closest('#menuBtn'))) { side.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && side.classList.contains('open')) { side.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.focus(); } });
+    var links = [].slice.call(document.querySelectorAll('#toc a'));
+    var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    function mark() {
+      var k = 0;
+      targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) k = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = targets.length - 1;
+      links.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+    addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+  })();
 
   /* ---------- botão copiar ---------- */
   document.querySelectorAll('pre').forEach(function(pre){
