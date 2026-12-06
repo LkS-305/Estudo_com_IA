@@ -1,0 +1,2041 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redes de Computadores · P2 · passo a passo</title>
+<meta name="description" content="Redes de Computadores · P2: tabelas de rotas pelo Dijkstra, Seq/Ack do TCP e fragmentação IP, uma etapa de cada vez.">
+<script>
+  /* tema e barra lateral antes da primeira pintura */
+  (function () { try { var t = localStorage.getItem('redesp2pp-theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('redesp2pp-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",var(--sans);
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --bg:#EDF5F2; --side:#DFEDE8; --surface:#FFFFFF; --surface-2:#E7F1ED; --line:#D0E1DA; --rule-strong:#A9C5BA;
+  --fg:#15211D; --ink-2:#2A3A34; --muted:#536860; --accent:#0F7B5A; --accent-soft:#D8EEE5; --code-bg:#E7F1ED;
+  --path:#D2601A; --path-soft:#FBE7DA; --ok:#1B7A4C; --bad:#B3261E; --warn:#8A5200; --warn-bg:#FFF3D6;
+  --hA:#1F5FAE; --hB:#8E3FA8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1714; --side:#10201B; --surface:#13251F; --surface-2:#182E27; --line:#22382F; --rule-strong:#355247;
+    --fg:#DCE8E3; --ink-2:#BFD0C8; --muted:#90A69D; --accent:#4FC49A; --accent-soft:#123A2D; --code-bg:#11201B;
+    --path:#FF9D55; --path-soft:#3A2414; --ok:#55C993; --bad:#F2847C; --warn:#F2B54E; --warn-bg:#2A2316;
+    --hA:#7FB0F0; --hB:#D29CF0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1714; --side:#10201B; --surface:#13251F; --surface-2:#182E27; --line:#22382F; --rule-strong:#355247;
+  --fg:#DCE8E3; --ink-2:#BFD0C8; --muted:#90A69D; --accent:#4FC49A; --accent-soft:#123A2D; --code-bg:#11201B;
+  --path:#FF9D55; --path-soft:#3A2414; --ok:#55C993; --bad:#F2847C; --warn:#F2B54E; --warn-bg:#2A2316;
+  --hA:#7FB0F0; --hB:#D29CF0; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:58px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+button,select,input{font:inherit}
+.kicker{font:600 13px/1 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:6px}
+h1{font-family:var(--cond);font-weight:600;font-size:clamp(28px,5vw,40px);line-height:1.15;margin:10px 0 8px;letter-spacing:-.01em}
+.lead{margin:0;color:var(--muted);max-width:820px}
+section{padding-top:26px}
+h2{font-family:var(--cond);font-weight:600;font-size:26px;line-height:1.25;margin:10px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h2 .n{font:600 15px var(--mono);color:var(--muted);margin-right:8px}
+h3{font-family:var(--cond);font-weight:600;font-size:19px;margin:22px 0 8px}
+code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.src{font:13px/1.5 var(--mono);color:var(--muted);margin:0 0 10px}
+.note{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:10px;padding:10px 14px;margin:12px 0}
+.note>:first-child{margin-top:0}.note>:last-child{margin-bottom:0}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font:600 12.5px var(--mono);letter-spacing:.03em;color:var(--muted);background:var(--code-bg)}
+td.m,th.m{font-family:var(--mono)}
+.muted{color:var(--muted)}
+
+/* ---------- controles e palco ---------- */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:12px 0 8px}
+.ctl label{display:flex;flex-direction:column;gap:3px;font:12.5px var(--mono);color:var(--muted);min-width:0;max-width:100%}
+.ctl select,.ctl input[type=number]{background:var(--surface);color:var(--fg);border:1px solid var(--rule-strong);border-radius:8px;padding:6px 10px;max-width:100%}
+.ctl input[type=number]{width:110px}
+.ctl .check{flex-direction:row;align-items:center;gap:6px;font:14px var(--sans);color:var(--fg)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pills .lbl{font:12.5px var(--mono);color:var(--muted);margin-right:2px}
+.pills button{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:600 14px var(--mono);cursor:pointer}
+.pills button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.pills button.filled:not([aria-pressed="true"]){border-color:var(--accent);color:var(--accent)}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;position:sticky;top:46px;z-index:3;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line)}
+.player button{background:var(--surface);color:var(--fg);border:1px solid var(--rule-strong);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:14px}
+.player button.go{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.player button:disabled{opacity:.45;cursor:default}
+.player .pos{font:13px var(--mono);color:var(--muted);margin:0 6px}
+.player .bar{flex:1;min-width:80px;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.player .bar i{display:block;height:100%;background:var(--accent);width:0}
+.player .hint{font:12px var(--mono);color:var(--muted)}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.stage.wide{grid-template-columns:minmax(0,1fr)}
+.stage.wide .why{min-height:0}
+@media (max-width:1100px){ .stage{grid-template-columns:minmax(0,1fr)} }
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto}
+.why{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--path);border-radius:10px;padding:10px 14px;min-height:120px}
+.why h4{margin:0 0 6px;font:600 15px var(--cond);letter-spacing:.01em}
+.why ul{margin:0;padding-left:18px}
+.why li{margin:3px 0;font-size:15px}
+.why li:first-child{font-weight:500}
+
+/* ---------- SVG: rede ---------- */
+svg text{fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.n-link{stroke:var(--rule-strong);stroke-width:2.4}
+.n-link.down{stroke-dasharray:7 6;stroke:var(--bad)}
+.n-link.tree{stroke:var(--accent);stroke-width:4.5}
+.n-link.better{stroke:var(--ok);stroke-width:4;stroke-dasharray:2 0}
+.n-link.worse{stroke:var(--muted);stroke-width:3;stroke-dasharray:3 5}
+.n-link.path{stroke:var(--path);stroke-width:7;stroke-linecap:round}
+.n-lan{fill:var(--surface);stroke:var(--rule-strong);stroke-width:1.6;stroke-dasharray:5 4}
+.n-lan.dest{fill:var(--path-soft);stroke:var(--path);stroke-width:2.4;stroke-dasharray:none}
+.n-lan-t{font:600 11.5px var(--mono)}
+.n-lbl{font:500 11px var(--mono);fill:var(--muted)}
+.n-lbl.down{fill:var(--bad)}
+.n-node{fill:var(--surface);stroke:var(--accent);stroke-width:2.2}
+.n-node.done{fill:var(--accent-soft)}
+.n-node.pick{stroke:var(--path);stroke-width:4}
+.n-node.origin{stroke-width:3.4}
+.n-node.hop1{fill:var(--path-soft);stroke:var(--path)}
+.n-name{font:700 14px var(--sans)}
+.n-dist{font:600 12.5px var(--mono);fill:var(--accent)}
+.n-dist.inf{fill:var(--muted)}
+.n-dist.changed{fill:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:4px solid}
+
+/* ---------- matriz (formato da prova) e iterações ---------- */
+table.rmx th,table.rmx td{text-align:center;white-space:nowrap;font-family:var(--mono)}
+table.rmx th:first-child,table.rmx td:first-child{text-align:left}
+table.rmx td.on{color:var(--fg)}
+table.rmx td.off{color:transparent}
+table.rmx th.col{color:var(--accent);background:var(--accent-soft)}
+table.rmx td.cur{background:var(--path-soft);box-shadow:inset 0 0 0 2px var(--path)}
+table.rmx .alt{display:block;font-size:.8em;color:var(--muted)}
+table.rmx .ip{display:block;font-size:.78em;color:var(--muted)}
+table.it td,table.it th{text-align:center;font-family:var(--mono);white-space:nowrap}
+table.it td:first-child,table.it th:first-child{text-align:left}
+table.it tr.now td{background:var(--path-soft)}
+table.it td.fin{color:var(--muted)}
+.mxbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.mxbtns button{background:var(--surface);color:var(--fg);border:1px solid var(--rule-strong);border-radius:8px;padding:4px 12px;cursor:pointer;font-size:13.5px}
+
+/* ---------- TCP ---------- */
+.lad text{font:14px var(--mono)}
+.lad .host-t{font:700 16px var(--sans)}
+.lad .host-s{font:12.5px var(--mono);fill:var(--muted)}
+.lad .life{stroke:var(--rule-strong);stroke-width:2}
+.lad .seg{stroke-width:2.2;fill:none}
+.lad .seg.A{stroke:var(--hA)}.lad .seg.B{stroke:var(--hB)}
+.lad .old{opacity:.38}
+.lad .cur .seg{stroke-width:3.6}
+.lad .flg{font-weight:600}
+.lad .num{fill:var(--muted)}
+.lad .cur .num{fill:var(--fg);font-weight:600}
+.lad .q{fill:var(--path);font-weight:700}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:0 0 10px}
+.ctr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ctr .h{font:600 13px var(--mono)}
+.ctr.A .h{color:var(--hA)}.ctr.B .h{color:var(--hB)}
+.ctr .v{font:600 22px var(--mono)}
+.ctr .d{font:12.5px var(--mono);color:var(--muted)}
+.ctr.chg{border-color:var(--path);box-shadow:inset 0 0 0 1px var(--path)}
+table.tcp td{font-family:var(--mono);white-space:nowrap}
+table.tcp td.r{font-family:var(--sans);white-space:normal;color:var(--muted);font-size:13.5px}
+table.tcp tr.now td{background:var(--path-soft)}
+.gap{display:inline-block;font:600 10.5px var(--mono);color:var(--warn);background:var(--warn-bg);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:1px}
+
+/* ---------- fragmentação ---------- */
+.fr text{font:12px var(--mono)}
+.fr .hdr{fill:var(--surface-2);stroke:var(--rule-strong)}
+.fr .dat{fill:var(--surface);stroke:var(--rule-strong)}
+.fr .fg{stroke:var(--accent);stroke-width:1.5}
+.fr .fg.seen{fill:var(--accent-soft)}
+.fr .fg.cur{fill:var(--path-soft);stroke:var(--path);stroke-width:3}
+.fr .cut{stroke:var(--path);stroke-width:2;stroke-dasharray:4 3}
+.fr .lab{font-weight:600}
+.fr .sub{fill:var(--muted)}
+.fr .drop{fill:var(--bad);font-weight:700}
+table.frg td{font-family:var(--mono)}
+table.frg tr.now td{background:var(--path-soft)}
+.err{color:var(--bad);font-weight:600}
+
+/* ---------- layout de página auxiliar (skill study-notebook, assets/aux_page.html) ---------- */
+:root{--pw:1080px;--side-w:272px}
+@media (min-width:1500px){ :root{--side-w:292px} }
+@media (min-width:1800px){ :root{--side-w:316px} body{font-size:16.5px} }
+@media (min-width:901px) and (max-width:1279px){ :root{--side-w:240px} }
+main{max-width:var(--pw);margin:0 auto;padding:22px 20px 40px}
+.iconbtn{border:1px solid var(--rule-strong);background:var(--surface);color:var(--fg);border-radius:6px;padding:4px 10px;font:500 13px var(--sans);cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.side .brand{font:13px var(--mono);color:var(--muted);letter-spacing:.02em}
+.side .brand strong{display:block;font:600 20px/1.2 var(--cond);color:var(--fg);margin-top:2px}
+.sibs{display:flex;flex-wrap:wrap;gap:4px}
+.sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--line);border-radius:99px}
+.sibs a:hover{color:var(--fg);border-color:var(--rule-strong)}
+.sibs a[aria-current]{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:600}
+.toc-h{font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
+.toc{display:flex;flex-direction:column;gap:1px}
+.toc a{display:block;text-decoration:none;color:var(--ink-2);font-size:14.5px;line-height:1.35;padding:6px 10px;border-radius:6px}
+.toc a:hover{background:var(--surface)}
+.toc a[aria-current]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.side-links{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.side-links a{font-size:13.5px;text-decoration:none}
+.side-links a:hover{text-decoration:underline}
+.col{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:9px 20px 9px 56px;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .crumb{font:13px var(--mono);color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .crumb b{color:var(--fg)}
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+#menuBtn{display:none}
+footer{max-width:var(--pw);margin:40px auto 0;padding:14px 20px 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px,calc((100% - var(--pw)) / 2 + 20px));padding-right:max(20px,calc((100% - var(--pw)) / 2 + 20px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-height:760px) and (min-width:901px){ html{scroll-padding-top:50px} .side{gap:10px;padding-top:14px} .toc a{padding:5px 10px} main{padding-top:16px} }
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side-btn{display:none}
+  #menuBtn{display:inline-flex}
+  .topbar{padding:9px 14px}
+  main{padding:18px 16px 40px}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 0 100vmax transparent}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .player{top:44px}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .side{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand">P2/<strong>Passo a passo</strong></div>
+  <nav class="sibs" aria-label="Arquivos da P2"><a href="notebook-redes-p2.html">Teoria</a><a href="notebook-redes-p2-exercicios.html">Listas</a><a href="passo_a_passo_redes_p2.html" aria-current="page">Passo a passo</a></nav>
+  <p class="toc-h">Nesta página</p>
+  <nav class="toc" id="toc" aria-label="Nesta página">
+    <a href="#usar">Como usar</a>
+    <a href="#rotas">Tabelas de rotas pelo Dijkstra</a>
+    <a href="#tcp">Sequenciamento TCP</a>
+    <a href="#frag">Fragmentação IP</a>
+  </nav>
+  <div class="side-links">
+    <a href="notebook-redes-p2.html#ch3--tabelas">Teoria · tabelas de rotas: custo × saltos</a>
+    <a href="notebook-redes-p2.html#ch6--seq">Teoria · sequenciamento: Seq e Ack</a>
+    <a href="notebook-redes-p2.html#ch5--frag">Teoria · fragmentação e PMTUD</a>
+    <a href="notebook-redes-p2.html#exam-p2b">P2-B de 05/11/2025 resolvida</a>
+  </div>
+</aside>
+<div class="col">
+<header class="topbar">
+  <button class="iconbtn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
+  <button class="iconbtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
+  <div class="crumb" id="crumb">Redes · P2 / <b>Passo a passo</b></div>
+  <button class="iconbtn" id="theme" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
+</header>
+<main>
+  <p class="kicker">Redes de Computadores · P2 · passo a passo</p>
+  <h1>O que acontece, uma etapa de cada vez</h1>
+  <p class="lead">Três contas que caem na P2, mostradas como animação controlada por você: o Dijkstra montando a tabela de rotas no formato da prova, o Seq e o Ack de cada segmento TCP, e um datagrama sendo cortado em fragmentos. Os números saem dos mesmos motores (testados) dos cadernos de teoria e de listas.</p>
+
+<section id="usar">
+  <h2><span class="n">0</span>Como usar</h2>
+  <ul>
+    <li><b>avançar ▶</b> e <b>◀ voltar</b> andam uma etapa; <b>⏮</b> e <b>⏭</b> vão ao início e ao fim. Com o foco num palco (clique nele), as setas <kbd>←</kbd> e <kbd>→</kbd> do teclado fazem o mesmo.</li>
+    <li>À direita (ou embaixo, em tela estreita) fica o <b>porquê</b> da etapa: a regra aplicada e a conta.</li>
+    <li>Tente prever a próxima etapa antes de avançar. No TCP, a opção <b>Tentar antes</b> esconde o Seq e o Ack até o clique seguinte.</li>
+  </ul>
+</section>
+
+<section id="rotas">
+  <h2><span class="n">1</span>Tabelas de rotas pelo Dijkstra</h2>
+  <p class="src">de: P2-B de 05/11/2025 Q9 · Exercícios de Roteamento 2 (Q1, Q2) · Lista de Roteamento Estático (Q1, Q2)</p>
+  <p>Escolha a figura e o roteador. Primeiro o Dijkstra roda a partir dele (cada etapa visita um roteador e atualiza os vizinhos); depois a coluna desse roteador na tabela da prova é preenchida, uma rede por etapa, com o caminho aceso na figura. Repita com os outros roteadores para completar a tabela.</p>
+  <div class="ctl">
+    <label>Figura<select id="rtFig"></select></label>
+    <div class="pills" id="rtOrig" role="group" aria-label="Roteador de origem"></div>
+  </div>
+  <div class="player" id="rtPlay"></div>
+  <div class="stage" tabindex="0" id="rtStage" aria-label="Palco das tabelas de rotas">
+    <div><div class="fig" id="rtFigBox"></div>
+      <div class="legend"><span><i style="border-color:var(--accent)"></i>árvore do Dijkstra</span><span><i style="border-color:var(--ok)"></i>vizinho melhorou</span><span><i style="border-color:var(--muted);border-top-style:dotted"></i>não melhorou</span><span><i style="border-color:var(--path)"></i>caminho da célula</span></div></div>
+    <div class="why" id="rtWhy" aria-live="polite"></div>
+  </div>
+  <h3 id="rtItH">Iterações do Dijkstra</h3>
+  <div id="rtIt"></div>
+  <h3>Tabela de rotas no formato da prova</h3>
+  <p class="muted" style="font-size:14px;margin:0">Linha = rede de destino; coluna = roteador; célula = próximo salto (custo total ou saltos). <b>C</b> = conectada; “ou” = empate, vale qualquer um. As colunas que você já percorreu ficam preenchidas.</p>
+  <div class="mxbtns"><button type="button" id="rtAll">Preencher todas as colunas</button><button type="button" id="rtClear">Limpar a tabela</button></div>
+  <div id="rtMx"></div>
+</section>
+
+<section id="tcp">
+  <h2><span class="n">2</span>Sequenciamento TCP</h2>
+  <p class="src">de: Analise de Sequence Numbers do TCP e exemplo (captura SSH e diálogo A/B) · P2-B de 05/11/2025 Q10 · exercicios-p2.md 4.1–4.3</p>
+  <p>Cada etapa é um segmento. O Seq é o número do primeiro byte que ele carrega; o Ack é o próximo byte que o remetente espera do outro lado. SYN e FIN valem 1 byte; ACK puro (Len 0) não avança nada.</p>
+  <div class="ctl">
+    <label>Sessão<select id="tcpSel"></select></label>
+    <label class="check"><input type="checkbox" id="tcpTry"> Tentar antes (o Seq e o Ack aparecem no clique seguinte)</label>
+  </div>
+  <div class="player" id="tcpPlay"></div>
+  <div class="counters" id="tcpCtr"></div>
+  <div class="stage" tabindex="0" id="tcpStage" aria-label="Palco do sequenciamento TCP">
+    <div class="fig" id="tcpFig"></div>
+    <div class="why" id="tcpWhy" aria-live="polite"></div>
+  </div>
+  <h3>Segmentos até aqui</h3>
+  <div id="tcpTbl"></div>
+</section>
+
+<section id="frag">
+  <h2><span class="n">3</span>Fragmentação IP</h2>
+  <p class="src">de: slides de Camada 3 (fragmentação) · exercicios-p2.md 3.1 e 3.2 · P2-B de 05/11/2025 Q4</p>
+  <p>Um datagrama maior que o MTU do próximo enlace é cortado pelo roteador. Cada fragmento ganha cabeçalho próprio; os dados de cada um (menos o último) são múltiplo de 8 porque o Offset conta em blocos de 8 bytes.</p>
+  <div class="ctl">
+    <label>Exemplo<select id="frSel"></select></label>
+    <label>Total Length<input type="number" id="frTot" min="21" max="65535"></label>
+    <label>MTU do enlace<input type="number" id="frMtu" min="68" max="65535"></label>
+    <label>Cabeçalho<input type="number" id="frIhl" min="20" max="60" step="4"></label>
+    <label class="check"><input type="checkbox" id="frDf"> DF = 1</label>
+    <label class="check"><input type="checkbox" id="frMf"> já é fragmento (MF = 1)</label>
+  </div>
+  <div class="player" id="frPlay"></div>
+  <div class="stage wide" tabindex="0" id="frStage" aria-label="Palco da fragmentação">
+    <div class="fig" id="frFig"></div>
+    <div class="why" id="frWhy" aria-live="polite"></div>
+  </div>
+  <h3>Fragmentos</h3>
+  <div id="frTbl"></div>
+</section>
+</main>
+<footer>Redes de Computadores · P2 · passo a passo · gerado de <code>_notebook/visual/</code> com os motores de <code>_notebook/shared/</code> (conferidos por <code>tests/test_visual.js</code>)</footer>
+</div>
+</div>
+
+<script>
+/* ---- shared/82_ipcalc_engine.js ---- */
+/* IPv4 address calculator: network, broadcast, range, hosts, and the pen-and-paper steps.
+   Pure logic, no DOM. Portuguese messages (the notebook is single-language). */
+(function (root) {
+  'use strict';
+
+  const bin8 = n => n.toString(2).padStart(8, '0');
+  const octets = n => [Math.floor(n / 16777216) % 256, Math.floor(n / 65536) % 256, Math.floor(n / 256) % 256, n % 256];
+  const toIP = n => octets(n).join('.');
+  const maskOf = p => (p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0);
+
+  function parseIP(s) {
+    const m = /^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*$/.exec(String(s == null ? '' : s));
+    if (!m) return null;
+    const o = m.slice(1).map(Number);
+    if (o.some(x => x > 255)) return null;
+    return ((o[0] * 256 + o[1]) * 256 + o[2]) * 256 + o[3];
+  }
+
+  /* '255.255.248.0' -> 21, or null when the mask is not contiguous ones followed by zeros */
+  function maskToPrefix(s) {
+    const n = parseIP(s);
+    if (n === null) return null;
+    const inv = (~n) >>> 0;
+    if ((inv & (inv + 1)) !== 0) return null;
+    let p = 0;
+    for (let i = 31; i >= 0; i--) { if ((n >>> i) & 1) p++; else break; }
+    return p;
+  }
+
+  /* 'a.b.c.d/21' or 'a.b.c.d/255.255.248.0' -> { ip, prefix } | { error } */
+  function parseCidr(str) {
+    const m = /^\s*([\d.]+)\s*\/\s*([\d.]+)\s*$/.exec(String(str == null ? '' : str));
+    if (!m) return { error: 'Escreva no formato 200.142.54.26/21 (ou com a máscara: 200.142.54.26/255.255.248.0).' };
+    const ip = parseIP(m[1]);
+    if (ip === null) return { error: 'O endereço IP precisa ter 4 octetos entre 0 e 255.' };
+    let prefix;
+    if (m[2].indexOf('.') >= 0) {
+      prefix = maskToPrefix(m[2]);
+      if (prefix === null) return { error: 'Máscara inválida: os bits 1 precisam ser contínuos, seguidos só de bits 0 (ex.: 255.255.248.0).' };
+    } else {
+      prefix = Number(m[2]);
+      if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) return { error: 'O prefixo vai de /0 a /32.' };
+    }
+    return { ip, prefix };
+  }
+
+  function classOf(ip) {
+    const a = octets(ip)[0], b = octets(ip)[1];
+    let c = a === 0 ? '—' : a < 128 ? 'A' : a < 192 ? 'B' : a < 224 ? 'C' : a < 240 ? 'D' : 'E';
+    let priv = a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+    return { cls: c, priv };
+  }
+
+  function analyze(ip, prefix) {
+    const mask = maskOf(prefix);
+    const net = (ip & mask) >>> 0;
+    const bcast = (net | ((~mask) >>> 0)) >>> 0;
+    const hostBits = 32 - prefix;
+    const total = Math.pow(2, hostBits);
+    const hosts = Math.max(total - 2, 0);
+    const io = prefix === 0 ? 0 : Math.ceil(prefix / 8) - 1;     // octet holding the last network bit
+    const bitsInIo = prefix - 8 * io;                              // 1..8 network bits in that octet
+    const block = prefix % 8 === 0 ? (prefix === 0 ? 256 : 1) : Math.pow(2, 8 - bitsInIo);
+    const role = ip === net ? 'rede' : ip === bcast ? 'broadcast' : 'host';
+    const { cls, priv } = classOf(ip);
+    const o = octets(ip), on = octets(net), ob = octets(bcast), om = octets(mask);
+    const res = {
+      ip, prefix, mask, net, bcast, total, hosts, hostBits, io, block, role, cls, priv,
+      ipStr: toIP(ip), maskStr: toIP(mask), netStr: toIP(net), bcastStr: toIP(bcast),
+      firstStr: hosts > 0 ? toIP(net + 1) : '—', lastStr: hosts > 0 ? toIP(bcast - 1) : '—',
+      bin: { ip: o.map(bin8), mask: om.map(bin8), net: on.map(bin8), bcast: ob.map(bin8) },
+      octets: { ip: o, mask: om, net: on, bcast: ob }
+    };
+    res.steps = steps(res);
+    return res;
+  }
+
+  /* The block-size method a student can do without a calculator. */
+  function steps(r) {
+    const s = [];
+    const p = r.prefix, o = r.octets;
+    s.push('/' + p + ' → ' + p + ' bits de rede e ' + r.hostBits + ' de host. Máscara: ' + r.maskStr + '.');
+    if (p === 0) {
+      s.push('Com /0 nenhum bit é de rede: a rede é 0.0.0.0 e o broadcast 255.255.255.255.');
+    } else if (p % 8 === 0) {
+      const k = p / 8;
+      s.push('A máscara acaba exatamente no fim do ' + k + 'º octeto: os ' + k + ' primeiros octetos são a rede e o resto é host.');
+      s.push('Rede: mantém os ' + k + ' primeiros octetos e zera o resto → ' + r.netStr + '. Broadcast: coloca 255 no resto → ' + r.bcastStr + '.');
+    } else {
+      const n = r.io + 1;
+      const mo = o.mask[r.io], ipo = o.ip[r.io];
+      const base = o.net[r.io], top = o.bcast[r.io];
+      s.push('O octeto “interessante” é o ' + n + 'º: a máscara ali vale ' + mo + ' (nem 0 nem 255).');
+      s.push('Tamanho do bloco = 256 − ' + mo + ' = ' + r.block + '. Os blocos desse octeto começam em 0, ' + r.block + ', ' + (2 * r.block) + ', … ');
+      s.push('O octeto do IP vale ' + ipo + ': ' + ipo + ' ÷ ' + r.block + ' = ' + (ipo / r.block).toFixed(2).replace(/\.00$/, '') + ' → o múltiplo de ' + r.block + ' logo abaixo é ' + (base / r.block) + ' × ' + r.block + ' = ' + base + '.');
+      s.push('Rede = octetos anteriores iguais, ' + n + 'º = ' + base + ', seguintes = 0 → ' + r.netStr + '/' + p + '.');
+      s.push('Broadcast = ' + base + ' + ' + r.block + ' − 1 = ' + top + ' no ' + n + 'º octeto, seguintes = 255 → ' + r.bcastStr + '.');
+    }
+    if (r.hosts > 0) {
+      s.push('Hosts úteis = 2^' + r.hostBits + ' − 2 = ' + r.hosts.toLocaleString('pt-BR') + ', de ' + r.firstStr + ' a ' + r.lastStr + '.');
+    } else {
+      s.push('2^' + r.hostBits + ' − 2 = ' + Math.max(r.total - 2, 0) + ' hosts pela fórmula do curso (o /31 ponto a ponto da RFC 3021 é uma exceção que a disciplina não usa).');
+    }
+    return s;
+  }
+
+  /* "O endereço de rede X/p é válido?" — it is exactly when the host bits are all zero. */
+  function isValidNetwork(ip, prefix) {
+    const r = analyze(ip, prefix);
+    return { valid: r.role === 'rede', net: r.netStr, r };
+  }
+
+  root.IpCalc = { parseIP, parseCidr, maskToPrefix, maskOf, toIP, octets, analyze, isValidNetwork, classOf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.IpCalc;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/83a_tcpseq_engine.js ---- */
+/* Sequenciamento TCP: Seq/Ack/Len linha a linha, como no "Flow Chart" do Wireshark.
+   Puro (sem DOM): a página e os testes em Node carregam este mesmo arquivo.
+
+   Regras (as três que a prova cobra):
+   1. Seq de um segmento = próximo byte que AQUELE host ainda não enviou.
+      Depois do segmento: Seq_próx = Seq + Len (+1 se SYN, +1 se FIN).
+   2. Ack = próximo byte que o host espera RECEBER do outro lado
+      = Seq_próx do outro lado (tudo o que ele mandou até aqui).
+   3. ACK puro (Len 0, sem SYN/FIN) não avança o Seq de quem o envia.
+
+   Uma captura real pode trazer um ACK "atrasado" (enviado antes de o host processar o que estava
+   chegando): Ack menor que o Seq_próx do outro lado. Isso é aceito quando o valor vem da fonte e é
+   explicado na linha; Ack MAIOR que o que o outro lado enviou é impossível e vira erro. */
+(function (root) {
+  'use strict';
+
+  const flagsOf = f => String(f || '').toUpperCase().split(/[\s,/]+/).filter(Boolean);
+  const has = (r, f) => flagsOf(r.flags).includes(f);
+
+  /* spec: { hosts: { A: {label, ip, port}, B: {...} }, isn: {A, B},
+             rows: [{ t, from: 'A'|'B', flags: 'PSH,ACK', len, text?, seq?, ack?, blank? }] }
+     seq/ack nas linhas são os valores dados pela fonte (null quando a fonte não os dá ou foram
+     apagados para exercício: blank = true). */
+  function run(spec) {
+    const H = Object.keys(spec.hosts);
+    if (H.length !== 2) return { error: 'São precisos exatamente dois hosts.' };
+    const peer = h => (h === H[0] ? H[1] : H[0]);
+    const next = {}, synSeen = {}, lastAdv = {};   // lastAdv[h]: índice da linha que deixou next[h] como está
+    H.forEach(h => { next[h] = Number(spec.isn && spec.isn[h] != null ? spec.isn[h] : 0); synSeen[h] = false; lastAdv[h] = null; });
+    const rows = [], issues = [];
+    for (let i = 0; i < spec.rows.length; i++) {
+      const r = spec.rows[i];
+      const h = r.from, p = peer(h);
+      if (!spec.hosts[h]) return { error: 'Linha ' + (i + 1) + ': host de origem desconhecido "' + h + '".' };
+      const len = r.text != null ? r.text.length : Number(r.len || 0);
+      if (!(len >= 0) || Math.floor(len) !== len) return { error: 'Linha ' + (i + 1) + ': Len deve ser um inteiro ≥ 0.' };
+      const syn = has(r, 'SYN'), fin = has(r, 'FIN'), ackFlag = has(r, 'ACK');
+      const seq = next[h];
+      const seqWhy = lastAdv[h] === null
+        ? (syn ? 'número de sequência inicial (ISN) de ' + h : 'ISN de ' + h)
+        : 'linha ' + (lastAdv[h] + 1) + ': ' + rows[lastAdv[h]].seq + ' + ' + rows[lastAdv[h]].adv + ' = ' + seq;
+      let ack = null, ackWhy = '', lag = false;
+      if (ackFlag) {
+        const full = next[p];
+        ack = full;
+        ackWhy = lastAdv[p] === null ? 'ISN de ' + p : 'tudo o que ' + p + ' enviou: linha ' + (lastAdv[p] + 1) + ' → ' + rows[lastAdv[p]].seq + ' + ' + rows[lastAdv[p]].adv + ' = ' + full;
+        if (r.ack != null && !r.blank && Number(r.ack) !== full) {
+          if (Number(r.ack) < full) {
+            lag = true; ack = Number(r.ack);
+            ackWhy = 'ACK atrasado: ' + h + ' ainda não tinha processado os bytes ' + ack + '–' + (full - 1) + ' de ' + p + ' quando enviou este segmento (eles já estavam a caminho). A regra daria ' + full + '.';
+          } else issues.push({ row: i, field: 'ack', given: Number(r.ack), expect: full, msg: 'Ack ' + r.ack + ' confirma bytes que ' + p + ' ainda não enviou (máximo possível: ' + full + ').' });
+        }
+      }
+      if (r.seq != null && !r.blank && Number(r.seq) !== seq) issues.push({ row: i, field: 'seq', given: Number(r.seq), expect: seq, msg: 'A fonte diz Seq = ' + r.seq + ', a regra dá ' + seq + '.' });
+      const adv = len + (syn ? 1 : 0) + (fin ? 1 : 0);
+      let kind;
+      if (syn && ackFlag) kind = 'SYN+ACK: o SYN vale 1 byte; Ack = ISN do cliente + 1';
+      else if (syn) kind = 'SYN: o SYN vale 1 byte; ainda não há Ack';
+      else if (fin) kind = 'FIN: o FIN vale 1 byte' + (len ? ' (somado ao Len ' + len + ')' : '');
+      else if (len === 0) kind = 'ACK puro: Len 0, não avança o Seq de ' + h;
+      else kind = 'dados: avança o Seq de ' + h + ' em ' + len;
+      rows.push({ i, from: h, to: p, t: r.t, seqFrom: lastAdv[h], ackFrom: ackFlag ? lastAdv[p] : null, flags: flagsOf(r.flags).join(', '), len, text: r.text, seq, ack, adv, seqWhy, ackWhy, lag, kind, blank: !!r.blank, nextAfter: seq + adv });
+      if (adv > 0) { next[h] = seq + adv; lastAdv[h] = i; }
+      if (syn) synSeen[h] = true;
+    }
+    return { rows, issues, hosts: spec.hosts, H, final: Object.assign({}, next) };
+  }
+
+  /* Diagnóstico de uma resposta errada: os enganos típicos, com a explicação certa */
+  function diagnose(row, gSeq, gAck, model) {
+    const out = [];
+    const ok = { seq: gSeq === row.seq, ack: row.ack == null ? (gAck == null || isNaN(gAck)) : gAck === row.ack };
+    if (!ok.seq && gSeq != null && !isNaN(gSeq)) {
+      if (gSeq === row.seq + row.len && row.len > 0) out.push('Seq: você já somou o Len deste segmento. O Seq é o PRIMEIRO byte que ele carrega; o Len só entra no próximo segmento de ' + row.from + '.');
+      else if (row.ack != null && gSeq === row.ack) out.push('Seq e Ack trocados: o Seq é a contagem de ' + row.from + ' (o que ele envia); o Ack é a contagem de ' + row.to + ' (o que ele recebe).');
+      else if (gSeq === row.seq + 1) out.push('Seq: um a mais. Só SYN e FIN valem 1 byte; um ACK puro não avança o Seq.');
+      else if (gSeq === row.seq - 1) out.push('Seq: um a menos. O SYN (e o FIN) de ' + row.from + ' vale 1 byte.');
+      else out.push('Seq: ' + row.seqWhy + '.');
+    }
+    if (!ok.ack && gAck != null && !isNaN(gAck)) {
+      if (row.ack == null) out.push('Este segmento não tem a flag ACK: não há Ack para preencher.');
+      else if (gAck === row.ack - 1) out.push('Ack: um a menos. Ack é o PRÓXIMO byte esperado (último recebido + 1); depois de SYN/FIN do outro lado, some 1.');
+      else if (gAck === row.seq) out.push('Ack: você repetiu o Seq deste segmento. O Ack conta os bytes do OUTRO lado (' + row.to + ').');
+      else out.push('Ack: ' + row.ackWhy + '.');
+    }
+    return { ok, msgs: out };
+  }
+
+  /* Gerador de sessões para treino (determinístico pela semente) */
+  function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  function generate(seed, opts) {
+    opts = opts || {};
+    const R = rng(seed), pick = a => a[Math.floor(R() * a.length)], int = (a, b) => a + Math.floor(R() * (b - a + 1));
+    const isn = opts.relative === false ? { C: int(1000, 900000), S: int(1000, 900000) } : { C: 0, S: 0 };
+    const rows = [{ from: 'C', flags: 'SYN' }, { from: 'S', flags: 'SYN,ACK' }, { from: 'C', flags: 'ACK' }];
+    const n = opts.exchanges || int(3, 5);
+    for (let k = 0; k < n; k++) {
+      const who = k % 2 === 0 ? 'C' : 'S', other = who === 'C' ? 'S' : 'C';
+      rows.push({ from: who, flags: 'PSH,ACK', len: pick([16, 21, 36, 44, 48, 52, 68, 84, 92, 108, 120, 436, 628]) });
+      if (R() < 0.35) rows.push({ from: who, flags: 'PSH,ACK', len: pick([28, 44, 52, 60, 88]) });   // dois seguidos, antes do ACK
+      rows.push({ from: other, flags: 'ACK' });
+    }
+    if (opts.fin !== false) rows.push({ from: 'C', flags: 'FIN,ACK' }, { from: 'S', flags: 'FIN,ACK' }, { from: 'C', flags: 'ACK' });
+    const blanks = opts.blankAll ? rows.map((_, i) => i) : rows.map((_, i) => i).filter(i => i >= 3 && R() < 0.6);
+    rows.forEach((r, i) => { r.blank = blanks.includes(i); });
+    return { hosts: { C: { label: 'Cliente', ip: '172.16.0.24', port: int(49152, 65535) }, S: { label: 'Servidor', ip: '172.16.0.5', port: 22 } }, isn, rows };
+  }
+
+  /* Perda de um segmento e ACKs duplicados (fast retransmit) */
+  function loss(start, size, n, lostIdx) {
+    const segs = [], acks = [];
+    let expect = start; const got = new Set();
+    for (let k = 0; k < n; k++) segs.push({ k, seq: start + k * size, len: size, lost: k === lostIdx });
+    let dup = 0;
+    segs.forEach(s => {
+      if (s.lost) return;
+      got.add(s.seq);
+      const before = expect;
+      while (got.has(expect)) expect += size;
+      const isDup = expect === before;
+      if (isDup) dup++;
+      acks.push({ after: s.k, ack: expect, dup: isDup ? dup : 0 });
+    });
+    const lost = segs[lostIdx];
+    return { segs, acks, dupCount: dup, fastRetransmit: dup >= 3, retransmit: lost ? lost.seq : null,
+      afterRetransmit: lost ? start + n * size : null };
+  }
+
+
+  /* Janela de congestionamento (Tanenbaum §6.5.9, Fig. 6-37): slow start dobra a janela a cada rajada
+     confirmada até o limiar (threshold); dali cresce 1 segmento por rajada. Timeout → limiar = janela/2,
+     janela = 1 segmento. p: { thresh, n, timeouts: [nº da transmissão], rwnd } em segmentos (MSS). */
+  function cwnd(p) {
+    let w = 1, th = p.thresh, phase = "slow start";
+    const out = [], tos = new Set(p.timeouts || []), rwnd = p.rwnd || Infinity;
+    for (let i = 0; i < p.n; i++) {
+      const to = tos.has(i);
+      out.push({ i, w: Math.min(w, rwnd), th, phase, timeout: to });
+      if (to) { th = Math.max(2, Math.floor(w / 2)); w = 1; phase = "slow start"; continue; }
+      if (w < th) { w = Math.min(w * 2, th); phase = w >= th ? "linear" : "slow start"; }
+      else { w = w + 1; phase = "linear"; }
+    }
+    return out;
+  }
+
+  root.TcpSeq = { run, diagnose, generate, loss, cwnd, flagsOf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TcpSeq;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/83b_tcp_lib.js ---- */
+/* Dados das sessões TCP usadas no caderno: transcritas linha a linha das fontes.
+   seq/ack = valores impressos na fonte; blank = lacuna (apagada na fonte ou deixada para o exercício).
+   tests/test_tcp.js confere cada linha contra o motor (83a). */
+(function (root) {
+  'use strict';
+  const row = (t, from, flags, len, seq, ack, extra) => Object.assign({ t, from, flags, len, seq, ack }, extra || {});
+
+  /* "Analise de Sequence Numbers do TCP e exemplo - tarjado.pdf", p. 1: SSH real capturado no Wireshark.
+     A = 172.16.0.32:49378 (cliente), B = 172.16.0.24:22 (servidor). As linhas 19–28 estão tarjadas no PDF. */
+  const B_ = true;
+  const prof = {
+    title: 'Captura SSH do professor (Wireshark, 59 segmentos)',
+    src: 'Analise de Sequence Numbers do TCP e exemplo - tarjado.pdf · p. 1',
+    hosts: { A: { label: '172.16.0.32', ip: '172.16.0.32', port: 49378 }, B: { label: '172.16.0.24', ip: '172.16.0.24', port: 22 } },
+    isn: { A: 0, B: 0 },
+    rows: [
+      row('0.000000', 'A', 'SYN', 0, 0, null),
+      row('0.002959', 'B', 'SYN,ACK', 0, 0, 1),
+      row('0.003126', 'A', 'ACK', 0, 1, 1),
+      row('0.003258', 'A', 'PSH,ACK', 21, 1, 1),
+      row('0.005504', 'B', 'ACK', 0, 1, 1),
+      row('0.007693', 'B', 'ACK', 0, 1, 22),
+      row('0.048648', 'B', 'PSH,ACK', 21, 1, 22),
+      row('0.048762', 'A', 'ACK', 0, 22, 22),
+      row('0.049543', 'A', 'ACK', 1448, 22, 22),
+      row('0.049562', 'A', 'PSH,ACK', 120, 1470, 22),
+      row('0.053838', 'B', 'PSH,ACK', 1120, 22, 22),
+      row('0.053840', 'B', 'ACK', 0, 1142, 1590),
+      row('0.053905', 'A', 'ACK', 0, 1590, 1142),
+      row('0.070925', 'A', 'PSH,ACK', 1208, 1590, 1142),
+      row('0.074845', 'B', 'ACK', 0, 1142, 2798),
+      row('0.085736', 'B', 'ACK', 1448, 1142, 2798),
+      row('0.085740', 'B', 'PSH,ACK', 84, 2590, 2798),
+      row('0.085900', 'A', 'ACK', 0, 2798, 2674),
+      row('0.091473', 'A', 'PSH,ACK', 84, null, null, { blank: B_ }),
+      row('0.099163', 'B', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.099269', 'A', 'PSH,ACK', 44, null, null, { blank: B_ }),
+      row('0.104831', 'B', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.104832', 'B', 'PSH,ACK', 44, null, null, { blank: B_ }),
+      row('0.104915', 'A', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.104961', 'A', 'PSH,ACK', 68, null, null, { blank: B_ }),
+      row('0.110785', 'B', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.112104', 'B', 'PSH,ACK', 288, null, null, { blank: B_ }),
+      row('0.112209', 'A', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.117258', 'A', 'PSH,ACK', 92, 2994, 3006),
+      row('0.119426', 'B', 'ACK', 0, 3006, 3086),
+      row('0.130759', 'B', 'PSH,ACK', 60, 3006, 3086),
+      row('0.130910', 'A', 'ACK', 0, 3086, 3066),
+      row('3.808753', 'A', 'PSH,ACK', 84, 3086, 3066),
+      row('3.810873', 'B', 'ACK', 0, 3066, 3170),
+      row('3.981695', 'B', 'PSH,ACK', 44, 3066, 3170),
+      row('3.981822', 'A', 'ACK', 0, 3170, 3110),
+      row('3.982031', 'A', 'PSH,ACK', 84, 3170, 3110),
+      row('3.984862', 'B', 'ACK', 0, 3110, 3254),
+      row('3.984865', 'B', 'PSH,ACK', 28, 3110, 3254),
+      row('3.985008', 'A', 'ACK', 0, 3254, 3138),
+      row('3.985679', 'A', 'PSH,ACK', 112, 3254, 3138),
+      row('3.988340', 'B', 'ACK', 0, 3138, 3366),
+      row('3.997250', 'B', 'PSH,ACK', 628, 3138, 3366),
+      row('3.997368', 'A', 'ACK', 0, 3366, 3766),
+      row('3.999409', 'B', 'PSH,ACK', 44, 3766, 3366),
+      row('3.999509', 'A', 'ACK', 0, 3366, 3810),
+      row('4.003284', 'A', 'PSH,ACK', 596, 3366, 3810),
+      row('4.005564', 'B', 'ACK', 0, 3810, 3962),
+      row('4.016940', 'B', 'PSH,ACK', 108, 3810, 3962),
+      row('4.017059', 'A', 'ACK', 0, 3962, 3918),
+      row('4.018203', 'B', 'PSH,ACK', 92, 3918, 3962),
+      row('4.018306', 'A', 'ACK', 0, 3962, 4010),
+      row('4.050730', 'B', 'PSH,ACK', 220, 4010, 3962),
+      row('4.050733', 'B', 'PSH,ACK', 44, 4230, 3962),
+      row('4.050861', 'A', 'ACK', 0, 3962, 4274),
+      row('4.050991', 'B', 'PSH,ACK', 52, 4274, 3962),
+      row('4.051077', 'A', 'ACK', 0, 3962, 4326),
+      row('5.196363', 'A', 'PSH,ACK', 36, 3962, 4326),
+      row('5.198667', 'B', 'ACK', 0, 4326, 3998)
+    ]
+  };
+
+  /* Mesmo PDF, p. 2: o diálogo A/B desenhado pelo professor (Len = número de caracteres). */
+  const chat = {
+    title: 'Diálogo A ↔ B do professor ("Oi, tudo bem?")',
+    src: 'Analise de Sequence Numbers do TCP e exemplo - tarjado.pdf · p. 2',
+    hosts: { A: { label: 'A' }, B: { label: 'B' } },
+    isn: { A: 0, B: 0 },
+    rows: [
+      row('', 'A', 'SYN', 0, 0, null),
+      row('', 'B', 'SYN,ACK', 0, 0, 1),
+      row('', 'A', 'ACK', 0, 1, 1),
+      Object.assign(row('', 'A', 'PSH,ACK', 13, 1, 1), { text: 'Oi, tudo bem?' }),
+      row('', 'B', 'ACK', 0, 1, 14),
+      Object.assign(row('', 'B', 'PSH,ACK', 20, 1, 14), { text: 'Oi, tudo.. E com vc?' }),
+      row('', 'A', 'ACK', 0, 14, 21),
+      Object.assign(row('', 'A', 'PSH,ACK', 15, 14, 21), { text: 'Tudo bem tambem' }),
+      row('', 'B', 'ACK', 0, 21, 29)
+    ]
+  };
+
+  /* prova_antiga/p2_antiga.pdf, p. 5, Q10 (2,0): "Complete as lacunas de SEQ # e ACK #".
+     A = 172.16.0.24:53395 (cliente), B = 172.16.0.5:22. Lacunas: linhas 17–24 (a folha corrigida acertou todas). */
+  const q10 = {
+    title: 'P2-B de 05/11/2025 · Q10 (SSH, lacunas)',
+    src: 'prova_antiga/p2_antiga.pdf · p. 5 · Q10',
+    hosts: { A: { label: '172.16.0.24', ip: '172.16.0.24', port: 53395 }, B: { label: '172.16.0.5', ip: '172.16.0.5', port: 22 } },
+    isn: { A: 0, B: 0 },
+    rows: [
+      row('0.000001', 'A', 'SYN', 0, 0, null),
+      row('0.000215', 'B', 'SYN,ACK', 0, 0, 1),
+      row('0.000306', 'A', 'ACK', 0, 1, 1),
+      row('0.001054', 'A', 'PSH,ACK', 21, 1, 1),
+      row('0.001267', 'B', 'ACK', 0, 1, 22),
+      row('0.125272', 'B', 'PSH,ACK', 21, 1, 22),
+      row('0.125458', 'A', 'ACK', 0, 22, 22),
+      row('0.126285', 'B', 'PSH,ACK', 1080, 22, 22),
+      row('0.126362', 'A', 'ACK', 0, 22, 1102),
+      row('0.133347', 'A', 'ACK', 1448, 22, 1102),
+      row('0.133348', 'A', 'PSH,ACK', 88, 1470, 1102),
+      row('0.133620', 'B', 'ACK', 0, 1102, 1470),
+      row('0.133622', 'B', 'ACK', 0, 1102, 1558),
+      row('0.134478', 'A', 'PSH,ACK', 48, 1558, 1102),
+      row('0.134667', 'B', 'ACK', 0, 1102, 1606),
+      row('0.140895', 'B', 'PSH,ACK', 436, 1102, 1606),
+      row('0.140931', 'A', 'ACK', 0, 1606, 1538),
+      row('0.144945', 'A', 'PSH,ACK', 16, null, null, { blank: B_ }),
+      row('0.184338', 'B', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.184516', 'A', 'PSH,ACK', 44, null, null, { blank: B_ }),
+      row('0.184665', 'B', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.184732', 'B', 'PSH,ACK', 44, null, null, { blank: B_ }),
+      row('0.184805', 'A', 'ACK', 0, null, null, { blank: B_ }),
+      row('0.184930', 'A', 'PSH,ACK', 68, null, null, { blank: B_ }),
+      row('0.192137', 'B', 'PSH,ACK', 52, null, null, { blank: B_ }),
+      row('0.192208', 'A', 'ACK', 0, 1734, 1634),
+      row('3.537038', 'A', 'FIN,ACK', 0, 1734, 1634),
+      row('3.538279', 'B', 'FIN,ACK', 0, 1634, 1735),
+      row('3.538403', 'A', 'ACK', 0, 1735, 1635)
+    ],
+    /* o que a folha corrigida escreveu nas lacunas (nota 2,0 de 2,0) */
+    sheet: [[1606, 1538], [1538, 1622], [1622, 1538], [1538, 1666], [1538, 1666], [1666, 1582], [1666, 1582], [1582, 1734]]
+  };
+
+  /* Conteudo/exercicios-p2.md, exercícios 4.1, 4.2 e 4.3 (ISN 120.000 e 450.000), juntos numa sessão. */
+  const ex4 = {
+    title: 'Exercícios 4.1 a 4.3 (ISN 120.000 / 450.000)',
+    src: 'exercicios-p2.md · Bloco 4 · 4.1–4.3',
+    hosts: { C: { label: 'Cliente' }, S: { label: 'Servidor' } },
+    isn: { C: 120000, S: 450000 },
+    rows: [
+      row('4.1 · 1', 'C', 'SYN', 0, 120000, null),
+      row('4.1 · 2', 'S', 'SYN,ACK', 0, 450000, 120001),
+      row('4.1 · 3', 'C', 'ACK', 0, 120001, 450001),
+      row('4.2 · Ev.1', 'C', 'PSH,ACK', 250, 120001, 450001),
+      row('4.2 · Ev.2', 'S', 'ACK', 0, 450001, 120251),
+      row('4.2 · Ev.3', 'S', 'PSH,ACK', 800, 450001, 120251),
+      row('4.2 · Ev.4', 'S', 'PSH,ACK', 600, 450801, 120251),
+      row('4.2 · Ev.5', 'C', 'ACK', 0, 120251, 451401),
+      row('4.3 · 1', 'C', 'FIN,ACK', 0, 120251, 451401),
+      row('4.3 · 2', 'S', 'ACK', 0, 451401, 120252),
+      row('4.3 · 3', 'S', 'FIN,ACK', 0, 451401, 120252),
+      row('4.3 · 4', 'C', 'ACK', 0, 120252, 451402)
+    ]
+  };
+
+  root.TcpLib = { prof, chat, q10, ex4, order: ['q10', 'prof', 'chat', 'ex4'] };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TcpLib;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/83c_spf_engine.js ---- */
+/* OSPF à mão: custo por banda, Dijkstra passo a passo e topologia a partir de uma tabela de interfaces.
+   Puro (sem DOM). As tabelas de rotas finais saem de Routing.buildTables (84_), o mesmo motor da P1. */
+(function (root) {
+  'use strict';
+
+  /* ---------- custo OSPF ---------- */
+  const UNIT = { bps: 1, kbps: 1e3, mbps: 1e6, gbps: 1e9 };
+  function parseBw(s) {
+    const m = /^\s*([\d.,]+)\s*([kmg]?bps)\s*$/i.exec(String(s));
+    if (!m) return null;
+    return Number(m[1].replace(',', '.')) * UNIT[m[2].toLowerCase()];
+  }
+  /* Custo = referência / banda, inteiro (parte inteira), mínimo 1 — como no IOS */
+  function cost(refBps, bwBps) {
+    if (!(refBps > 0) || !(bwBps > 0)) return null;
+    return Math.max(1, Math.floor(refBps / bwBps));
+  }
+  const fmtBw = b => b >= 1e9 ? String(b / 1e9).replace('.', ',') + ' Gbps' : b >= 1e6 ? String(b / 1e6).replace('.', ',') + ' Mbps' : b >= 1e3 ? (b / 1e3) + ' kbps' : b + ' bps';
+
+  /* ---------- Dijkstra com o rastro que a prova pede ----------
+     g: { nodes: ['A',…], edges: [{ a, b, cost }] }   (não dirigido)
+     Desempate entre não visitados de mesma distância: ordem alfabética (dito na linha).
+     Cada passo: o nó escolhido, os vizinhos relaxados (antes → depois) e o estado completo. */
+  function dijkstra(g, src) {
+    const N = g.nodes.slice();
+    if (!N.includes(src)) return { error: 'O nó de origem "' + src + '" não está no grafo.' };
+    const adj = {}; N.forEach(n => { adj[n] = []; });
+    for (const e of g.edges) {
+      if (!adj[e.a] || !adj[e.b]) return { error: 'Aresta ' + e.a + '–' + e.b + ' liga um nó que não existe.' };
+      if (!(e.cost > 0)) return { error: 'O custo da aresta ' + e.a + '–' + e.b + ' deve ser positivo.' };
+      adj[e.a].push({ to: e.b, cost: e.cost }); adj[e.b].push({ to: e.a, cost: e.cost });
+    }
+    const dist = {}, prev = {}, done = {};
+    N.forEach(n => { dist[n] = Infinity; prev[n] = null; done[n] = false; });
+    dist[src] = 0;
+    const snap = () => N.reduce((o, n) => (o[n] = { d: dist[n], prev: prev[n], done: done[n] }, o), {});
+    const steps = [{ pick: null, relax: [], state: snap(), note: 'Início: ' + src + ' = 0, todos os outros = ∞.' }];
+    for (;;) {
+      const open = N.filter(n => !done[n] && dist[n] < Infinity).sort((x, y) => dist[x] - dist[y] || (x < y ? -1 : 1));
+      if (!open.length) break;
+      const u = open[0];
+      const tie = open.filter(n => dist[n] === dist[u]).length > 1;
+      done[u] = true;
+      const relax = [];
+      adj[u].slice().sort((x, y) => (x.to < y.to ? -1 : 1)).forEach(e => {
+        if (done[e.to]) return;
+        const alt = dist[u] + e.cost;
+        const before = dist[e.to];
+        const better = alt < before;
+        relax.push({ v: e.to, via: u, alt, before, better, edge: e.cost });
+        if (better) { dist[e.to] = alt; prev[e.to] = u; }
+      });
+      steps.push({ pick: u, tie, relax, state: snap(),
+        note: 'Escolhe ' + u + ' (menor distância entre os não visitados: ' + dist[u] + (tie ? '; empate, escolhido por ordem alfabética' : '') + ').' });
+    }
+    const pathTo = n => { if (dist[n] === Infinity) return null; const p = []; for (let x = n; x !== null; x = prev[x]) p.unshift(x); return p; };
+    const firstHop = n => { const p = pathTo(n); return p && p.length > 1 ? p[1] : null; };
+    return { steps, dist, prev, pathTo, firstHop, nodes: N, src };
+  }
+
+  /* ---------- topologia a partir de "Router / IP da interface / Taxa" ----------
+     rows: [{ router, iface: '172.18.1.1/30', bw: '1Gbps' }]. Duas interfaces na mesma sub-rede = enlace.
+     Devolve o formato de Routing.buildTables, já com custo por enlace. */
+  function fromInterfaces(rows, refBps, IP) {
+    const nets = {}, routers = [], issues = [];
+    rows.forEach(r => {
+      if (!routers.includes(r.router)) routers.push(r.router);
+      const c = IP.parseCidr(r.iface);
+      if (!c) { issues.push('IP inválido: ' + r.iface); return; }
+      const a = IP.analyze(c.ip, c.prefix);
+      const key = a.netStr + '/' + c.prefix;
+      const bw = parseBw(r.bw);
+      (nets[key] = nets[key] || { cidr: key, attach: [], bws: [] }).attach.push({ router: r.router, ip: r.iface.split('/')[0] });
+      nets[key].bws.push(bw);
+    });
+    const list = Object.values(nets).map(n => {
+      const lan = n.attach.length === 1;
+      const bw = Math.min.apply(null, n.bws);
+      if (!lan && n.bws[0] !== n.bws[1]) issues.push('Enlace ' + n.cidr + ' com taxas diferentes nas pontas; usado o menor.');
+      return { cidr: n.cidr, attach: n.attach, lan, bw, cost: cost(refBps, bw), label: fmtBw(bw) };
+    });
+    return { routers, nets: list, issues };
+  }
+
+  root.Spf = { parseBw, cost, fmtBw, dijkstra, fromInterfaces };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.Spf;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/83d_l3_engines.js ---- */
+/* Camada 3 e alta disponibilidade: fragmentação IP, traceroute, NAT/PAT, wildcard do OSPF e
+   VRRP/HSRP/GLBP. Puros (sem DOM); tests/test_l3.js testa este mesmo arquivo. */
+(function (root) {
+  'use strict';
+
+  /* ---------- fragmentação IPv4 ----------
+     p: { total (Total Length do datagrama), ihl (cabeçalho, bytes), mtu, id, df, offset0 (bytes), mf0 }
+     offset0/mf0 servem para refragmentar um fragmento (ele carrega o offset e o MF que já tinha). */
+  function fragment(p) {
+    const ihl = p.ihl == null ? 20 : Number(p.ihl), total = Number(p.total), mtu = Number(p.mtu);
+    const offset0 = Number(p.offset0 || 0), mf0 = p.mf0 ? 1 : 0;
+    if (!(ihl >= 20 && ihl <= 60 && ihl % 4 === 0)) return { error: 'O cabeçalho IP tem de 20 a 60 bytes, em múltiplos de 4 (IHL × 4).' };
+    if (!(total > ihl && total <= 65535)) return { error: 'Total Length deve ser maior que o cabeçalho e no máximo 65.535.' };
+    if (!(mtu >= 68 && mtu <= 65535)) return { error: 'O MTU vai de 68 (mínimo do IPv4) a 65.535 bytes.' };
+    if (offset0 % 8) return { error: 'O offset de um fragmento é sempre múltiplo de 8 bytes.' };
+    const data = total - ihl;
+    if (total <= mtu) return { fits: true, data, frags: [{ n: 1, start: offset0, len: data, total, mf: mf0, off: offset0, field: offset0 / 8 }] };
+    if (p.df) return { dfDrop: true, data, icmp: { type: 3, code: 4, name: 'Fragmentation needed and DF set', mtu } };
+    const per = Math.floor((mtu - ihl) / 8) * 8;
+    const frags = [];
+    for (let s = 0, k = 1; s < data; s += per, k++) {
+      const len = Math.min(per, data - s), last = s + len >= data;
+      frags.push({ n: k, start: offset0 + s, len, total: len + ihl, mf: last ? mf0 : 1, off: offset0 + s, field: (offset0 + s) / 8 });
+    }
+    return { fits: false, data, per, perRaw: mtu - ihl, frags };
+  }
+
+  /* ---------- traceroute (Unix, UDP) ----------
+     path: nomes dos roteadores até o destino (o último é o host destino). Uma sonda por TTL. */
+  function traceroute(path, opts) {
+    opts = opts || {};
+    const base = opts.port || 33434;
+    return path.map((hop, i) => {
+      const ttl = i + 1, isDst = i === path.length - 1;
+      return { ttl, port: base + i, hop, isDst,
+        reply: isDst ? { type: 3, code: 3, name: 'Destination port unreachable' } : { type: 11, code: 0, name: 'Time to live exceeded in transit' },
+        why: isDst ? hop + ' é o destino: não descarta pelo TTL, mas nenhuma aplicação escuta a porta UDP ' + (base + i) + ', então responde Port Unreachable, e o traceroute termina.'
+          : 'O TTL chega a 0 em ' + hop + ' (' + ttl + ' salto' + (ttl > 1 ? 's' : '') + '): o pacote é descartado e ' + hop + ' devolve Time Exceeded, revelando seu IP e o RTT até ele.' };
+    });
+  }
+
+  /* ---------- NAT ----------
+     cfg: { mode: 'static'|'dynamic'|'pat', static: {priv: pub}, pool: [pub…], pub: 'x.x.x.x' }
+     conns: [{ src, sport, dst, dport }] (de dentro para fora). Devolve as traduções em ordem e a tabela. */
+  function nat(cfg, conns) {
+    const table = [], rows = [];
+    const used = {}, ports = {};
+    conns.forEach((c, i) => {
+      let pub = null, pport = c.sport, why = '', drop = false;
+      if (cfg.mode === 'static') {
+        pub = cfg.static[c.src];
+        if (!pub) { drop = true; why = 'NAT estático: ' + c.src + ' não tem mapeamento fixo; o pacote sai sem tradução (e a resposta não volta).'; }
+        else why = 'Mapeamento fixo ' + c.src + ' ↔ ' + pub + ' (configurado à mão; vale nos dois sentidos, por isso serve para servidores acessados de fora).';
+      } else if (cfg.mode === 'dynamic') {
+        const has = table.find(t => t.priv === c.src);
+        if (has) { pub = has.pub; why = c.src + ' já tem ' + pub + ' do pool: reaproveita.'; }
+        else {
+          pub = cfg.pool.find(p => !used[p]);
+          if (!pub) { drop = true; why = 'Pool esgotado: os ' + cfg.pool.length + ' IPs públicos estão em uso; ' + c.src + ' fica sem tradução até um mapeamento expirar.'; }
+          else { used[pub] = c.src; why = 'Primeiro IP livre do pool → ' + pub + ' (um público por host interno, enquanto durar).'; }
+        }
+      } else {
+        pub = cfg.pub;
+        const key = p => pub + ':' + p;
+        pport = c.sport;
+        while (ports[key(pport)]) pport++;
+        ports[key(pport)] = true;
+        why = pport === c.sport ? 'PAT: mantém a porta ' + c.sport + ' (livre no IP público).' : 'PAT: a porta ' + c.sport + ' já está em uso no IP público, então troca para ' + pport + '. É a porta que separa os hosts.';
+      }
+      const row = { i, inside: c.src + ':' + c.sport, outside: drop ? '—' : pub + ':' + pport, dst: c.dst + ':' + c.dport, why, drop };
+      rows.push(row);
+      if (!drop && !table.find(t => t.priv === c.src && (cfg.mode !== 'pat' || t.pport === pport))) table.push({ priv: c.src, sport: c.sport, pub, pport });
+    });
+    return { rows, table };
+  }
+
+  /* ---------- máscara → wildcard (comando network do OSPF) ---------- */
+  function wildcard(maskStr) {
+    const o = String(maskStr).trim().split('.').map(Number);
+    if (o.length !== 4 || o.some(x => !(x >= 0 && x <= 255) || Math.floor(x) !== x)) return { error: 'Escreva a máscara como quatro octetos, ex.: 255.255.255.252.' };
+    const bits = o.map(x => x.toString(2).padStart(8, '0')).join('');
+    if (/01/.test(bits)) return { error: 'Máscara inválida: os bits 1 precisam vir todos antes dos 0 (' + bits.match(/.{8}/g).join('.') + ').' };
+    return { wc: o.map(x => 255 - x).join('.'), prefix: bits.indexOf('0') < 0 ? 32 : bits.indexOf('0'), steps: o.map(x => '255 − ' + x + ' = ' + (255 - x)) };
+  }
+
+  /* ---------- VRRP / HSRP ----------
+     routers: [{ name, ip, prio, preempt }]; events: ['start' | 'fail:R1' | 'up:R1']
+     Eleição: maior prioridade; empate → maior IP. Sem preempt, quem volta não retoma. */
+  const ipNum = s => s.split('.').reduce((a, b) => a * 256 + Number(b), 0);
+  const better = (a, b) => (a.prio - b.prio) || (ipNum(a.ip) - ipNum(b.ip));
+  function fhrp(proto, routers, events) {
+    const up = {}; routers.forEach(r => { up[r.name] = true; });
+    let master = null;
+    const log = [];
+    const label = proto === 'hsrp' ? ['Active', 'Standby'] : ['Master', 'Backup'];
+    const elect = () => routers.filter(r => up[r.name]).sort((a, b) => better(b, a))[0] || null;
+    events.forEach(ev => {
+      const [kind, who] = ev.split(':');
+      let why = '';
+      if (kind === 'start') { master = elect(); why = master ? master.name + ' vira ' + label[0] + ': maior prioridade (' + master.prio + ')' + (routers.filter(r => r.prio === master.prio).length > 1 ? ', empate desfeito pelo maior IP' : '') + '.' : 'Nenhum roteador ativo.'; }
+      else if (kind === 'fail') {
+        up[who] = false;
+        if (master && master.name === who) { master = elect(); why = who + ' parou de enviar os anúncios (hello/advertisement). Esgotado o tempo, ' + (master ? master.name + ' assume o IP virtual e manda ARP gratuito com o MAC virtual: os switches reaprendem a porta e os hosts não mudam o gateway.' : 'não sobra ninguém: a LAN fica sem gateway.'); }
+        else why = who + ' caiu, mas era ' + label[1] + ': nada muda para os hosts.';
+      } else if (kind === 'up') {
+        up[who] = true;
+        const r = routers.find(x => x.name === who);
+        if (master && better(r, master) > 0 && r.preempt) { master = r; why = who + ' voltou com prioridade maior e preempt ligado: retoma o papel de ' + label[0] + '.'; }
+        else why = who + ' voltou' + (master && better(r, master) > 0 ? ', tem prioridade maior, mas sem preempt não toma o lugar de ' + master.name : ' e fica como ' + label[1]) + '.';
+      }
+      log.push({ ev, master: master ? master.name : null, why, up: Object.assign({}, up) });
+    });
+    return { log, label };
+  }
+
+  /* ---------- GLBP: o AVG responde aos ARPs com o vMAC de cada AVF, em rodízio ---------- */
+  function glbp(routers, hosts, opts) {
+    opts = opts || {};
+    const avg = routers.slice().sort((a, b) => better(b, a))[0];
+    const avfs = routers.slice(0, 4).map((r, i) => ({ name: r.name, vmac: '0007.b400.' + String(opts.group || 1).padStart(2, '0') + String(i + 1).padStart(2, '0') }));
+    const down = opts.down || null;
+    const replies = hosts.map((h, i) => {
+      const f = avfs[i % avfs.length];
+      const fwd = f.name === down ? avfs.find(x => x.name !== down).name : f.name;
+      return { host: h, vmac: f.vmac, owner: f.name, forwarder: fwd, takeover: f.name === down };
+    });
+    return { avg: avg.name, avfs, replies };
+  }
+
+  root.L3 = { fragment, traceroute, nat, wildcard, fhrp, glbp };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.L3;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/84_route_engine.js ---- */
+/* Routing: longest-prefix-match lookup, hop-by-hop trace (with MAC rewriting when the figure gives
+   MACs), and shortest-path table generation (hop count for static routes, cost for OSPF).
+   Depends on IpCalc. Pure logic, Portuguese messages. */
+(function (root) {
+  'use strict';
+  const IP = root.IpCalc;
+
+  /* '10.2.64.0/19' | 'default' -> { net, prefix, start, end, size, str } */
+  function parsePrefix(s) {
+    if (s === 'default' || s === '0.0.0.0/0') return { net: 0, prefix: 0, start: 0, end: 4294967295, size: 4294967296, str: '0.0.0.0/0', isDefault: true };
+    const c = IP.parseCidr(s);
+    if (c.error) throw new Error(s + ': ' + c.error);
+    const a = IP.analyze(c.ip, c.prefix);
+    return { net: a.net, prefix: c.prefix, start: a.net, end: a.bcast, size: a.total, str: a.netStr + '/' + c.prefix, isDefault: false, valid: a.role === 'rede' };
+  }
+  const rangeStr = p => IP.toIP(p.start) + ' – ' + IP.toIP(p.end);
+
+  /* Every candidate route of a router, marked with whether it covers the destination. */
+  function candidates(router, dst) {
+    const out = [];
+    (router.connected || []).forEach(c => { const p = parsePrefix(c); out.push({ prefix: p, kind: 'C', via: null, metric: 0, label: p.str + ' (diretamente conectada)' }); });
+    (router.routes || []).forEach(r => {
+      const p = parsePrefix(r.prefix);
+      out.push({ prefix: p, kind: p.isDefault ? 'D' : 'S', via: r.via, metric: r.metric == null ? 0 : r.metric, label: (p.isDefault ? 'default' : p.str) + ' → ' + r.via });
+    });
+    out.forEach((c, i) => { c.i = i; c.match = dst >= c.prefix.start && dst <= c.prefix.end; c.range = rangeStr(c.prefix); });
+    return out;
+  }
+
+  /* longest prefix wins; equal prefix length -> lower metric; then the order written */
+  function lookup(router, dst) {
+    const cands = candidates(router, dst);
+    const m = cands.filter(c => c.match);
+    if (!m.length) return { cands, chosen: null };
+    m.sort((a, b) => (b.prefix.prefix - a.prefix.prefix) || (a.metric - b.metric) || (a.i - b.i));
+    return { cands, chosen: m[0], matches: m };
+  }
+
+  const macNorm = m => (m || '').toLowerCase();
+
+  /* topo: { routers: { R1: { connected:[..], routes:[{prefix, via, metric}], ifaces:[{net, ip, mac, seg}] } },
+             hosts: { Client: { ip, gw, mac } , ... } }
+     Walk a packet from host `src` to `dstIp`. Returns { steps, outcome, path, frames }. */
+  function trace(topo, src, dstIp, opts) {
+    opts = opts || {};
+    const dst = typeof dstIp === 'number' ? dstIp : IP.parseIP(dstIp);
+    if (dst === null) return { error: 'O IP de destino precisa ter 4 octetos entre 0 e 255.' };
+    const host = topo.hosts[src];
+    if (!host) return { error: 'Origem desconhecida: ' + src };
+    let ttl = opts.ttl == null ? 64 : opts.ttl;
+    const steps = [], path = [src], frames = [];
+    const srcIp = IP.parseIP(host.ip);
+    const ifaceOn = (r, ipNum) => (r.ifaces || []).find(f => { const p = parsePrefix(f.net); return ipNum >= p.start && ipNum <= p.end; });
+    const ifaceTo = (r, other) => {   // interface of r on a network shared with `other`
+      for (const f of (r.ifaces || [])) if ((other.ifaces || []).some(g => parsePrefix(g.net).str === parsePrefix(f.net).str)) return [f, (other.ifaces || []).find(g => parsePrefix(g.net).str === parsePrefix(f.net).str)];
+      return null;
+    };
+    const hostByIp = ip => Object.entries(topo.hosts).find(([, h]) => IP.parseIP(h.ip) === ip);
+    let cur = host.gw;
+    const dstStr = IP.toIP(dst);
+    const addFrame = (segLabel, sIp, dIp, sMac, dMac, note) => { frames.push({ seg: segLabel, srcIp: sIp, dstIp: dIp, srcMac: sMac || null, dstMac: dMac || null, note: note || '' }); };
+    // same subnet as the sender: no router involved, the frame goes straight to the destination's MAC (after ARP)
+    if (host.net) {
+      const own = parsePrefix(host.net);
+      if (dst >= own.start && dst <= own.end) {
+        const hst = hostByIp(dst);
+        const f0 = ifaceOn(topo.routers[cur], srcIp);
+        addFrame(f0 && f0.seg ? f0.seg : '1', host.ip, dstStr, host.mac, hst && hst[1].mac, src + ' → ' + (hst ? hst[0] : dstStr) + ' (mesma sub-rede: sem roteador)');
+        return { steps: [], outcome: 'local', at: null, path: [src, hst ? hst[0] : dstStr], frames };
+      }
+    }
+    // first L2 segment: host -> its gateway
+    {
+      const r0 = topo.routers[cur];
+      const f0 = ifaceOn(r0, srcIp);
+      if (host.mac || f0) addFrame(f0 && f0.seg ? f0.seg : '1', host.ip, dstStr, host.mac, f0 && f0.mac, 'host → gateway ' + cur);
+    }
+    for (let hop = 0; hop < 24; hop++) {
+      const r = topo.routers[cur];
+      path.push(cur);
+      const ttlIn = ttl;
+      const res = lookup(r, dst);
+      const step = { router: cur, cands: res.cands, chosen: res.chosen, ttlIn, ttlOut: null, action: null, next: null, why: '' };
+      steps.push(step);
+      if (!res.chosen) {
+        step.action = 'drop';
+        step.why = 'Nenhuma rota cobre ' + dstStr + ' e não há rota default: o pacote é descartado em ' + cur + '.';
+        return { steps, outcome: 'drop', at: cur, path, frames };
+      }
+      const ch = res.chosen;
+      if (ch.kind === 'C') {
+        step.action = 'deliver'; step.ttlOut = ttlIn - 1;
+        const hst = hostByIp(dst);
+        const eg = ifaceOn(r, dst);
+        if (hst || eg) addFrame(eg && eg.seg ? eg.seg : String(frames.length + 1), host.ip, dstStr, eg && eg.mac, hst && hst[1].mac, cur + ' → destino');
+        step.why = ch.prefix.str + ' está diretamente conectada a ' + cur + ': entrega ao destino' + (hst ? ' (' + hst[0] + ')' : '') + '.';
+        path.push(hst ? hst[0] : dstStr);
+        return { steps, outcome: 'deliver', at: cur, path, frames };
+      }
+      step.ttlOut = ttlIn - 1; ttl = step.ttlOut;
+      if (ttl <= 0) { step.action = 'drop'; step.why = 'O TTL chegou a 0 em ' + cur + ': descartado (e o roteador responderia com ICMP Time Exceeded).'; return { steps, outcome: 'ttl', at: cur, path, frames }; }
+      const nxt = topo.routers[ch.via];
+      if (!nxt) { step.action = 'drop'; step.why = 'A rota aponta para “' + ch.via + '”, que não existe na topologia.'; return { steps, outcome: 'drop', at: cur, path, frames }; }
+      step.action = 'forward'; step.next = ch.via;
+      const pair = ifaceTo(r, nxt);
+      if (pair) addFrame(pair[0].seg || String(frames.length + 1), host.ip, dstStr, pair[0].mac, pair[1].mac, cur + ' → ' + ch.via);
+      const why = res.matches.length > 1
+        ? 'Casam ' + res.matches.length + ' rotas; vence a mais específica (maior prefixo): ' + ch.prefix.str + (ch.prefix.isDefault ? '' : ' (/' + ch.prefix.prefix + ')')
+        : 'Só uma rota casa: ' + (ch.prefix.isDefault ? 'a default' : ch.prefix.str);
+      step.why = why + ' → próximo salto ' + ch.via + '. TTL ' + ttlIn + ' → ' + ttl + '.';
+      if (path.filter(x => x === cur).length > 2) return { steps, outcome: 'loop', at: cur, path, frames };
+      cur = ch.via;
+    }
+    return { steps, outcome: 'loop', at: cur, path, frames };
+  }
+
+  /* ---------------- shortest-path tables ----------------
+     net: { routers: ['R1',..], nets: [{ cidr, attach: [{ router, ip }], cost?, hidden? }] }
+     Every network shared by >= 2 routers is a link (cost = net.cost or 1). Returns, for each router,
+     its directly connected networks and, for every other network, the best `k` routes through
+     DIFFERENT neighbours (a backup that would loop back through the same router is not offered). */
+  function buildTables(net, opts) {
+    opts = opts || {};
+    const k = opts.k || 1;
+    const R = net.routers;
+    const links = [];
+    net.nets.forEach(n => {
+      const at = n.attach.map(a => a.router);
+      for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) links.push({ a: at[i], b: at[j], cost: n.cost == null ? 1 : n.cost, net: n });
+    });
+    const adj = {}; R.forEach(r => { adj[r] = []; });
+    links.forEach(l => { adj[l.a].push({ to: l.b, cost: l.cost, net: l.net }); adj[l.b].push({ to: l.a, cost: l.cost, net: l.net }); });
+    /* Dijkstra from `from`, never entering `skip`; ordered by (cost, hops) */
+    function dij(from, skip) {
+      const d = {}; R.forEach(r => { d[r] = { cost: Infinity, hops: Infinity }; });
+      d[from] = { cost: 0, hops: 0 };
+      const done = {};
+      for (;;) {
+        let u = null;
+        R.forEach(r => { if (!done[r] && d[r].cost < Infinity && (u === null || d[r].cost < d[u].cost || (d[r].cost === d[u].cost && d[r].hops < d[u].hops))) u = r; });
+        if (u === null) break;
+        done[u] = true;
+        adj[u].forEach(e => {
+          if (e.to === skip) return;
+          const c = d[u].cost + e.cost, h = d[u].hops + 1;
+          if (c < d[e.to].cost || (c === d[e.to].cost && h < d[e.to].hops)) d[e.to] = { cost: c, hops: h };
+        });
+      }
+      return d;
+    }
+    const out = {};
+    R.forEach(r => {
+      const conn = net.nets.filter(n => n.attach.some(a => a.router === r));
+      const routes = [];
+      net.nets.forEach(N => {
+        if (conn.includes(N)) return;
+        const cand = [];
+        const byNeighbor = {};
+        adj[r].forEach(e => {
+          const dd = dij(e.to, r);
+          let best = null;
+          N.attach.forEach(a => { if (a.router === r) return; const x = dd[a.router]; if (x.cost < Infinity && (!best || x.cost < best.cost || (x.cost === best.cost && x.hops < best.hops))) best = x; });
+          if (!best) return;
+          const c = { via: e.to, cost: e.cost + best.cost, hops: 1 + best.hops, linkNet: e.net, viaIp: ((e.net.attach.find(a => a.router === e.to) || {}).ip) || null };
+          const o = byNeighbor[e.to];
+          if (!o || c.cost < o.cost || (c.cost === o.cost && c.hops < o.hops)) byNeighbor[e.to] = c;
+        });
+        Object.keys(byNeighbor).forEach(n => cand.push(byNeighbor[n]));
+        cand.sort((a, b) => (a.cost - b.cost) || (a.hops - b.hops) || (a.via < b.via ? -1 : 1));
+        const top = cand.slice(0, k).map((c, i) => Object.assign({}, c, {
+          metric: (i + 1) * 10,
+          tie: i === 0 && cand[1] && cand[1].cost === c.cost && cand[1].hops === c.hops,
+          tieWith: i === 0 && cand[1] && cand[1].cost === c.cost && cand[1].hops === c.hops ? cand[1].via : null
+        }));
+        if (top.length) routes.push({ net: N.cidr, hidden: !!N.hidden, routes: top, all: cand });
+      });
+      out[r] = { connected: conn.map(n => ({ net: n.cidr, ip: n.attach.find(a => a.router === r).ip || null, hidden: !!n.hidden })), routes };
+    });
+    return out;
+  }
+
+  root.Routing = { parsePrefix, candidates, lookup, trace, buildTables };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.Routing;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/86_topo_lib.js ---- */
+/* The subject's figures as data: every topology the exams and lists draw.
+   Widgets, diagrams and tests all read this one object, so a figure and the tool that simulates
+   it cannot disagree. Coordinates are hand-placed to mirror the figures on the paper. */
+(function (root) {
+  'use strict';
+
+  const F = 'f', G = 'g';   // interface families (only used to read the links below more easily)
+  void F; void G;
+
+  /* ---------------- STP figures ---------------- */
+  const stp = {
+    lista_q23: {
+      title: 'Lista P1 · Q23', src: 'Lista de Exercícios P1, questão 23',
+      switches: [
+        { id: 'A', prio: 32768, mac: '002A.3050.0B07', x: 90, y: 60 },
+        { id: 'B', prio: 32768, mac: '002A.3050.0B0C', x: 470, y: 60 },
+        { id: 'C', prio: 32768, mac: '002A.3050.0B05', x: 90, y: 250 },
+        { id: 'D', prio: 32768, mac: '002A.3050.0B25', x: 470, y: 250 }
+      ],
+      links: [
+        { id: 'AB', a: ['A', 'Fa0/2'], b: ['B', 'Fa0/1'], cost: 19 },
+        { id: 'AC', a: ['A', 'Fa0/1'], b: ['C', 'Fa0/1'], cost: 19 },
+        { id: 'AD', a: ['A', 'Gi1/1'], b: ['D', 'Gi1/1'], cost: 4 },
+        { id: 'CD', a: ['C', 'Fa0/2'], b: ['D', 'Fa0/2'], cost: 19 },
+        { id: 'BD', a: ['B', 'Fa0/2'], b: ['D', 'Fa0/1'], cost: 19 }
+      ]
+    },
+    p1a_q3: {
+      title: 'P1-A · Q3', src: 'P1-A (29/09/2025), questão 3',
+      switches: [
+        { id: 'A', prio: 32768, mac: '0A01.C4D1.BC09', x: 90, y: 60 },
+        { id: 'B', prio: 32768, mac: '0A01.CAD1.A12F', x: 90, y: 250 },
+        { id: 'C', prio: 32768, mac: '0A11.F2AA.A13F', x: 470, y: 60 },
+        { id: 'D', prio: 32768, mac: '0B01.92E1.A13F', x: 470, y: 250 }
+      ],
+      links: [
+        { id: 'AB', a: ['A', 'f0/1'], b: ['B', 'f0/1'] },
+        { id: 'AC', a: ['A', 'f0/2'], b: ['C', 'f0/2'] },
+        { id: 'AD', a: ['A', 'g0/1'], b: ['D', 'g0/1'] },
+        { id: 'BC', a: ['B', 'g0/1'], b: ['C', 'g0/1'] },
+        { id: 'BD', a: ['B', 'f0/2'], b: ['D', 'f0/2'] },
+        { id: 'CD', a: ['C', 'f0/1'], b: ['D', 'f0/1'] }
+      ]
+    },
+    p1b_q3: {
+      title: 'P1-B · Q3', src: 'P1-B (29/09/2025), questão 3',
+      switches: [
+        { id: 'A', prio: 32768, mac: '0A01.CAD1.A12F', x: 90, y: 60 },
+        { id: 'B', prio: 32768, mac: '0A01.C4D1.BC09', x: 90, y: 250 },
+        { id: 'C', prio: 32768, mac: '0B01.92E1.A13F', x: 470, y: 60 },
+        { id: 'D', prio: 32768, mac: '0A11.F2AA.A13F', x: 470, y: 250 }
+      ],
+      links: [
+        { id: 'AB', a: ['A', 'f0/1'], b: ['B', 'f0/1'] },
+        { id: 'AC', a: ['A', 'f0/2'], b: ['C', 'f0/2'] },
+        { id: 'AD', a: ['A', 'g0/1'], b: ['D', 'g0/1'] },
+        { id: 'BC', a: ['B', 'g0/1'], b: ['C', 'g0/1'] },
+        { id: 'BD', a: ['B', 'f0/2'], b: ['D', 'f0/2'] },
+        { id: 'CD', a: ['C', 'f0/1'], b: ['D', 'f0/1'] }
+      ]
+    },
+    p2_2023: {
+      title: 'P2 2023 · Q10 (fora do escopo da P1)', src: 'P2 (05/12/2023), questão 10 — mesma topologia do slide “Funcionamento do STP”',
+      switches: [
+        { id: 'A', prio: 32768, mac: '0000.0000.001A', x: 60, y: 200 },
+        { id: 'B', prio: 32768, mac: '0000.0000.000B', x: 300, y: 50 },
+        { id: 'C', prio: 32768, mac: '0000.0000.000C', x: 720, y: 50 },
+        { id: 'D', prio: 32768, mac: '0000.0000.000D', x: 720, y: 320 },
+        { id: 'E', prio: 32768, mac: '0000.0000.000E', x: 510, y: 500 },
+        { id: 'F', prio: 32768, mac: '0000.0000.000F', x: 300, y: 320 }
+      ],
+      links: [
+        { id: 'AB', a: ['A', 'f0/1'], b: ['B', 'f0/2'] },
+        { id: 'AF', a: ['A', 'g0/1'], b: ['F', 'g0/2'] },
+        { id: 'BC', a: ['B', 'f0/1'], b: ['C', 'f0/1'] },
+        { id: 'BF', a: ['B', 'g0/1'], b: ['F', 'g0/1'] },
+        { id: 'CD', a: ['C', 'g0/1'], b: ['D', 'g0/1'] },
+        { id: 'DF', a: ['D', 'g0/3'], b: ['F', 'g0/3'] },
+        { id: 'DE', a: ['D', 'g0/2'], b: ['E', 'g0/1'] },
+        { id: 'FE', a: ['F', 'f0/1'], b: ['E', 'f0/1'] }
+      ]
+    }
+  };
+
+  /* ---------------- routing figures (arrows drawn next to a link = the routes that router
+     has towards that neighbour) ---------------- */
+  const arrows = (from, list) => Object.keys(list).map(to => ({ to, prefixes: list[to] }));
+  void arrows;
+  const R = (routes, connected) => ({ connected: connected || [], routes: routes });
+  const via = (to, prefixes) => prefixes.map(p => ({ prefix: p, via: to }));
+
+  const p1_q2 = (variant) => {
+    const a = variant === 'A';
+    const routers = {
+      R1: R([].concat(
+        via('R2', ['200.142.112.0/20', '200.142.128.0/18']),
+        via('R4', a ? ['200.142.128.0/17', '200.142.140.0/22'] : ['200.142.128.0/17', '200.142.144.0/22']),
+        via('R6', ['200.142.136.0/21', '200.142.160.0/19'])), ['10.1.1.0/24']),
+      R2: R(via('R3', a ? ['200.142.140.0/22', '200.142.128.0/21'] : ['200.142.141.0/24', '200.142.112.0/20'])),
+      R3: R(via('R5', ['default'])),
+      R4: R([].concat(via('R3', ['200.142.141.0/24', '200.142.112.0/20']), via('R7', ['200.142.136.0/21', '200.142.128.0/18']))),
+      R6: R(a ? via('R7', ['default']) : [].concat(via('R4', ['200.142.136.0/21', '200.142.112.0/20']), via('R7', ['200.142.140.0/22', '200.142.128.0/21']))),
+      R7: R(via('R5', ['200.142.136.0/21', '200.142.128.0/21'])),
+      R5: R([], ['200.142.141.0/24'])
+    };
+    return {
+      title: 'P1-' + variant + ' · Q2', src: 'P1-' + variant + ' (29/09/2025), questão 2',
+      hosts: { Client: { ip: '10.1.1.1', gw: 'R1', net: '10.1.1.0/24' }, Server: { ip: '200.142.141.3', gw: 'R5', net: '200.142.141.0/24' } },
+      routers,
+      pos: { Client: [40, 150], R1: [140, 150], R2: [240, 45], R3: [420, 45], R4: [310, 150], R5: [520, 150], R6: [240, 255], R7: [420, 255], Server: [600, 150] },
+      edges: [['Client', 'R1'], ['R1', 'R2'], ['R1', 'R4'], ['R1', 'R6'], ['R2', 'R3'], ['R3', 'R4'], ['R3', 'R5'], ['R4', 'R7'], ['R6', 'R7'], ['R7', 'R5'], ['R5', 'Server']].concat(a ? [] : [['R6', 'R4']]),
+      defaultDst: '200.142.141.3', defaultSrc: 'Client',
+      assume: 'A figura não dá o prefixo da LAN do servidor; assume-se 200.142.141.0/24 ligada direto ao R5 (é a única forma de o pacote ser entregue).'
+    };
+  };
+
+  const p2023_d2 = {
+    title: 'P1 2023 · Diagrama 2', src: 'P1 (03/10/2023), diagrama 2, questões 4 e 5',
+    hosts: {
+      A: { ip: '10.2.41.23', gw: 'R1', net: '10.2.41.0/24' }, B: { ip: '10.2.159.12', gw: 'R3', net: '10.2.159.0/24' }, C: { ip: '10.2.95.76', gw: 'R3', net: '10.2.95.0/24' }
+    },
+    routers: {
+      R1: R([].concat(via('R5', ['10.2.64.0/19']), via('R2', ['default']), via('R4', ['10.2.64.0/20', '10.2.80.0/20'])), ['10.2.41.0/24']),
+      R2: R([].concat(via('R5', ['10.2.96.0/20', '10.2.128.0/17']), via('R4', ['10.2.144.0/21']), via('R3', ['default']))),
+      R5: R([].concat(via('R2', ['10.2.80.0/21']), via('R3', ['10.2.64.0/19']))),
+      R4: R([].concat(via('R2', ['10.2.96.0/20']), via('R3', ['default']))),
+      R3: R([], ['10.2.159.0/24', '10.2.95.0/24'])
+    },
+    pos: { A: [40, 150], R1: [150, 150], R5: [310, 40], R2: [310, 150], R4: [310, 260], R3: [480, 150], B: [590, 70], C: [590, 240] },
+    edges: [['A', 'R1'], ['R1', 'R5'], ['R1', 'R2'], ['R1', 'R4'], ['R5', 'R2'], ['R2', 'R4'], ['R5', 'R3'], ['R2', 'R3'], ['R4', 'R3'], ['R3', 'B'], ['R3', 'C']],
+    defaultDst: '10.2.159.12', defaultSrc: 'A'
+  };
+
+  /* Lista Q13: frames rewritten hop by hop. Segments A..D are the ellipses of the figure. */
+  const q13 = {
+    title: 'Lista P1 · Q13', src: 'Lista de Exercícios P1, questão 13',
+    hosts: {
+      Maq1: { ip: '10.5.32.4', mac: 'Bc:43:f2:e1:ee:a2', gw: 'R1', net: '10.5.32.0/24' },
+      Maq2: { ip: '10.5.32.3', mac: 'Ab:23:54:7f:2a:1d', gw: 'R1', net: '10.5.32.0/24' },
+      Maq3: { ip: '10.7.43.5', mac: 'A1:32:AA:3E:1A:5e', gw: 'R3', net: '10.7.43.0/24' }
+    },
+    routers: {
+      R1: { connected: ['10.5.32.0/24', '192.168.7.20/30'], routes: [{ prefix: 'default', via: 'R2' }],
+        ifaces: [{ net: '10.5.32.0/24', ip: '10.5.32.1', mac: 'Aa:bc:32:43:54:a1', seg: 'A' }, { net: '192.168.7.20/30', ip: '192.168.7.21', mac: 'Aa:bc:32:43:54:a2', seg: 'B' }] },
+      R2: { connected: ['192.168.7.20/30', '192.168.8.4/30'], routes: [{ prefix: '10.5.32.0/24', via: 'R1' }, { prefix: '10.7.43.0/24', via: 'R3' }],
+        ifaces: [{ net: '192.168.7.20/30', ip: '192.168.7.22', mac: 'Bc:43:f2:e1:ee:a2', seg: 'B' }, { net: '192.168.8.4/30', ip: '192.168.8.5', mac: 'FA:32:45:da:21:11', seg: 'C' }] },
+      R3: { connected: ['192.168.8.4/30', '10.7.43.0/24'], routes: [{ prefix: 'default', via: 'R2' }],
+        ifaces: [{ net: '192.168.8.4/30', ip: '192.168.8.6', mac: 'Ae:32:ea:11:45:32', seg: 'C' }, { net: '10.7.43.0/24', ip: '10.7.43.1', mac: 'A1:32:54:34:7A:1b', seg: 'D' }] }
+    },
+    pos: { Maq1: [50, 90], Maq2: [50, 250], R1: [190, 150], R2: [360, 150], R3: [520, 150], Maq3: [630, 150] },
+    edges: [['Maq1', 'R1'], ['Maq2', 'R1'], ['R1', 'R2'], ['R2', 'R3'], ['R3', 'Maq3']],
+    defaultDst: '10.7.43.5', defaultSrc: 'Maq1'
+  };
+
+  /* P1 2023 · Diagrama 1. The figure's own addresses contain errors (see the exam page); for the frame
+     table of Q3 ("supondo que os erros não existissem") the networks below are the corrected ones — only the
+     MACs and the two host IPs are read from the figure. */
+  const d1 = {
+    title: 'P1 2023 · Diagrama 1', src: 'P1 (03/10/2023), diagrama 1, questões 1 a 3',
+    hosts: {
+      A: { ip: '10.21.91.23', mac: 'A1:45:78:21:AF:AE', gw: 'R1', net: '10.21.91.16/28' },
+      B: { ip: '10.2.127.12', mac: 'A1:45:78:21:AF:AE', gw: 'R3', net: '10.2.127.0/28' }
+    },
+    routers: {
+      R1: { connected: ['10.21.91.16/28', '192.168.5.16/30'], routes: [{ prefix: 'default', via: 'R2' }],
+        ifaces: [{ net: '10.21.91.16/28', ip: '10.21.91.17', mac: 'BC:3D:57:2F:AA:06', seg: 'A' }, { net: '192.168.5.16/30', ip: '192.168.5.17', mac: 'BC:3D:57:2F:AA:07', seg: 'B' }] },
+      R2: { connected: ['192.168.5.16/30', '192.168.5.12/30'], routes: [{ prefix: '10.21.91.16/28', via: 'R1' }, { prefix: '10.2.127.0/28', via: 'R3' }],
+        ifaces: [{ net: '192.168.5.16/30', ip: '192.168.5.18', mac: 'BC:3D:57:2E:BA:06', seg: 'B' }, { net: '192.168.5.12/30', ip: '192.168.5.13', mac: 'BC:3D:57:67:2E:11', seg: 'C' }] },
+      R3: { connected: ['192.168.5.12/30', '10.2.127.0/28'], routes: [{ prefix: 'default', via: 'R2' }],
+        ifaces: [{ net: '192.168.5.12/30', ip: '192.168.5.14', mac: 'BC:3D:57:11:3A:06', seg: 'C' }, { net: '10.2.127.0/28', ip: '10.2.127.1', mac: 'BC:3D:57:2E:AA:06', seg: 'D' }] }
+    },
+    pos: { A: [50, 150], R1: [190, 150], R2: [340, 150], R3: [490, 150], B: [620, 150] },
+    edges: [['A', 'R1'], ['R1', 'R2'], ['R2', 'R3'], ['R3', 'B']],
+    defaultDst: '10.21.91.23', defaultSrc: 'B'
+  };
+
+  /* ---------------- shortest-path figures ---------------- */
+  const at = (...rs) => rs.map(r => (Array.isArray(r) ? { router: r[0], ip: r[1] } : { router: r }));
+  const p1a_q1 = {
+    title: 'P1-A · Q1', src: 'P1-A (29/09/2025), questão 1',
+    routers: ['R1', 'R2', 'R3', 'R4'],
+    nets: [
+      { cidr: '172.16.1.0/24', attach: at(['R1', '172.16.1.1']), lan: true },
+      { cidr: '192.168.4.32/30', attach: at(['R1', '192.168.4.33'], ['R2', '192.168.4.34']) },
+      { cidr: '192.168.4.64/30', attach: at(['R1', '192.168.4.65'], ['R3', '192.168.4.66']) },
+      { cidr: '192.168.4.16/30', attach: at(['R2', '192.168.4.17'], ['R3', '192.168.4.18']) },
+      { cidr: '192.168.4.8/30', attach: at(['R2', '192.168.4.9'], ['R4', '192.168.4.10']) },
+      { cidr: '192.168.4.80/30', attach: at(['R3', '192.168.4.81'], ['R4', '192.168.4.82']) },
+      { cidr: '172.16.2.0/24', attach: at(['R4', '172.16.2.1']), lan: true }
+    ],
+    pos: { R1: [170, 150], R2: [320, 55], R3: [320, 250], R4: [480, 150] },
+    lans: { R1: [50, 150], R4: [600, 150] }
+  };
+  const p1b_q1 = {
+    title: 'P1-B · Q1', src: 'P1-B (29/09/2025), questão 1',
+    routers: ['R1', 'R2', 'R3', 'R4', 'R5'],
+    nets: [
+      { cidr: '172.16.1.0/24', attach: at(['R1', '172.16.1.1']), lan: true },
+      { cidr: '192.168.4.32/30', attach: at(['R1', '192.168.4.33'], ['R2', '192.168.4.34']) },
+      { cidr: '192.168.4.40/30', attach: at(['R2', '192.168.4.41'], ['R4', '192.168.4.42']) },
+      { cidr: '192.168.4.64/30', attach: at(['R2', '192.168.4.65'], ['R3', '192.168.4.66']) },
+      { cidr: '192.168.4.80/30', attach: at(['R3', '192.168.4.81'], ['R4', '192.168.4.82']) },
+      { cidr: '192.168.4.16/30', attach: at(['R4', '192.168.4.17'], ['R5', '192.168.4.18']) },
+      { cidr: '172.16.2.0/24', attach: at(['R5', '172.16.2.1']), lan: true }
+    ],
+    pos: { R1: [120, 150], R2: [250, 60], R3: [340, 250], R4: [430, 60], R5: [560, 150] },
+    lans: { R1: [40, 210], R5: [610, 210] }
+  };
+  /* OSPF diagram (P1 2023): cost by rate — 10 Gbps = 1, 2.5 Gbps = 4, 1 Gbps = 10 */
+  const ospf = (down) => ({
+    title: down ? 'P1 2023 · Diagrama 3 (R1–R3 e R2–R4 desligados)' : 'P1 2023 · Diagrama 3',
+    src: 'P1 (03/10/2023), diagrama 3, questões 9 e 10',
+    routers: ['R1', 'R2', 'R3', 'R4', 'R5'],
+    nets: [
+      { cidr: '192.168.1.0/24', attach: at('R1'), lan: true },
+      { cidr: '192.168.2.0/24', attach: at('R2'), lan: true },
+      { cidr: '192.168.4.0/24', attach: at('R4'), lan: true },
+      { cidr: '192.168.5.0/24', attach: at('R5'), lan: true },
+      { cidr: '10.255.12.0/30', attach: at('R1', 'R2'), cost: 1, hidden: true, label: '10 Gbps' },
+      { cidr: '10.255.23.0/30', attach: at('R2', 'R3'), cost: 1, hidden: true, label: '10 Gbps' },
+      { cidr: '10.255.34.0/30', attach: at('R3', 'R4'), cost: 4, hidden: true, label: '2,5 Gbps' },
+      { cidr: '10.255.15.0/30', attach: at('R1', 'R5'), cost: 10, hidden: true, label: '1 Gbps' },
+      { cidr: '10.255.54.0/30', attach: at('R5', 'R4'), cost: 4, hidden: true, label: '2,5 Gbps' }
+    ].concat(down ? [] : [
+      { cidr: '10.255.13.0/30', attach: at('R1', 'R3'), cost: 1, hidden: true, label: '10 Gbps' },
+      { cidr: '10.255.24.0/30', attach: at('R2', 'R4'), cost: 10, hidden: true, label: '1 Gbps' }
+    ]),
+    pos: { R1: [110, 190], R2: [500, 50], R3: [310, 190], R4: [500, 340], R5: [230, 340] },
+    lans: { R1: [-10, 190], R2: [680, 50], R4: [680, 340], R5: [230, 440] }
+  });
+
+  root.TopoLib = {
+    stp,
+    route: { p1a_q2: p1_q2('A'), p1b_q2: p1_q2('B'), p2023_d2, q13, d1 },
+    tables: { p1a_q1, p1b_q1, ospf: ospf(false), ospf_down: ospf(true) }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TopoLib;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- shared/86b_topo_p2.js ---- */
+/* Topologias da P2, no formato de Routing.buildTables (84_) e Diagram.nets (87_).
+   Acrescenta a TopoLib.tables (86_). Custos com referência de 10 Gbps: 10G = 1, 2,5G = 4, 1G = 10.
+   Testadas em tests/test_p2_routes.js. */
+(function (root) {
+  'use strict';
+  const T = root.TopoLib, Spf = root.Spf, IP = root.IpCalc;
+  const at = (...rs) => rs.map(r => (Array.isArray(r) ? { router: r[0], ip: r[1] } : { router: r }));
+  const REF = 10e9;
+  const link = (cidr, a, b, bw) => ({ cidr, attach: at(a, b), cost: Spf.cost(REF, Spf.parseBw(bw)), hidden: true, label: Spf.fmtBw(Spf.parseBw(bw)) });
+  const hopsOf = net => Object.assign({}, net, { nets: net.nets.map(n => Object.assign({}, n, { cost: n.attach.length > 1 ? 1 : n.cost })) });
+
+  /* P2-B 05/11/2025, Q9 (2,0): "Calcule as tabelas de rotas … OSPF e a tabela de custo indicada na figura.
+     No caso de empate, escolha arbitrariamente". Os enlaces não têm endereço na figura (redes internas). */
+  const p2b_q9 = {
+    title: 'P2-B 2025 · Q9', src: 'prova_antiga/p2_antiga.pdf, p. 4, Q9',
+    routers: ['R1', 'R2', 'R3', 'R4', 'R5'],
+    nets: [
+      { cidr: '192.168.1.0/24', attach: at('R1'), lan: true },
+      { cidr: '192.168.2.0/24', attach: at('R2'), lan: true },
+      { cidr: '192.168.4.0/24', attach: at('R4'), lan: true },
+      { cidr: '192.168.5.0/24', attach: at('R5'), lan: true },
+      link('10.9.12.0/30', 'R1', 'R2', '10Gbps'),
+      link('10.9.13.0/30', 'R1', 'R3', '10Gbps'),
+      link('10.9.15.0/30', 'R1', 'R5', '10Gbps'),
+      link('10.9.23.0/30', 'R2', 'R3', '2.5Gbps'),
+      link('10.9.24.0/30', 'R2', 'R4', '2.5Gbps'),
+      link('10.9.34.0/30', 'R3', 'R4', '2.5Gbps'),
+      link('10.9.45.0/30', 'R5', 'R4', '1Gbps')
+    ],
+    pos: { R1: [150, 200], R2: [520, 70], R3: [340, 200], R4: [520, 330], R5: [340, 330] },
+    lans: { R1: [20, 200], R2: [690, 30], R4: [690, 380], R5: [340, 440] }
+  };
+
+  /* Exercícios de Roteamento - 2, Q1: (a) por saltos, (b) por custo, referência 10 Gbps */
+  const l2_q1 = {
+    title: 'Roteamento 2 · Q1', src: 'Exercícios de Roteamento - 2 .pdf, Q1',
+    routers: ['R1', 'R2', 'R3', 'R4'],
+    nets: [
+      { cidr: '192.168.1.0/24', attach: at('R1'), lan: true },
+      { cidr: '192.168.3.0/24', attach: at('R2'), lan: true },
+      { cidr: '192.168.2.0/24', attach: at('R4'), lan: true },
+      link('10.8.12.0/30', 'R1', 'R2', '1Gbps'),
+      link('10.8.13.0/30', 'R1', 'R3', '2.5Gbps'),
+      link('10.8.23.0/30', 'R3', 'R2', '2.5Gbps'),
+      link('10.8.14.0/30', 'R1', 'R4', '10Gbps'),
+      link('10.8.24.0/30', 'R2', 'R4', '1Gbps')
+    ],
+    pos: { R1: [160, 210], R2: [500, 80], R3: [330, 200], R4: [500, 330] },
+    lans: { R1: [20, 210], R2: [670, 40], R4: [670, 370] }
+  };
+
+  /* Exercícios de Roteamento - 2, Q2: topologia montada a partir da tabela de interfaces do enunciado */
+  const L2Q2_IFACES = [
+    ['R1', '192.168.1.1/24', '1Gbps'], ['R1', '172.18.1.1/30', '1Gbps'], ['R1', '172.18.1.9/30', '10Gbps'], ['R1', '172.18.1.17/30', '2.5Gbps'],
+    ['R2', '192.168.2.1/24', '1Gbps'], ['R2', '172.18.1.2/30', '1Gbps'], ['R2', '172.18.1.5/30', '1Gbps'],
+    ['R3', '192.168.3.1/25', '1Gbps'], ['R3', '172.18.1.14/30', '10Gbps'], ['R3', '172.18.1.6/30', '1Gbps'], ['R3', '172.18.1.22/30', '2.5Gbps'],
+    ['R4', '172.18.1.10/30', '10Gbps'], ['R4', '172.18.1.13/30', '10Gbps'],
+    ['R5', '192.168.5.1/25', '1Gbps'], ['R5', '172.18.1.21/30', '2.5Gbps'], ['R5', '172.18.1.18/30', '2.5Gbps']
+  ].map(([router, iface, bw]) => ({ router, iface, bw }));
+  const l2q2 = (down) => {
+    const t = Spf.fromInterfaces(L2Q2_IFACES, REF, IP);
+    return {
+      title: down ? 'Roteamento 2 · Q2c (sem 172.18.1.9)' : 'Roteamento 2 · Q2', src: 'Exercícios de Roteamento - 2 .pdf, Q2 (tabela de interfaces)',
+      routers: t.routers,
+      nets: t.nets.filter(n => !(down && n.cidr === '172.18.1.8/30')),
+      pos: { R1: [150, 210], R2: [330, 70], R3: [520, 210], R4: [330, 210], R5: [330, 360] },
+      lans: { R1: [10, 210], R2: [520, 40], R3: [680, 210], R5: [520, 400] },
+      ifaces: L2Q2_IFACES
+    };
+  };
+
+  /* Lista de Exercícios - Roteamento Estático, Q1. A figura dá as redes, não os IPs: os IPs abaixo são
+     uma sugestão (1º endereço útil no roteador da ponta, 2º no R4; .1 nas LANs). */
+  const l1_q1 = {
+    title: 'Roteamento Estático · Q1', src: 'Lista de Exercícios - Roteamento 1.pdf, Q1',
+    routers: ['R1', 'R2', 'R4', 'R5'],
+    nets: [
+      { cidr: '10.0.0.0/24', attach: at(['R1', '10.0.0.1']), lan: true },
+      { cidr: '10.0.1.0/24', attach: at(['R2', '10.0.1.1']), lan: true },
+      { cidr: '10.0.2.0/24', attach: at(['R5', '10.0.2.1']), lan: true },
+      { cidr: '192.168.1.0/30', attach: at(['R1', '192.168.1.1'], ['R4', '192.168.1.2']) },
+      { cidr: '192.168.1.4/30', attach: at(['R2', '192.168.1.5'], ['R4', '192.168.1.6']) },
+      { cidr: '192.168.2.0/30', attach: at(['R5', '192.168.2.1'], ['R4', '192.168.2.2']) }
+    ],
+    pos: { R1: [160, 90], R2: [520, 90], R4: [340, 190], R5: [340, 330] },
+    lans: { R1: [20, 90], R2: [680, 90], R5: [520, 380] },
+    assume: 'A figura só dá os prefixos; os IPs das interfaces são sugestão.'
+  };
+
+  /* Lista de Exercícios - Roteamento Estático, Q2. Os enlaces entre roteadores não têm endereço na figura:
+     usamos /30 de 10.17.0.0/24 (sugestão). R5 só se liga ao R3. */
+  const l1_q2 = {
+    title: 'Roteamento Estático · Q2', src: 'Lista de Exercícios - Roteamento 1.pdf, Q2',
+    routers: ['R1', 'R2', 'R3', 'R4', 'R5'],
+    nets: [
+      { cidr: '172.17.1.88/29', attach: at(['R1', '172.17.1.89']), lan: true },
+      { cidr: '172.17.1.96/27', attach: at(['R1', '172.17.1.97']), lan: true },
+      { cidr: '172.17.1.160/27', attach: at(['R1', '172.17.1.161']), lan: true },
+      { cidr: '172.17.1.64/28', attach: at(['R2', '172.17.1.65']), lan: true },
+      { cidr: '172.17.1.0/26', attach: at(['R2', '172.17.1.1']), lan: true },
+      { cidr: '172.17.1.80/29', attach: at(['R2', '172.17.1.81']), lan: true },
+      { cidr: '172.17.2.224/28', attach: at(['R3', '172.17.2.225']), lan: true },
+      { cidr: '172.17.2.192/27', attach: at(['R3', '172.17.2.193']), lan: true },
+      { cidr: '172.17.2.0/25', attach: at(['R4', '172.17.2.1']), lan: true },
+      { cidr: '172.17.2.128/26', attach: at(['R4', '172.17.2.129']), lan: true },
+      { cidr: '10.17.0.0/30', attach: at(['R1', '10.17.0.1'], ['R3', '10.17.0.2']) },
+      { cidr: '10.17.0.4/30', attach: at(['R2', '10.17.0.5'], ['R3', '10.17.0.6']) },
+      { cidr: '10.17.0.8/30', attach: at(['R4', '10.17.0.9'], ['R3', '10.17.0.10']) },
+      { cidr: '10.17.0.12/30', attach: at(['R5', '10.17.0.13'], ['R3', '10.17.0.14']) }
+    ],
+    pos: { R1: [150, 220], R2: [350, 90], R3: [500, 220], R4: [350, 340], R5: [680, 220] },
+    lanPos: {
+      '172.17.1.88/29': [20, 120], '172.17.1.96/27': [10, 220], '172.17.1.160/27': [20, 320],
+      '172.17.1.64/28': [230, 0], '172.17.1.0/26': [400, -20], '172.17.1.80/29': [190, 60],
+      '172.17.2.224/28': [600, 110], '172.17.2.192/27': [610, 330],
+      '172.17.2.0/25': [220, 420], '172.17.2.128/26': [420, 440]
+    },
+    assume: 'A figura não dá os enlaces entre roteadores; usamos /30 de 10.17.0.0/24 como sugestão.'
+  };
+
+  /* Dijkstra do slide "Exemplo de Aplicação do Algoritmo de Dijkstra" (Roteamento Dinâmico, p. 18) e
+     do exercício 2.1 de exercicios-p2.md — grafos puros, sem redes */
+  const graphs = {
+    slide: { title: 'Slide 18 de Roteamento Dinâmico (origem A)', src: 'Redes - Roteamento Dinamico - 9.pdf, p. 18', nodes: ['A', 'B', 'C', 'D', 'E'],
+      edges: [{ a: 'A', b: 'B', cost: 6 }, { a: 'A', b: 'D', cost: 1 }, { a: 'D', b: 'B', cost: 2 }, { a: 'B', b: 'E', cost: 2 }, { a: 'D', b: 'E', cost: 1 }, { a: 'B', b: 'C', cost: 5 }, { a: 'E', b: 'C', cost: 5 }],
+      pos: { A: [80, 60], B: [300, 60], C: [470, 160], D: [80, 270], E: [300, 270] }, src0: 'A',
+      expect: { A: [0, null], B: [3, 'D'], C: [7, 'E'], D: [1, 'A'], E: [2, 'D'] } },
+    ex21: { title: 'exercicios-p2.md · 2.1 (origem A)', src: 'exercicios-p2.md, exercício 2.1', nodes: ['A', 'B', 'C', 'D', 'E'],
+      edges: [{ a: 'A', b: 'B', cost: 2 }, { a: 'A', b: 'D', cost: 6 }, { a: 'B', b: 'C', cost: 4 }, { a: 'B', b: 'D', cost: 3 }, { a: 'C', b: 'D', cost: 2 }, { a: 'C', b: 'E', cost: 5 }, { a: 'D', b: 'E', cost: 1 }],
+      pos: { A: [60, 260], B: [200, 70], C: [440, 70], D: [300, 260], E: [520, 260] }, src0: 'A',
+      expect: { A: [0, null], B: [2, 'A'], C: [6, 'B'], D: [5, 'B'], E: [6, 'D'] } }
+  };
+  /* um grafo de roteadores a partir de uma tabela de rede (para o laboratório de Dijkstra) */
+  const graphOf = (net, key) => ({ title: net.title, src: net.src, nodes: net.routers.slice(),
+    edges: net.nets.filter(n => n.attach.length === 2).map(n => ({ a: n.attach[0].router, b: n.attach[1].router, cost: n.cost == null ? 1 : n.cost, net: n.cidr })),
+    pos: net.pos, src0: net.routers[0], fromTable: key });
+
+  Object.assign(T.tables, {
+    p2b_q9, l2_q1, l2_q1_hops: hopsOf(l2_q1), l2_q2: l2q2(false), l2_q2_down: l2q2(true), l2_q2_hops: hopsOf(l2q2(false)),
+    l1_q1, l1_q2
+  });
+  graphs.p2b_q9 = graphOf(p2b_q9, 'p2b_q9');
+  graphs.l2_q1 = graphOf(l2_q1, 'l2_q1');
+  graphs.l2_q2 = graphOf(T.tables.l2_q2, 'l2_q2');
+  T.graphs = graphs;
+  T.L2Q2_IFACES = L2Q2_IFACES;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- visual/steps.js ---- */
+/* Passos da página "passo a passo" (visual/page.html): funções puras sobre os motores testados do caderno
+   (Spf.dijkstra, Routing.buildTables, TcpSeq.run, L3.fragment). A página só desenha o que sai daqui;
+   tests/test_visual.js confere que o fim de cada passo bate com as respostas dos cadernos. */
+(function (root) {
+  'use strict';
+  const T = root.TopoLib, Spf = root.Spf, R = root.Routing, TS = root.TcpSeq, TL = root.TcpLib, L3 = root.L3;
+
+  /* ---------------- tabelas de rotas ---------------- */
+  /* key da tabela, modo, figura para desenhar (com o enlace caído tracejado), IP do próximo salto na célula */
+  const ROUTE_PRESETS = [
+    { key: 'p2b_q9', label: 'P2-B 2025 · Q9 · custo OSPF', mode: 'ospf' },
+    { key: 'l2_q1', label: 'Roteamento 2 · Q1b · custo', mode: 'ospf' },
+    { key: 'l2_q1_hops', label: 'Roteamento 2 · Q1a · saltos', mode: 'hops' },
+    { key: 'l2_q2', label: 'Roteamento 2 · Q2b · custo, tudo ativo', mode: 'ospf' },
+    { key: 'l2_q2_down', label: 'Roteamento 2 · Q2c · sem 172.18.1.9 (R1–R4)', mode: 'ospf', fig: 'l2_q2', down: ['172.18.1.8/30'] },
+    { key: 'l2_q2_hops', label: 'Roteamento 2 · Q2d · vetor de distância (saltos)', mode: 'hops' },
+    { key: 'l1_q1', label: 'Roteamento Estático · Q1 · quatro roteadores em Y', mode: 'hops', ip: true, all: true },
+    { key: 'l1_q2', label: 'Roteamento Estático · Q2 · cinco roteadores e dez LANs', mode: 'hops', ip: true, all: true }
+  ];
+  const presetOf = key => ROUTE_PRESETS.find(p => p.key === key);
+  const ipn = c => c.split('/')[0].split('.').reduce((v, o) => v * 256 + Number(o), 0);
+  /* as linhas da tabela: LANs primeiro, depois os enlaces (o mesmo critério de Render.routematrix) */
+  function destRows(net, all) {
+    return net.nets.filter(n => all || !n.hidden).slice().sort((a, b) => (b.lan ? 1 : 0) - (a.lan ? 1 : 0) || ipn(a.cidr) - ipn(b.cidr));
+  }
+  function graphOf(net) {
+    return { nodes: net.routers.slice(), edges: net.nets.filter(n => n.attach.length === 2).map(n => ({ a: n.attach[0].router, b: n.attach[1].router, cost: n.cost == null ? 1 : n.cost, net: n.cidr })) };
+  }
+  /* célula de um roteador para uma rede (C, ou próximo salto + métrica + empates + IP) */
+  function cellOf(tabs, r, n, metric) {
+    const t = tabs[r];
+    if (t.connected.some(c => c.net === n.cidr)) return { c: true, text: 'C' };
+    const x = t.routes.find(y => y.net === n.cidr);
+    if (!x || !x.routes.length) return { none: true, text: '—' };
+    const rt = x.routes[0];
+    const alt = x.all.filter(a => a.via !== rt.via && a[metric] === rt[metric]).map(a => a.via);
+    return { via: rt.via, m: rt[metric], ip: rt.viaIp || null, alt, text: rt.via + '(' + rt[metric] + ')' + (alt.length ? ' ou ' + alt.join(', ') : '') };
+  }
+  function matrix(key) {
+    const p = presetOf(key), net = T.tables[key], tabs = R.buildTables(net, { k: 1 }), metric = p.mode === 'hops' ? 'hops' : 'cost';
+    const rows = destRows(net, p.all);
+    const cells = {};
+    net.routers.forEach(r => { cells[r] = {}; rows.forEach(n => { cells[r][n.cidr] = cellOf(tabs, r, n, metric); }); });
+    return { net, rows, cells, metric };
+  }
+  const word = (mode, v) => mode === 'hops' ? v + (v === 1 ? ' salto' : ' saltos') : 'custo ' + v;
+  /* os passos para UMA coluna: o Dijkstra a partir da origem e depois uma célula por rede */
+  function routeSteps(key, origin) {
+    const p = presetOf(key), mx = matrix(key), net = mx.net, g = graphOf(net), d = Spf.dijkstra(g, origin);
+    if (d.error) throw new Error(d.error);
+    const edgeCost = (a, b) => { const e = g.edges.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)); return e ? e.cost : null; };
+    const steps = [];
+    d.steps.forEach((s, i) => {
+      const lines = [];
+      if (i === 0) lines.push('Começa em ' + origin + ' com distância 0. Todos os outros roteadores ficam com ∞ (ainda não se sabe chegar neles).');
+      else {
+        lines.push('Escolhe ' + s.pick + ': é o não visitado com a menor distância (' + s.state[s.pick].d + ')' + (s.tie ? '; houve empate, e a ordem alfabética desempata' : '') + '. A distância dele não muda mais.');
+        s.relax.forEach(x => lines.push(x.v + ': ' + s.pick + ' tem ' + (x.alt - x.edge) + ' + enlace ' + x.edge + ' = ' + x.alt + (x.better ? (x.before === Infinity ? ' < ∞ → anota ' + x.alt + ' (por ' + s.pick + ')' : ' < ' + x.before + ' → troca para ' + x.alt + ' (por ' + s.pick + ')') : ' ≥ ' + x.before + ' → mantém')));
+        if (!s.relax.length) lines.push('Nenhum vizinho de ' + s.pick + ' ficou para atualizar.');
+      }
+      steps.push({ kind: 'spf', i, pick: s.pick, relax: s.relax, state: s.state, done: i === d.steps.length - 1, title: i === 0 ? 'Dijkstra a partir de ' + origin + ' · início' : 'Dijkstra a partir de ' + origin + ' · passo ' + i, lines });
+    });
+    mx.rows.forEach((n, j) => {
+      const cell = mx.cells[origin][n.cidr], owners = n.attach.map(a => a.router);
+      const where = n.attach.length === 1 ? 'A rede ' + n.cidr + ' é a LAN do ' + owners[0] + '.' : 'A rede ' + n.cidr + ' é o enlace entre ' + owners.join(' e ') + '.';
+      const lines = [where];
+      let path = null;
+      if (cell.c) lines.push(origin + ' tem uma interface nessa rede: é conectada, e a célula leva só “C”.');
+      else if (cell.none) lines.push(origin + ' não alcança essa rede.');
+      else {
+        const best = owners.filter(o => o !== origin).sort((a, b) => d.dist[a] - d.dist[b] || (a < b ? -1 : 1))[0];
+        path = d.pathTo(best);
+        const parts = path.slice(1).map((x, k) => edgeCost(path[k], x));
+        lines.push('Pelo Dijkstra, o caminho mais curto de ' + origin + ' até ' + best + ' é ' + path.join(' → ') + (p.mode === 'hops' ? ': ' + word('hops', parts.length) + '.' : ', custo ' + (parts.length > 1 ? parts.join(' + ') + ' = ' : '') + d.dist[best] + '.'));
+        if (n.attach.length === 2) lines.push('O enlace tem duas pontas; vale a mais perto de ' + origin + ' (' + best + ').');
+        lines.push('A tabela não guarda o caminho inteiro: só o vizinho do primeiro salto e o total. A célula fica ' + cell.via + '(' + cell.m + ').');
+        if (path[1] !== cell.via) lines.push('Aqui o Dijkstra (que desempata pela ordem alfabética) chegou por ' + path[1] + ', com a mesma ' + (p.mode === 'hops' ? 'contagem de saltos' : 'soma') + '.');
+        if (cell.alt.length) lines.push('Empate: por ' + cell.alt.join(' ou ') + ' também dá ' + word(p.mode, cell.m) + '. O enunciado manda escolher um, e qualquer um vale (por isso o “ou”).');
+        if (p.ip && cell.ip) lines.push('No roteamento estático, o próximo salto vai como IP no ip route: ' + cell.ip + ' (a interface do ' + cell.via + ' no enlace com o ' + origin + ').');
+      }
+      steps.push({ kind: 'cell', row: j, net: n.cidr, owners, cell, path, title: 'Coluna do ' + origin + ' · ' + n.cidr, lines });
+    });
+    return { steps, dist: d.dist, prev: d.prev, matrix: mx, graph: g, preset: p };
+  }
+
+  /* ---------------- sequenciamento TCP ---------------- */
+  function tcpSteps(key) {
+    const s = TL[key], r = TS.run(s);
+    if (r.error) throw new Error(r.error);
+    const [A, B] = r.H;
+    const next = {}; next[A] = Number(s.isn[A] || 0); next[B] = Number(s.isn[B] || 0);
+    const steps = r.rows.map(x => {
+      const before = Object.assign({}, next);
+      if (x.adv > 0) next[x.from] = x.seq + x.adv;
+      const lines = [];
+      lines.push(x.from + ' → ' + x.to + ' · ' + x.flags + (x.len ? ' · Len ' + x.len : ' · Len 0') + (x.text ? ' (“' + x.text + '”)' : '') + '.');
+      lines.push('Seq = ' + x.seq + ': ' + x.seqWhy + '.');
+      if (x.ack != null) lines.push('Ack = ' + x.ack + ': ' + x.ackWhy + '.');
+      else lines.push('Sem Ack: só o primeiro SYN não confirma nada.');
+      lines.push(x.kind + '.');
+      lines.push(x.adv > 0 ? 'Depois deste segmento, o próximo Seq de ' + x.from + ' é ' + x.seq + ' + ' + x.adv + ' = ' + (x.seq + x.adv) + '.' : 'O próximo Seq de ' + x.from + ' continua ' + x.seq + '.');
+      return { row: x, before, after: Object.assign({}, next), lines };
+    });
+    return { steps, hosts: s.hosts, H: r.H, title: s.title, src: s.src };
+  }
+
+  /* ---------------- fragmentação IP ---------------- */
+  const FRAG_PRESETS = [
+    { id: 'ex31', label: 'Exercício 3.1 · 4000 bytes, MTU 1500', p: { total: 4000, mtu: 1500, id: '0x4A12' } },
+    { id: 'ex32', label: 'Exercício 3.2 · o 1º fragmento da 3.1 num túnel de MTU 580', p: { total: 1500, mtu: 580, mf0: 1, id: '0x4A12' } },
+    { id: 'eth', label: '1500 bytes num enlace de MTU 576', p: { total: 1500, mtu: 576 } },
+    { id: 'df', label: '4000 bytes com DF = 1, MTU 1500', p: { total: 4000, mtu: 1500, df: 1 } }
+  ];
+  function fragSteps(p) {
+    const r = L3.fragment(p);
+    if (r.error) throw new Error(r.error);
+    const ihl = p.ihl == null ? 20 : Number(p.ihl), total = Number(p.total), mtu = Number(p.mtu), off0 = Number(p.offset0 || 0);
+    const steps = [];
+    const head = ['Datagrama: Total Length ' + total + ' = ' + ihl + ' de cabeçalho + ' + r.data + ' de dados' + (off0 || p.mf0 ? ' (ele mesmo já é um fragmento: offset ' + off0 + ', MF = ' + (p.mf0 ? 1 : 0) + ')' : '') + '. O próximo enlace tem MTU ' + mtu + '.'];
+    if (r.fits) { head.push(total + ' ≤ ' + mtu + ': cabe inteiro, nada a fragmentar.'); steps.push({ kind: 'start', lines: head, r }); return { steps, r }; }
+    if (r.dfDrop) {
+      head.push(total + ' > ' + mtu + ': não cabe.');
+      steps.push({ kind: 'start', lines: head, r });
+      steps.push({ kind: 'df', r, lines: ['DF = 1 (Don’t Fragment): o roteador não pode fragmentar. Descarta o datagrama e devolve à origem um ICMP tipo 3, código 4 (“Fragmentation needed and DF set”) com o MTU ' + mtu + '.', 'É assim que o Path MTU Discovery descobre o MTU do caminho: a origem reenvia com pacotes menores.'] });
+      return { steps, r };
+    }
+    head.push(total + ' > ' + mtu + ': precisa fragmentar.');
+    steps.push({ kind: 'start', lines: head, r });
+    steps.push({ kind: 'per', r, lines: ['Cada fragmento leva um cabeçalho próprio de ' + ihl + ' bytes, então cabem ' + mtu + ' − ' + ihl + ' = ' + r.perRaw + ' bytes de dados.',
+      'O Offset conta em blocos de 8 bytes, então os dados de cada fragmento (menos o último) têm de ser múltiplo de 8: ' + r.perRaw + (r.per === r.perRaw ? ' já é múltiplo de 8 (' + r.perRaw + ' ÷ 8 = ' + (r.perRaw / 8) + ').' : ' não é; arredonda para baixo: ' + r.per + ' (' + r.per + ' ÷ 8 = ' + (r.per / 8) + ').'),
+      r.data + ' bytes de dados ÷ ' + r.per + ' por fragmento = ' + r.frags.length + ' fragmentos (o último leva o que sobra).'] });
+    r.frags.forEach((f, k) => {
+      const last = k === r.frags.length - 1;
+      const lines = ['Fragmento ' + f.n + ': dados ' + f.start + ' a ' + (f.start + f.len - 1) + ' (' + f.len + ' bytes) → Total Length = ' + f.len + ' + ' + ihl + ' = ' + f.total + '.',
+        'Offset = ' + f.off + ' bytes ÷ 8 = ' + f.field + ' (é esse número que vai no campo).',
+        'MF = ' + f.mf + (f.mf ? (last ? ': é o último pedaço, mas o datagrama de origem já era um fragmento com MF = 1, então o MF continua 1.' : ': ainda vêm mais fragmentos.') : ': é o último.'),
+        'Identification' + (p.id ? ' ' + p.id : '') + ' igual ao do datagrama original em todos os fragmentos: é por ele que o destino sabe quem junta com quem.'];
+      steps.push({ kind: 'frag', k, f, r, lines });
+    });
+    steps.push({ kind: 'end', r, lines: ['Só o destino final remonta: junta os fragmentos de mesmo Identification, põe em ordem pelo Offset e sabe que chegou ao fim pelo fragmento com MF = 0.',
+      'Se um fragmento se perde, o datagrama inteiro é descartado: por isso a fragmentação custa desempenho (mais cabeçalhos, mais pacotes, perda multiplicada).'] });
+    return { steps, r };
+  }
+
+  root.VisualSteps = { ROUTE_PRESETS, presetOf, matrix, routeSteps, graphOf, tcpSteps, FRAG_PRESETS, fragSteps };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.VisualSteps;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  /* ---------- tema ---------- */
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('redesp2pp-theme', next); } catch (e) {}
+  });
+  /* ---------- barra lateral: ocultar (salvo), gaveta no celular, seção em leitura ---------- */
+  var side = document.getElementById('side'), sb = document.getElementById('sideBtn'), mb = document.getElementById('menuBtn');
+  function setSide(h) {
+    if (h) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+    var t = h ? 'Mostrar a barra lateral' : 'Ocultar a barra lateral';
+    sb.title = t; sb.setAttribute('aria-label', t); sb.setAttribute('aria-expanded', String(!h));
+    try { localStorage.setItem('redesp2pp-side', h ? 'hidden' : 'shown'); } catch (e) {}
+  }
+  setSide(root.getAttribute('data-side') === 'hidden');
+  sb.addEventListener('click', function () { setSide(root.getAttribute('data-side') !== 'hidden'); });
+  mb.addEventListener('click', function () { mb.setAttribute('aria-expanded', String(side.classList.toggle('open'))); });
+  document.addEventListener('click', function (e) {
+    if (!side.classList.contains('open')) return;
+    if (e.target.closest('.toc a') || (!e.target.closest('#side') && !e.target.closest('#menuBtn'))) { side.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && side.classList.contains('open')) { side.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.focus(); } });
+  var links = [].slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function mark() {
+    var k = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) k = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = targets.length - 1;
+    links.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var V = window.VisualSteps, T = window.TopoLib, TL = window.TcpLib;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; };
+  var qs = new URLSearchParams(location.search);
+
+  /* ---------- player: botões, barra de progresso, setas no palco ---------- */
+  function Player(host, stage, onGo) {
+    host.innerHTML = '<button type="button" data-a="first" title="Início">⏮</button><button type="button" data-a="prev">◀ voltar</button>'
+      + '<button type="button" data-a="next" class="go">avançar ▶</button><button type="button" data-a="last" title="Fim">⏭</button>'
+      + '<span class="pos"></span><span class="bar"><i></i></span>';
+    var self = { i: 0, n: 1 };
+    var pos = host.querySelector('.pos'), bar = host.querySelector('.bar i');
+    self.go = function (i) {
+      self.i = Math.max(0, Math.min(self.n - 1, i));
+      pos.textContent = 'etapa ' + (self.i + 1) + ' de ' + self.n;
+      bar.style.width = (self.n > 1 ? 100 * self.i / (self.n - 1) : 100) + '%';
+      host.querySelector('[data-a="first"]').disabled = host.querySelector('[data-a="prev"]').disabled = self.i === 0;
+      host.querySelector('[data-a="next"]').disabled = host.querySelector('[data-a="last"]').disabled = self.i === self.n - 1;
+      onGo(self.i);
+    };
+    self.reset = function (n, i) { self.n = Math.max(1, n); self.go(i || 0); };
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var a = b.dataset.a;
+      self.go(a === 'first' ? 0 : a === 'prev' ? self.i - 1 : a === 'next' ? self.i + 1 : self.n - 1);
+    });
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); self.go(self.i + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); self.go(self.i - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); self.go(0); }
+      else if (e.key === 'End') { e.preventDefault(); self.go(self.n - 1); }
+    });
+    return self;
+  }
+  var whyHtml = function (title, lines) { return '<h4>' + esc(title) + '</h4><ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'; };
+
+  /* ================= 1. tabelas de rotas ================= */
+  var RT = { key: null, origin: null, data: null, filled: {} };
+  $('rtFig').innerHTML = V.ROUTE_PRESETS.map(function (p) { return opt(p.key, p.label); }).join('');
+  var rtPlayer = Player($('rtPlay'), $('rtStage'), rtRender);
+
+  function bounds(net) {
+    var pts = [];
+    Object.keys(net.pos).forEach(function (k) { pts.push(net.pos[k]); });
+    net.nets.forEach(function (n) { if (n.attach.length === 1) { var l = lanPos(net, n); if (l) pts.push(l); } });
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(null, xs) - 70, x1 = Math.max.apply(null, xs) + 70, y0 = Math.min.apply(null, ys) - 40, y1 = Math.max.apply(null, ys) + 52;
+    return [x0, y0, x1 - x0, y1 - y0];
+  }
+  function lanPos(net, n) { return (net.lanPos && net.lanPos[n.cidr]) || (net.lans && net.lans[n.attach[0].router]); }
+  function drawNet(o) {
+    var net = o.fig, p = o.preset, pos = net.pos, g = '';
+    var edgeKey = function (a, b) { return a < b ? a + '|' + b : b + '|' + a; };
+    var cls = {};
+    (o.tree || []).forEach(function (e) { cls[edgeKey(e[0], e[1])] = 'tree'; });
+    (o.relax || []).forEach(function (x) { cls[edgeKey(x.v, x.via)] = x.better ? 'better' : 'worse'; });
+    if (o.path) for (var k = 1; k < o.path.length; k++) cls[edgeKey(o.path[k - 1], o.path[k])] = 'path';
+    var down = p.down || [];
+    net.nets.forEach(function (n) {
+      if (n.attach.length === 1) {
+        var l = lanPos(net, n), a = pos[n.attach[0].router]; if (!l) return;
+        var dest = o.destNet === n.cidr;
+        g += '<line class="n-link' + (dest && o.path ? ' path' : '') + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + l[0] + '" y2="' + l[1] + '"/>'
+          + '<ellipse class="n-lan' + (dest ? ' dest' : '') + '" cx="' + l[0] + '" cy="' + l[1] + '" rx="58" ry="20"/>'
+          + '<text class="n-lan-t" text-anchor="middle" x="' + l[0] + '" y="' + (l[1] + 4) + '">' + esc(n.cidr) + '</text>';
+        return;
+      }
+      var A = pos[n.attach[0].router], B = pos[n.attach[1].router];
+      var isDown = down.indexOf(n.cidr) >= 0;
+      var c = isDown ? 'down' : (cls[edgeKey(n.attach[0].router, n.attach[1].router)] || '');
+      if (o.destNet === n.cidr && !isDown) c = 'path';   /* a rede de destino é este enlace */
+      g += '<line class="n-link ' + c + '" x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '"/>';
+      var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+      var lbl = isDown ? 'caiu' : p.mode === 'hops' ? (n.hidden ? '' : n.cidr) : (n.label ? n.label.replace(' Gbps', 'G') + ' · ' : '') + 'custo ' + n.cost;
+      if (p.mode === 'hops' && n.hidden) lbl = '1 salto';
+      if (lbl) g += '<text class="n-lbl' + (isDown ? ' down' : '') + '" text-anchor="middle" x="' + mx + '" y="' + (my - 7) + '">' + esc(lbl) + '</text>';
+    });
+    Object.keys(pos).forEach(function (r) {
+      var x = pos[r][0], y = pos[r][1], c = 'n-node';
+      if (o.state && o.state[r] && o.state[r].done) c += ' done';
+      if (o.hop1 === r) c += ' hop1';
+      if (o.pick === r) c += ' pick';
+      if (o.origin === r) c += ' origin';
+      g += '<rect class="' + c + '" x="' + (x - 26) + '" y="' + (y - 16) + '" width="52" height="32" rx="16"/><text class="n-name" text-anchor="middle" x="' + x + '" y="' + (y + 5) + '">' + esc(r) + '</text>';
+      if (o.state && o.state[r]) {
+        var s = o.state[r], inf = s.d === Infinity, ch = (o.relax || []).some(function (x) { return x.v === r && x.better; });
+        g += '<text class="n-dist' + (inf ? ' inf' : '') + (ch ? ' changed' : '') + '" text-anchor="middle" x="' + x + '" y="' + (y + 32) + '">' + (inf ? '∞' : s.d + (s.prev ? ' (' + s.prev + ')' : '')) + '</text>';
+      }
+    });
+    var vb = bounds(net);
+    return '<svg viewBox="' + vb.join(' ') + '" role="img" aria-label="Topologia ' + esc(p.label) + '">' + g + '</svg>';
+  }
+  function treeOf(state) {
+    var e = [];
+    Object.keys(state).forEach(function (n) { if (state[n].done && state[n].prev) e.push([n, state[n].prev]); });
+    return e;
+  }
+  function rtLoad(key, origin, step) {
+    var net = T.tables[key];
+    if (RT.key !== key) { RT.key = key; $('rtFig').value = key; }
+    if (!origin || net.routers.indexOf(origin) < 0) origin = net.routers[0];
+    RT.origin = origin;
+    RT.data = V.routeSteps(key, origin);
+    RT.filled[key] = RT.filled[key] || {};
+    $('rtOrig').innerHTML = '<span class="lbl">a partir de</span>' + net.routers.map(function (r) {
+      return '<button type="button" data-r="' + esc(r) + '" aria-pressed="' + (r === origin) + '"' + (RT.filled[key][r] ? ' class="filled" title="coluna já preenchida"' : '') + '>' + esc(r) + '</button>';
+    }).join('');
+    rtPlayer.reset(RT.data.steps.length, step === 'end' ? RT.data.steps.length - 1 : 0);
+  }
+  function rtRender(i) {
+    var d = RT.data, s = d.steps[i], p = d.preset, net = d.matrix.net;
+    var fig = p.fig ? T.tables[p.fig] : net;
+    var o = { fig: fig, preset: p, origin: RT.origin };
+    if (s.kind === 'spf') { o.state = s.state; o.pick = s.pick; o.relax = s.relax; o.tree = treeOf(s.state); }
+    else {
+      var last = d.steps.filter(function (x) { return x.kind === 'spf'; }).pop();
+      o.state = last.state; o.destNet = s.net; o.path = s.path; o.hop1 = s.path ? s.path[1] : null;
+    }
+    $('rtFigBox').innerHTML = drawNet(o);
+    $('rtWhy').innerHTML = whyHtml(s.title, s.lines);
+    /* iterações até a etapa atual */
+    var spf = d.steps.filter(function (x) { return x.kind === 'spf'; });
+    var upto = s.kind === 'spf' ? s.i : spf.length - 1;
+    var rows = spf.slice(0, upto + 1).map(function (x, k) {
+      return '<tr' + (k === upto && s.kind === 'spf' ? ' class="now"' : '') + '><td>' + (k === 0 ? 'início' : k) + '</td><td>' + (x.pick || '—') + '</td>'
+        + net.routers.map(function (r) {
+          var v = x.state[r], wasDone = k > 0 && spf[k - 1].state[r].done;
+          if (wasDone) return '<td class="fin">✓</td>';
+          return '<td>' + (v.d === Infinity ? '∞' : v.d + (v.prev ? ' (' + v.prev + ')' : '')) + '</td>';
+        }).join('') + '</tr>';
+    }).join('');
+    $('rtIt').innerHTML = '<div class="tbl"><table class="it"><thead><tr><th>Passo</th><th>Visita</th>' + net.routers.map(function (r) { return '<th>' + esc(r) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    if (i === d.steps.length - 1) { RT.filled[RT.key][RT.origin] = true; var b = $('rtOrig').querySelector('[data-r="' + RT.origin + '"]'); if (b) b.classList.add('filled'); }
+    rtMatrix(s);
+  }
+  function rtMatrix(s) {
+    var d = RT.data, mx = d.matrix, net = mx.net, p = d.preset, filled = RT.filled[RT.key];
+    var cellIdx = s.kind === 'cell' ? s.row : -1;
+    var body = mx.rows.map(function (n, j) {
+      var a = n.cidr.split('/');
+      return '<tr><td>' + esc(a[0]) + ' <span class="muted">/' + a[1] + '</span></td>' + net.routers.map(function (r) {
+        var c = mx.cells[r][n.cidr];
+        var show = r === RT.origin ? j <= cellIdx : !!filled[r];
+        var cur = r === RT.origin && j === cellIdx;
+        var h = c.c ? '<b>C</b>' : c.none ? '—' : esc(c.via) + '(' + c.m + ')' + (p.ip && c.ip ? '<span class="ip">' + esc(c.ip) + '</span>' : '') + (c.alt.length ? '<span class="alt">ou ' + esc(c.alt.join(', ')) + '</span>' : '');
+        return '<td class="' + (show ? 'on' : 'off') + (cur ? ' cur' : '') + '">' + (show ? h : '·') + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    $('rtMx').innerHTML = '<div class="tbl"><table class="rmx"><thead><tr><th>Rede</th>' + net.routers.map(function (r) { return '<th' + (r === RT.origin ? ' class="col"' : '') + '>' + esc(r) + '</th>'; }).join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
+  $('rtFig').addEventListener('change', function () { rtLoad(this.value, null); });
+  $('rtOrig').addEventListener('click', function (e) { var b = e.target.closest('button[data-r]'); if (b) rtLoad(RT.key, b.dataset.r); });
+  $('rtAll').addEventListener('click', function () {
+    T.tables[RT.key].routers.forEach(function (r) { RT.filled[RT.key][r] = true; });
+    [].forEach.call($('rtOrig').querySelectorAll('button[data-r]'), function (b) { b.classList.add('filled'); });
+    rtMatrix(RT.data.steps[rtPlayer.i]);
+  });
+  $('rtClear').addEventListener('click', function () { RT.filled[RT.key] = {}; rtLoad(RT.key, RT.origin); });
+  var qFig = qs.get('fig');
+  rtLoad(qFig && V.presetOf(qFig) ? qFig : 'p2b_q9', qs.get('de'));
+
+  /* ================= 2. TCP ================= */
+  var TC = { key: null, data: null, plan: [] };
+  $('tcpSel').innerHTML = TL.order.map(function (k) { return opt(k, TL[k].title); }).join('');
+  var tcpPlayer = Player($('tcpPlay'), $('tcpStage'), tcpRender);
+  function tcpLoad(key) {
+    TC.key = key; $('tcpSel').value = key;
+    TC.data = V.tcpSteps(key);
+    var tryIt = $('tcpTry').checked;
+    TC.plan = [];
+    TC.data.steps.forEach(function (s, k) { if (tryIt) TC.plan.push({ k: k, hide: true }); TC.plan.push({ k: k, hide: false }); });
+    tcpPlayer.reset(TC.plan.length, 0);
+  }
+  function tcpRender(i) {
+    var d = TC.data, st = TC.plan[i], k = st.k, s = d.steps[k], A = d.H[0], B = d.H[1];
+    var hostLbl = function (h) { var x = d.hosts[h]; return x.label === h ? '' : x.label + (x.port ? ':' + x.port : ''); };
+    /* contadores: o próximo Seq de cada lado */
+    $('tcpCtr').innerHTML = [A, B].map(function (h, j) {
+      var cur = st.hide ? s.before[h] : s.after[h], chg = !st.hide && s.after[h] !== s.before[h];
+      return '<div class="ctr ' + (j ? 'B' : 'A') + (chg ? ' chg' : '') + '"><div class="h">' + esc(h) + (hostLbl(h) ? ' · ' + esc(hostLbl(h)) : '') + '</div><div class="v">' + cur + '</div><div class="d">próximo Seq que ' + esc(h) + ' vai usar' + (chg ? ' (era ' + s.before[h] + ')' : '') + '</div></div>';
+    }).join('');
+    /* diagrama de setas: as últimas 9 linhas */
+    var W = 600, xA = 110, xB = 490, top = 66, rowH = 60, from = Math.max(0, k - 8), shown = d.steps.slice(from, k + 1);
+    var H = top + shown.length * rowH + 22;
+    var g = '<text class="host-t" text-anchor="middle" x="' + xA + '" y="22">' + esc(A) + '</text><text class="host-s" text-anchor="middle" x="' + xA + '" y="40">' + esc(hostLbl(A)) + '</text>'
+      + '<text class="host-t" text-anchor="middle" x="' + xB + '" y="22">' + esc(B) + '</text><text class="host-s" text-anchor="middle" x="' + xB + '" y="40">' + esc(hostLbl(B)) + '</text>'
+      + '<line class="life" x1="' + xA + '" y1="48" x2="' + xA + '" y2="' + (H - 6) + '"/><line class="life" x1="' + xB + '" y1="48" x2="' + xB + '" y2="' + (H - 6) + '"/>';
+    shown.forEach(function (x, j) {
+      var r = x.row, isCur = from + j === k, y0 = top + j * rowH, y1 = y0 + 24;
+      var x0 = r.from === A ? xA : xB, x1 = r.from === A ? xB : xA, dir = x1 > x0 ? -1 : 1;
+      var hide = isCur && st.hide;
+      var seqT = hide ? '?' : r.seq, ackT = r.ack == null ? '—' : (hide ? '?' : r.ack);
+      g += '<g class="' + (isCur ? 'cur' : 'old') + '"><line class="seg ' + (r.from === A ? 'A' : 'B') + '" x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '"/>'
+        + '<path class="seg ' + (r.from === A ? 'A' : 'B') + '" d="M' + (x1 + dir * 10) + ' ' + (y1 - 7) + ' L' + x1 + ' ' + y1 + ' L' + (x1 + dir * 11) + ' ' + (y1 + 3) + '"/>'
+        + '<text class="flg" text-anchor="middle" x="' + (xA + xB) / 2 + '" y="' + (y0 + 2) + '">' + esc((r.i + 1) + ' · ' + r.flags + (r.len ? ' · Len ' + r.len : '')) + '</text>'
+        + '<text class="num' + (hide ? ' q' : '') + '" text-anchor="middle" x="' + (xA + xB) / 2 + '" y="' + (y0 + 32) + '">Seq ' + seqT + ' · Ack ' + ackT + '</text></g>';
+    });
+    $('tcpFig').innerHTML = '<svg class="lad" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Diagrama de setas da sessão">' + g + '</svg>';
+    $('tcpWhy').innerHTML = st.hide
+      ? whyHtml('Segmento ' + (k + 1) + ' · tente antes', [s.lines[0], 'Qual o Seq e o Ack deste segmento? Pense e avance para conferir.'])
+      : whyHtml('Segmento ' + (k + 1) + (s.row.blank ? ' · era lacuna na fonte' : ''), s.lines);
+    var rows = d.steps.slice(0, k + 1).map(function (x, j) {
+      var r = x.row, hide = j === k && st.hide;
+      return '<tr' + (j === k ? ' class="now"' : '') + '><td>' + (r.i + 1) + (r.blank ? '<span class="gap">lacuna</span>' : '') + '</td><td>' + esc(r.from + ' → ' + r.to) + '</td><td>' + esc(r.flags + (r.len ? ' · ' + r.len : '')) + '</td><td>' + (hide ? '?' : r.seq) + '</td><td>' + (r.ack == null ? '—' : hide ? '?' : r.ack) + '</td><td class="r">' + esc(hide ? '' : r.kind) + '</td></tr>';
+    }).reverse().join('');
+    $('tcpTbl').innerHTML = '<div class="tbl"><table class="tcp"><thead><tr><th>#</th><th>Sentido</th><th>Flags · Len</th><th>Seq</th><th>Ack</th><th>Regra</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  $('tcpSel').addEventListener('change', function () { tcpLoad(this.value); });
+  $('tcpTry').addEventListener('change', function () { tcpLoad(TC.key); });
+  var qT = qs.get('tcp');
+  tcpLoad(qT && TL[qT] ? qT : 'chat');
+
+  /* ================= 3. fragmentação ================= */
+  var FR = { data: null, p: null };
+  $('frSel').innerHTML = V.FRAG_PRESETS.map(function (f) { return opt(f.id, f.label); }).join('') + opt('livre', 'Livre (mude os números)');
+  var frPlayer = Player($('frPlay'), $('frStage'), frRender);
+  function frFromPreset(id) {
+    var f = V.FRAG_PRESETS.filter(function (x) { return x.id === id; })[0];
+    if (!f) return;
+    $('frTot').value = f.p.total; $('frMtu').value = f.p.mtu; $('frIhl').value = f.p.ihl || 20; $('frDf').checked = !!f.p.df; $('frMf').checked = !!f.p.mf0;
+    frLoad(Object.assign({}, f.p));
+  }
+  function frFromInputs() {
+    $('frSel').value = 'livre';
+    frLoad({ total: +$('frTot').value, mtu: +$('frMtu').value, ihl: +$('frIhl').value, df: $('frDf').checked ? 1 : 0, mf0: $('frMf').checked ? 1 : 0 });
+  }
+  function frLoad(p) {
+    FR.p = p;
+    try { FR.data = V.fragSteps(p); FR.err = null; } catch (e) { FR.data = null; FR.err = e.message; }
+    if (!FR.data) { $('frFig').innerHTML = ''; $('frWhy').innerHTML = '<p class="err">' + esc(FR.err) + '</p>'; $('frTbl').innerHTML = ''; frPlayer.reset(1, 0); return; }
+    frPlayer.reset(FR.data.steps.length, 0);
+  }
+  function frRender(i) {
+    if (!FR.data) return;
+    var d = FR.data, s = d.steps[i], r = d.r, p = FR.p, ihl = p.ihl || 20;
+    var W = 900, x0 = 20, x1 = W - 20, y = 44, h = 46;
+    var dataW = x1 - x0 - 70, hdrW = 60, dx = x0 + hdrW + 10;
+    var off0 = Number(p.offset0 || 0), sc = dataW / r.data;
+    var g = '<text class="lab" x="' + x0 + '" y="22">Datagrama: ' + p.total + ' bytes (' + ihl + ' de cabeçalho + ' + r.data + ' de dados) · MTU ' + p.mtu + '</text>'
+      + '<rect class="hdr" x="' + x0 + '" y="' + y + '" width="' + hdrW + '" height="' + h + '" rx="4"/><text text-anchor="middle" x="' + (x0 + hdrW / 2) + '" y="' + (y + 28) + '">cab. ' + ihl + '</text>'
+      + '<rect class="dat" x="' + dx + '" y="' + y + '" width="' + dataW + '" height="' + h + '" rx="4"/>';
+    var seenUpto = s.kind === 'frag' ? s.k : s.kind === 'end' ? Infinity : -1;
+    if (r.frags && !r.fits && !r.dfDrop) {
+      r.frags.forEach(function (f, k) {
+        var fx = dx + (f.start - off0) * sc, fw = f.len * sc;
+        var c = k === seenUpto ? 'fg cur' : k < seenUpto ? 'fg seen' : 'fg';
+        g += '<rect class="' + c + '" x="' + fx + '" y="' + y + '" width="' + fw + '" height="' + h + '" rx="3" fill="transparent"/>';
+        if (k <= seenUpto || s.kind === 'per') g += '<text text-anchor="middle" class="lab" x="' + (fx + fw / 2) + '" y="' + (y + 20) + '">F' + f.n + '</text><text text-anchor="middle" class="sub" x="' + (fx + fw / 2) + '" y="' + (y + 37) + '">' + f.start + '–' + (f.start + f.len - 1) + '</text>';
+        if (k > 0 && (s.kind !== 'start')) g += '<line class="cut" x1="' + fx + '" y1="' + (y - 8) + '" x2="' + fx + '" y2="' + (y + h + 8) + '"/>';
+      });
+      /* o fragmento da etapa, como pacote: cabeçalho próprio + o pedaço de dados */
+      if (s.kind === 'frag') {
+        var f = s.f, by = y + h + 40, fw2 = Math.max(60, f.len * sc);
+        g += '<text class="lab" x="' + x0 + '" y="' + (by - 10) + '">Fragmento ' + f.n + ' no fio: ' + f.total + ' bytes</text>'
+          + '<rect class="hdr" x="' + x0 + '" y="' + by + '" width="' + hdrW + '" height="' + h + '" rx="4"/><text text-anchor="middle" x="' + (x0 + hdrW / 2) + '" y="' + (by + 28) + '">cab. ' + ihl + '</text>'
+          + '<rect class="fg cur" x="' + dx + '" y="' + by + '" width="' + fw2 + '" height="' + h + '" rx="3"/><text text-anchor="middle" class="lab" x="' + (dx + fw2 / 2) + '" y="' + (by + 28) + '">' + f.len + ' de dados</text>'
+          + '<text x="' + (dx + fw2 + 14) + '" y="' + (by + 16) + '">Total Length ' + f.total + ' · MF ' + f.mf + '</text>'
+          + '<text x="' + (dx + fw2 + 14) + '" y="' + (by + 36) + '">Offset ' + f.off + ' ÷ 8 = ' + f.field + '</text>';
+      }
+    }
+    if (r.fits) g += '<text class="lab" x="' + x0 + '" y="' + (y + h + 30) + '">Cabe no MTU: sai inteiro.</text>';
+    if (r.dfDrop && s.kind === 'df') g += '<text class="drop" x="' + x0 + '" y="' + (y + h + 30) + '">✕ descartado · ICMP tipo 3, código 4 para a origem (MTU ' + p.mtu + ')</text>';
+    var Hh = s.kind === 'frag' ? y + h + 40 + h + 14 : y + h + 44;
+    $('frFig').innerHTML = '<svg class="fr" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Datagrama e fragmentos">' + g + '</svg>';
+    $('frWhy').innerHTML = whyHtml({ start: 'O datagrama', per: 'Quantos bytes por fragmento', frag: 'Fragmento ' + (s.f ? s.f.n : ''), end: 'No destino', df: 'DF = 1' }[s.kind], s.lines);
+    if (r.frags && !r.fits && !r.dfDrop) {
+      var rows = r.frags.map(function (f, k) {
+        if (k > seenUpto) return '';
+        return '<tr' + (k === seenUpto ? ' class="now"' : '') + '><td>' + f.n + '</td><td>' + f.len + ' (' + f.start + '–' + (f.start + f.len - 1) + ')</td><td>' + f.total + '</td><td>' + f.mf + '</td><td>' + f.off + '</td><td>' + f.field + '</td></tr>';
+      }).join('');
+      $('frTbl').innerHTML = rows ? '<div class="tbl"><table class="frg"><thead><tr><th>Frag.</th><th>Dados (bytes)</th><th>Total Length</th><th>MF</th><th>Offset (bytes)</th><th>Campo Offset (÷ 8)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted">Avance para ver os fragmentos.</p>';
+    } else $('frTbl').innerHTML = '<p class="muted">Nenhum fragmento.</p>';
+  }
+  $('frSel').addEventListener('change', function () { if (this.value !== 'livre') frFromPreset(this.value); });
+  ['frTot', 'frMtu', 'frIhl', 'frDf', 'frMf'].forEach(function (id) { $(id).addEventListener('change', frFromInputs); });
+  var qF = qs.get('frag');
+  $('frSel').value = qF && V.FRAG_PRESETS.some(function (x) { return x.id === qF; }) ? qF : 'ex31';
+  frFromPreset($('frSel').value);
+})();
+</script>
+</body>
+</html>
