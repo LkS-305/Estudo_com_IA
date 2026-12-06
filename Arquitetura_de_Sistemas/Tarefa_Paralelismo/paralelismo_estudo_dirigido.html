@@ -8,9 +8,9 @@
 <style>
 /* ---- PALETTE: replace these six hues with ones drawn from this subject; keep the token names ---- */
 :root{
-  --ground:#F2F4F7; --side:#E7EBF0; --surface:#FFFFFF; --surface-2:#EBEFF4; --code:#EDF1F6;
-  --ink:#131A23; --muted:#56616F; --rule:#D1D8E1; --rule-strong:#A8B3C1;
-  --accent:#1E5F8C; --accent-ink:#FFFFFF; --accent-soft:#DCE8F3;
+  --ground:#EEF2F8; --side:#E1E8F2; --surface:#FFFFFF; --surface-2:#E9EEF5; --code:#E9EEF5;
+  --ink:#17202B; --muted:#56637A; --rule:#D3DCE8; --rule-strong:#AFBDD0;
+  --accent:#1E5F8C; --accent-ink:#FFFFFF; --accent-soft:#DCE9F5;
   --amber:#8F5C0E; --amber-soft:#F5E6CA;
   --blue:#2E5E8F; --blue-soft:#DCE6F1;
   --danger:#A33A2B; --danger-soft:#F5DDD8;
@@ -22,9 +22,9 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --ground:#0E1218; --side:#121820; --surface:#151C25; --surface-2:#1C2531; --code:#111821;
-    --ink:#DCE4EE; --muted:#8F9CAD; --rule:#283241; --rule-strong:#3F4C5E;
-    --accent:#6FB2E6; --accent-ink:#06121C; --accent-soft:#16304A;
+    --ground:#0D131C; --side:#111A26; --surface:#151E2B; --surface-2:#1B2636; --code:#121A25;
+    --ink:#DEE5EE; --muted:#93A1B4; --rule:#263345; --rule-strong:#3B4C62;
+    --accent:#6FB2E6; --accent-ink:#08121D; --accent-soft:#15304A;
     --amber:#E4AB52; --amber-soft:#3A2B12;
     --blue:#86B4E0; --blue-soft:#1A2A3A;
     --danger:#EF8878; --danger-soft:#3D1E19;
@@ -33,9 +33,9 @@
   }
 }
 :root[data-theme="dark"]{
-  --ground:#0E1218; --side:#121820; --surface:#151C25; --surface-2:#1C2531; --code:#111821;
-  --ink:#DCE4EE; --muted:#8F9CAD; --rule:#283241; --rule-strong:#3F4C5E;
-  --accent:#6FB2E6; --accent-ink:#06121C; --accent-soft:#16304A;
+  --ground:#0D131C; --side:#111A26; --surface:#151E2B; --surface-2:#1B2636; --code:#121A25;
+  --ink:#DEE5EE; --muted:#93A1B4; --rule:#263345; --rule-strong:#3B4C62;
+  --accent:#6FB2E6; --accent-ink:#08121D; --accent-soft:#15304A;
   --amber:#E4AB52; --amber-soft:#3A2B12;
   --blue:#86B4E0; --blue-soft:#1A2A3A;
   --danger:#EF8878; --danger-soft:#3D1E19;
@@ -52,7 +52,7 @@ code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);padding:
 var{font-style:italic;font-family:var(--sans)}
 
 /* ---------- shell ---------- */
-.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .brand{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.02em}
 .brand strong{display:block;font-family:var(--cond);font-size:21px;line-height:1.15;color:var(--ink);letter-spacing:0;font-weight:600;margin-top:2px}
@@ -82,7 +82,7 @@ var{font-style:italic;font-family:var(--sans)}
 
 /* ---------- header ---------- */
 .col{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 56px;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px var(--pad-x);background:var(--ground);border-bottom:1px solid var(--rule)}
 .crumb{flex:1;min-width:0;font:12.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumb b{font-weight:600;color:var(--ink)}
 #menuBtn{display:none}
@@ -92,9 +92,9 @@ var{font-style:italic;font-family:var(--sans)}
 .seg button{font:600 12px var(--mono);letter-spacing:.06em;color:var(--muted);background:transparent;border:0;border-radius:99px;padding:4px 11px;cursor:pointer}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-main{padding:36px 56px 80px;min-width:0;overflow-wrap:break-word}
+main{padding:36px var(--pad-x) 80px;min-width:0;overflow-wrap:break-word}
 .eyebrow,.src,.filehead,.outline li b{overflow-wrap:anywhere}
-.page{max-width:790px}
+.page{max-width:var(--pw)}
 .page[hidden]{display:none!important}
 
 /* ---------- type ---------- */
@@ -103,9 +103,9 @@ h1{font-family:var(--cond);font-weight:600;font-size:36px;line-height:1.1;margin
 h2{font-family:var(--cond);font-weight:600;font-size:25px;line-height:1.2;margin:0;text-wrap:balance}
 h3{font-family:var(--sans);font-weight:600;font-size:17px;margin:26px 0 6px}
 h4{font:600 14px var(--sans);color:var(--muted);margin:20px 0 6px}
-p,li{max-width:68ch}
+p,li{max-width:var(--measure)}
 p{margin:0 0 12px}
-.lead{font-size:17.5px;line-height:1.55;color:var(--ink);max-width:62ch}
+.lead{font-size:17.5px;line-height:1.55;color:var(--ink);max-width:calc(var(--measure) - 6ch)}
 .muted{color:var(--muted)}
 ul.plain,ol.plain{padding-left:1.25em;margin:0 0 12px}
 ul.plain li,ol.plain li{margin:3px 0}
@@ -123,7 +123,7 @@ ul.plain li,ol.plain li{margin:3px 0}
 .head-chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* ---------- blocks ---------- */
-.eq{font-size:16.5px;padding:12px 16px;margin:10px 0 16px;background:var(--surface);border:1px solid var(--rule);border-radius:6px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq{font-size:16.5px;padding:12px 16px;margin:10px 0 16px;background:var(--surface);border:1px solid var(--rule);border-radius:6px;overflow-x:auto;white-space:normal;line-height:1.75;font-variant-numeric:tabular-nums}
 .eq + .eq{margin-top:-8px}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.92em}
 .frac > span:last-child{border-top:1px solid currentColor;padding-top:1px}
@@ -408,10 +408,40 @@ svg.dp .vt{font-size:10px;fill:var(--accent);font-weight:600}
 .check li::before{content:"☐";position:absolute;left:0;color:var(--accent)}
 .kbd-note{font:12px var(--mono);color:var(--muted)}
 
-/* the labs and the pipeline grid may use the room to the right of the 790px text column */
-@media (min-width: 901px){
-  .tool.lab,.tool.pipesim{margin-right:calc(-1 * clamp(0px, 100vw - 300px - 56px - 790px - 24px, 320px))}
+/* ---------- screen fit (skill study-notebook, design.md "Screens") ----------
+   14" laptop 1920x1080 at 150% (~1280x640 CSS px) and at 125% (~1536x730), 22" monitor 1920x1080 at
+   100% (~1920x950) and in portrait (~1080x1820), plus phones. The page column grows with the screen and
+   is centred right of the sidebar; running text keeps a readable measure while tables, tools, formulas
+   and figures use the whole column. The top bar uses the same side padding as the page. */
+:root{--side-w:300px;--pw:790px;--gut:56px;--measure:68ch;--pad-x:max(var(--gut),calc((100% - var(--pw)) / 2))}
+/* labels and source lines are not prose: they may use the full column */
+.src,.note p,details.sol li,td li{max-width:none}
+/* portrait monitor and small windows that still show the sidebar */
+@media (min-width:901px) and (max-width:1279px){
+  :root{--side-w:260px;--gut:32px;--pw:820px}
+  .side{padding:18px 12px 32px}
 }
+/* laptop at 150% */
+@media (min-width:1280px){ :root{--side-w:272px;--gut:44px;--pw:880px;--measure:72ch} }
+/* laptop at 125% */
+@media (min-width:1500px){ :root{--side-w:292px;--gut:56px;--pw:1000px;--measure:76ch} }
+/* 22" monitor at 100% */
+@media (min-width:1800px){
+  :root{--side-w:316px;--pw:1080px;--measure:84ch}
+  body{font-size:16.5px}
+  .lead{font-size:18.5px}
+  h1{font-size:40px} h2{font-size:27px}
+  .tree{font-size:14.5px}
+}
+/* short screens (laptop at 150%): spend less height on chrome */
+@media (min-width:901px) and (max-height:760px){
+  html{scroll-padding-top:60px}
+  .topbar{padding-top:7px;padding-bottom:7px}
+  main{padding-top:26px}
+  .side{gap:10px;padding-top:16px}
+  .brand strong{font-size:19px}
+}
+
 @media (max-width: 900px){
   .app{grid-template-columns:1fr}
   .topbar{padding:10px 16px}
@@ -425,6 +455,18 @@ svg.dp .vt{font-size:10px;fill:var(--accent);font-weight:600}
   .outline li{grid-template-columns:1fr;gap:2px}
 }
 @media (prefers-reduced-motion: reduce){ .side{transition:none} }
+/* ---------- hide / show the sidebar (desktop; phones keep the drawer) ----------
+   #sideBtn sits at the left edge of the top bar, so it is the screen's top-left corner when the sidebar
+   is hidden. The state is remembered per notebook (localStorage "<key>-side"). */
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px, var(--pad-x, 56px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-width:900px){ .side-btn{display:none} }
 </style>
 
 <style>
@@ -474,7 +516,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 .verdict.ok,.verdict.bad{font-size:14px}
 </style>
 
-<script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('arqp3par-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR'})();</script>
+<script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('arqp3par-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR';try{if(JSON.parse(localStorage.getItem('arqp3par-side'))==='hidden')document.documentElement.setAttribute('data-side','hidden')}catch(e){}})();</script>
 <div class="app">
 <aside class="side" id="side">
   <div class="brand">Tarefa_Paralelismo/<strong>Arquitetura · P3 · Estudo dirigido: paralelismo</strong></div>
@@ -484,6 +526,7 @@ svg.chart{width:100%;height:auto;max-width:640px;display:block}
 </aside>
 <div class="col">
 <header class="topbar">
+  <button class="btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
   <button class="btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
   <div class="crumb" id="crumb"></div>
   <button class="btn theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐</button>
@@ -1542,6 +1585,8 @@ $$('pre.code').forEach(pre => {
 });
 
 /* ---------------- navigation tree ---------------- */
+/* a data-group missing from GROUPS shows its own name instead of breaking the whole shell */
+const groupOf = key => GROUPS[key] || [key, key];
 const GROUPS = { start: ['Início', 'Início'], chapters: ['Slides · paralelismo', 'Slides · paralelismo'], exams: ['Estudo dirigido', 'Estudo dirigido'], files: ['Arquivo usado', 'Arquivo usado'] };
 const navLabel = sec => sec.getAttribute('data-nav-' + NB.lang) || sec.dataset.nav;
 const pages = $$('.page');
@@ -1587,7 +1632,7 @@ groups.forEach(g => {
 });
 function updateLabels(){
   labels.forEach(([span, sec]) => { span.textContent = navLabel(sec); });
-  groupHeads.forEach(([head, key]) => { head.textContent = L(GROUPS[key][0], GROUPS[key][1]); });
+  groupHeads.forEach(([head, key]) => { const g = groupOf(key); head.textContent = L(g[0], g[1]); });
 }
 updateLabels();
 NB.hooks.push(updateLabels);
@@ -1626,7 +1671,7 @@ NB.hooks.push(() => studiedUpdaters.forEach(fn => fn()));
 let pager = $('#pager');
 if (!pager) { pager = el('nav', 'pager page-pager'); pager.id = 'pager'; ($('#main') || document.body).appendChild(pager); }
 const crumb = $('#crumb');
-pager.style.maxWidth = '790px';
+pager.style.maxWidth = 'var(--pw)';   /* the page column, which grows with the screen (screen fit) */
 let searching = false;
 let current = null;
 let currentHash = '';
@@ -1649,7 +1694,7 @@ function renderChrome(){
   pager.textContent = '';
   if (i >= 0 && navPages[i - 1]) pager.appendChild(pagerLink(navPages[i - 1], 'prev'));
   if (i >= 0 && navPages[i + 1]) pager.appendChild(pagerLink(navPages[i + 1], 'next'));
-  const g = GROUPS[current.dataset.group];
+  const g = groupOf(current.dataset.group);
   crumb.textContent = '';
   crumb.append(L(g[0], g[1]) + ' / ', el('b', '', navLabel(current)));
 }
@@ -1777,6 +1822,19 @@ NB.hooks.push(runSearch);
     const next = cur === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next); store.set('arqp3par-theme', next);
   });
+})();
+
+/* desktop: hide / show the sidebar (#sideBtn); remembered per notebook */
+(function(){
+  const b = $('#sideBtn'); if (!b) return;
+  const label = () => { const h = root.getAttribute('data-side') === 'hidden';
+    const t = h ? L('Mostrar a barra lateral', 'Mostrar a barra lateral') : L('Ocultar a barra lateral', 'Ocultar a barra lateral');
+    b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!h)); };
+  const set = h => { if (h) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+    store.set('arqp3par-side', h ? 'hidden' : 'shown'); label(); };
+  set(store.get('arqp3par-side', 'shown') === 'hidden');
+  b.addEventListener('click', () => set(root.getAttribute('data-side') !== 'hidden'));
+  NB.hooks.push(label);
 })();
 
 $('#menuBtn').addEventListener('click', () => {
