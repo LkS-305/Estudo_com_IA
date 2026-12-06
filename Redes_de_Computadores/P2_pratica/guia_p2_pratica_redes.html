@@ -268,6 +268,13 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 .t-port.rp{fill:var(--ospf)!important} .t-port.dp{fill:var(--accent)!important} .t-port.bp{fill:var(--danger)!important} .t-port.down{fill:var(--muted)!important}
 .t-po{font:600 15px var(--mono);fill:var(--ext)!important}
 .po-ring{fill:none;stroke:var(--ext);stroke-width:2.2;stroke-dasharray:5 4}
+/* formas desenhadas no .pkt (P1 prática): elipse = área de OSPF, retângulo = sem OSPF */
+.shape{fill:none;stroke:var(--rule-strong);stroke-width:2;stroke-dasharray:7 5}
+.shape.area{stroke:var(--ospf);fill:color-mix(in srgb,var(--ospf) 6%,transparent)}
+.shape.po{stroke:var(--ext);stroke-dasharray:4 3}
+.shape.noospf{stroke:var(--danger);fill:color-mix(in srgb,var(--danger) 5%,transparent)}
+.shape-lab{font:700 17px var(--mono);fill:var(--muted)!important}
+.shape-lab.area{fill:var(--ospf)!important}.shape-lab.po{fill:var(--ext)!important}.shape-lab.noospf{fill:var(--danger)!important}
 .reg{stroke-width:1.8;stroke-dasharray:7 5;fill-opacity:.07}
 .reg.a0{stroke:var(--a0);fill:var(--a0)} .reg.a1{stroke:var(--a1);fill:var(--a1)} .reg.a2{stroke:var(--a2);fill:var(--a2)} .reg.a3{stroke:var(--a3);fill:var(--a3)}
 .reg-t{font:650 19px var(--sans)}
@@ -358,15 +365,15 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 <section class="page" id="start" data-group="start" data-k="→" data-nav="Começar aqui">
 <p class="eyebrow">Redes de Computadores · P2 · prática</p>
 <h1>P2 prática: tudo da P1 prática e mais o HSRP</h1>
-<p class="lead">O professor avisou que a P2 prática cobra <b>tudo o que caiu na P1 prática</b> (VLAN, trunk, EtherChannel, STP, OSPF, serial, rotas estáticas) <b>e o HSRP</b>. Este caderno traz um resumo da P1 com links para o guia dela, o HSRP explicado a partir do gabarito do professor, os 5 cenários de exercício resolvidos e dois laboratórios para treinar.</p>
-<div class="presets"><span class="chip">Packet Tracer 8.2.2</span><span class="chip">2 arquivos .pkt</span><span class="chip">235 comandos no log do gabarito</span><span class="chip">5 cenários · 48 equipamentos · 54 cabos</span></div>
+<p class="lead">O professor avisou que a P2 prática cobra <b>tudo o que caiu na P1 prática</b> (VLAN, trunk, EtherChannel, STP, OSPF, serial, rotas estáticas) <b>e o HSRP</b>. Este caderno traz um resumo da P1 com links para o guia dela, a prova prática 1 resolvida pelo gabarito, o HSRP explicado a partir do gabarito do professor, os 5 cenários de exercício resolvidos e dois laboratórios para treinar.</p>
+<div class="presets"><span class="chip">Packet Tracer 8.2.2</span><span class="chip">4 arquivos .pkt</span><span class="chip">235 comandos no log do gabarito</span><span class="chip">5 cenários · 48 equipamentos · 54 cabos</span></div>
 
 <section class="sub" id="start--prova" data-nav="O que a prova cobra">
 <div class="sub-head"><h2>O que a prova cobra</h2></div>
 <ul class="plain">
-  <li><b>Tudo o que caiu na P1 prática:</b> configuração completa no Packet Tracer, só pela CLI. O professor corrige <b>pingando de uma VLAN para outra</b> e <b>lendo o log de comandos</b>. Resumo na <a href="#p1">Revisão da P1</a>.</li>
+  <li><b>Tudo o que caiu na P1 prática:</b> configuração completa no Packet Tracer, só pela CLI. O professor corrige <b>pingando de uma VLAN para outra</b> e <b>lendo o log de comandos</b>. Resumo na <a href="#p1">Revisão da P1</a>; a prova inteira, resolvida, em <a href="#p1prova">Prova prática 1 resolvida</a>.</li>
   <li><b>HSRP:</b> dois roteadores dividem um <b>IP virtual (VIP)</b>, que é o gateway dos hosts. Se o Active cai, o Standby assume e o ping continua respondendo. O jeito dele está no <a href="#gab">gabarito de 23/11</a>. As variações que podem cair estão nos <a href="#c1">5 cenários de 30/11</a>.</li>
-  <li><b>Como deve ser a prova</b> (pelo formato da P1): um <code>.pkt</code> com o enunciado nas notas da área de trabalho, sem IP nenhum. Você endereça, configura e testa. Com HSRP, além do ping, o teste natural é <b>derrubar um roteador e pingar de novo</b>. Faça isso antes de entregar (<a href="#diag--teste">teste de failover</a>).</li>
+  <li><b>Como deve ser a prova</b> (pelo formato da <a href="#p1prova">P1 prática</a>): um <code>.pkt</code> com a topologia pronta, sem IP nenhum, e o enunciado nas notas da área de trabalho, com regras como <q>menor rede possível</q>, <q>trunk entre switches</q>, <q>Switch0 root</q> e <q>uma área por elipse</q>. Você endereça, configura e testa. Com HSRP, além do ping, o teste natural é <b>derrubar um roteador e pingar de novo</b>. Faça isso antes de entregar (<a href="#diag--teste">teste de failover</a>).</li>
 </ul>
 <div class="note warn"><b class="t">Ainda em aberto</b><p>A data da P2 prática e se as notas da prova vão pedir <b>track</b> (o cenário 1 pede, mas o gabarito de 23/11 não usa). Pergunte também se vale consultar folhas escritas à mão, como na P1.</p></div>
 </section>
@@ -378,6 +385,7 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
   <li><a href="#gab"><b>Gabarito de 23/11</b></a>. Os comandos exatos do professor, na ordem dele, e os testes que ele fez (tirar o preempt, <code>reload</code>).</li>
   <li><a href="#c1"><b>Cenários 1 a 5</b></a>. Tente cada um antes de abrir a resposta. Os cenários 3 e 4 juntam HSRP com VLAN e trunk, matéria da P1.</li>
   <li><a href="#lab"><b>Laboratório e corretor</b></a>. Derrube roteadores e cabos e veja quem assume. Cole os seus comandos e compare com a referência.</li>
+  <li><a href="#p1prova"><b>Prova prática 1 resolvida</b></a>. Resolva o <code>ProvaPratica1.pkt</code> sozinho, com o relógio ligado (o gabarito levou pouco mais de meia hora), e depois compare.</li>
   <li><a href="#p1"><b>Revisão da P1</b></a> e <a href="#resumo"><b>folha-resumo</b></a>. Se for levar folhas escritas, copie a folha-resumo da P1 e a desta prova.</li>
 </ol>
 </section>
@@ -428,6 +436,8 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 <div class="dirtree"><span class="d">P2_pratica/</span>
 ├── <a href="#f-gab">HSRP-gabarito-20261123.pkt</a>       <span class="d">gabarito da aula de 23/11: 4 roteadores, grupo 10, OSPF</span>
 ├── <a href="#f-cen">Cenarios de HSRP - 20261130.pkt</a>  <span class="d">5 cenários sem configuração (enunciado nas notas)</span>
+├── <a href="#f-p1prova">ProvaPratica1.pkt</a>                <span class="d">a prova prática 1, sem configuração</span>
+├── <a href="#f-p1gab">ProvaPratica1 - Gabarito.pkt</a>     <span class="d">a mesma prova resolvida: log de 200 comandos</span>
 ├── guia_p2_pratica_redes.html       <span class="d">este caderno</span>
 └── <span class="d">_notebook/                       fontes, engines e testes (não precisa abrir)</span>
 <span class="d">P1_pratica/</span>
@@ -443,7 +453,7 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 <section class="page" id="p1" data-group="review" data-k="P1" data-nav="Revisão da P1 prática">
 <p class="eyebrow">Revisão · tudo o que caiu na P1 prática</p>
 <h1>Revisão da P1 prática</h1>
-<p class="lead">Um resumo para relembrar. O detalhe, os gabaritos passo a passo e as provas de 2025 estão no <a href="../P1_pratica/guia_p1_pratica_redes.html">guia da P1 prática</a>; cada bloco abaixo tem o link para a seção de lá.</p>
+<p class="lead">Um resumo para relembrar. O detalhe, os gabaritos passo a passo e as provas de 2025 estão no <a href="../P1_pratica/guia_p1_pratica_redes.html">guia da P1 prática</a>; cada bloco abaixo tem o link para a seção de lá. A prova prática 1 deste ano, resolvida pelo gabarito, está em <a href="#p1prova">Prova prática 1 resolvida</a>.</p>
 <p class="src">de: <a href="#f-guiap1">guia_p1_pratica_redes.html</a> (seções 1, 2, 3, ★, ⚙ e a folha-resumo) · <a href="#f-lab6">lab06_ospf.html</a> · <a href="#f-lab7">lab07_guia.html</a></p>
 
 <section class="sub" id="p1--regras" data-nav="Regras e jeito do professor">
@@ -475,7 +485,7 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 <tbody>
 <tr><td>F1 · papel</td><td>Ler as notas, inventariar equipamentos e portas (mouse sobre o cabo)</td><td>Anotar grupos (“GRP 10”), VIPs, quem é “Active”, “track”</td></tr>
 <tr><td>F2 · papel</td><td>Contar redes: 1 por interface de roteador, 1 por VLAN, 1 /30 por enlace R–R</td><td>Os dois roteadores do grupo ficam na <b>mesma</b> rede</td></tr>
-<tr><td>F3 · papel</td><td>Endereçar: LAN /24 com gateway .1, enlaces /30 (.1/.2, .5/.6…)</td><td>VIP = .1 (o gateway); roteadores com .253 e .254, como no gabarito</td></tr>
+<tr><td>F3 · papel</td><td>Endereçar com o tamanho que o enunciado pede. Na <a href="#p1prova--ips">P1 deste ano</a>: <b>a menor rede que cabe</b> (VLAN com 3 equipamentos = /29), enlaces /30 (.1/.2, .5/.6…), roteador com o primeiro endereço</td><td>Conte o VIP como mais um endereço. No gabarito (/24): VIP .1, roteadores .253 e .254</td></tr>
 <tr><td>F4 · papel</td><td>Planejar o roteamento: áreas, <code>redistribute</code>, estáticas</td><td>Rota estática aponta para o <b>VIP</b> do outro lado (cenários 2 e 5)</td></tr>
 <tr><td>F5 · CLI</td><td>Switches: access, trunk, EtherChannel, <code>root primary</code></td><td>Portas dos dois roteadores na VLAN da LAN (C3) ou em trunk (C4)</td></tr>
 <tr><td>F6 · CLI</td><td>Interfaces dos roteadores: <code>ip add</code> + <code>no shut</code>; hosts</td><td><code>standby</code> na interface de LAN dos dois roteadores</td></tr>
@@ -555,11 +565,507 @@ wr</pre>
 <div class="tbl"><table>
 <thead><tr><th>Material</th><th>O que tem</th><th>Por que rever para a P2</th></tr></thead>
 <tbody>
+<tr><td><a href="#p1prova">Prova prática 1 (deste ano)</a> · <a href="#f-p1gab">gabarito</a></td><td>Anel de switches com EtherChannel, VLAN 10, OSPF em 3 áreas, Router4 sem OSPF, regra da menor rede</td><td>É a prova deste ano, com o gabarito. A P2 deve ter o mesmo formato, com HSRP</td></tr>
 <tr><td><a href="../P1_pratica/guia_p1_pratica_redes.html#provas">Provas práticas de 2025 (A e B)</a></td><td>2 switches com EtherChannel LACP, 2 VLANs, R0–R1 por serial, OSPF área 0, roteador de parceiros com estática</td><td>É a prova real do ano passado. Mesmo formato (2811, serial, OSPF) do gabarito do HSRP</td></tr>
 <tr><td><a href="../P1_pratica/guia_p1_pratica_redes.html#lab7">Lab 7</a> · <a href="../P1_pratica/lab07_guia.html">guia completo</a></td><td>VLAN + EtherChannel + STP + OSPF em 4 áreas</td><td>Os cenários 3 e 4 do HSRP juntam VLANs com roteador</td></tr>
 <tr><td><a href="../P1_pratica/guia_p1_pratica_redes.html#lab6">Lab 6</a> · <a href="../P1_pratica/lab06_ospf.html">guia completo</a></td><td>OSPF em várias áreas, roteadores estáticos</td><td>O cenário 2 usa estáticas apontando para um VIP</td></tr>
 <tr><td><a href="../P1_pratica/guia_p1_pratica_redes.html#resumo">Folha-resumo da P1</a></td><td>Tudo da P1 numa folha</td><td>Copie junto com a <a href="#resumo">folha-resumo do HSRP</a></td></tr>
 </tbody></table></div>
+</section>
+</section>
+
+<section class="page" id="p1prova" data-group="review" data-k="✓" data-nav="Prova prática 1 resolvida">
+<p class="eyebrow">Revisão · a prova prática 1 e o gabarito dela</p>
+<h1>Prova prática 1, resolvida pelo gabarito</h1>
+<p class="lead">A prova prática 1 é um <code>.pkt</code> com 14 equipamentos, 16 cabos, nenhum IP e o enunciado nas notas da área de trabalho. O gabarito resolve tudo em pouco mais de meia hora (30/11, 15:01 a 15:32), só pela CLI. É o formato que a P2 deve repetir, com o HSRP a mais. Esta página segue o log do gabarito na ordem em que os comandos foram digitados.</p>
+<p class="src">de: <a href="#f-p1prova">ProvaPratica1.pkt</a> (enunciado, topologia e 7 comandos de conferência) · <a href="#f-p1gab">ProvaPratica1 - Gabarito.pkt</a> (log de 200 comandos e running-config salva), conferidos por <code>tests/test_p1prova.js</code></p>
+
+<section class="sub" id="p1prova--enunciado" data-nav="O enunciado">
+<div class="sub-head"><h2>O enunciado</h2><span class="chip exam">prova</span></div>
+<p>A nota principal, como está no arquivo:</p>
+<div class="quote">Objetivo: Todos os equipamenbtos devem se pingar.
+
+Como deve ser feito:
+1) Faça a alocação dos IPs com tamanho das redes o menor possível que caibam os equipamentos conectados.
+2) TODAS AS CONEXOES ENTRE SWITCHES DEVEM SER EM TRUNK, mesmo que passe somente uma vlan. Portas entre switches e outros tipos de equipamentos sempre em ACCESS.
+3) O switch0 deve ser forçado para ser o root do STP.
+4) Cada elipse marca uma area de OSPF. Faça a definição de qual deve ser o numero de cada uma das areas. 
+5) NAO DEVE HAVER OSPF no quadrado da direita.</div><p class="quote-w">Rótulos no desenho: <code>vlan 10</code> · <code>vlan 30</code> · <code>vlan 10</code> · <code>vlan 40</code> · <code>vlan 10</code> · <code>SEM OSPF</code></p>
+<div class="tbl"><table>
+<thead><tr><th>Regra</th><th>O que ela pede na prática</th><th>Onde está resolvida</th></tr></thead>
+<tbody>
+<tr><td>Objetivo</td><td>Ping de qualquer host para qualquer host <b>e</b> para qualquer interface de roteador, ida e volta.</td><td><a href="#p1prova--teste">Os pings</a></td></tr>
+<tr><td>1 · menor rede</td><td>Contar quem está em cada rede e escolher o menor prefixo que cabe. Nada de /24 “por costume”.</td><td><a href="#p1prova--ips">Endereços</a></td></tr>
+<tr><td>2 · trunk e access</td><td>Switch–switch sempre <code>switchport mode trunk</code>, inclusive no EtherChannel. Switch–roteador e switch–host sempre <code>access</code>.</td><td><a href="#p1prova--sw">Switches</a></td></tr>
+<tr><td>3 · root</td><td><code>spanning-tree vlan 10 root primary</code> no Switch0.</td><td><a href="#p1prova--root">Root do STP</a></td></tr>
+<tr><td>4 · áreas</td><td>Cada elipse é uma área, e <b>você</b> escolhe os números. A área 0 tem de encostar em todas as outras, então é a elipse do enlace Router0–Router1, a única vizinha das outras duas. As outras recebem números diferentes.</td><td><a href="#p1prova--ospf">Roteadores e OSPF</a></td></tr>
+<tr><td>5 · sem OSPF</td><td>Dentro do retângulo, nada de OSPF: o Router4 só com rotas estáticas, e o Router3 redistribui o que está lá para dentro do OSPF.</td><td><a href="#p1prova--asbr">Router3 e Router4</a></td></tr>
+</tbody></table></div>
+<p>Os 7 comandos que o <code>ProvaPratica1.pkt</code> já traz no log (15/11) são só conferências de <code>sh spanning-tree</code> nos switches, antes de entregar o arquivo. Eles também abrem o log do gabarito:</p>
+<pre class="code" data-lang="out">12:07:55 Switch0  Switch&gt;ena
+12:08:00 Switch0  Switch#sh spanning-tree
+12:08:24 Switch1  Switch&gt;ena
+12:08:27 Switch1  Switch#sh spanning-tree
+12:08:38 Switch2  Switch&gt;sh span
+12:08:47 Switch5  Switch&gt;sh span
+12:08:58 Switch4  Switch&gt;sh span</pre>
+</section>
+
+<section class="sub" id="p1prova--topo" data-nav="Topologia e formas">
+<div class="sub-head"><h2>Topologia e o que cada forma significa</h2></div>
+<figure><div class="fig"><svg viewBox="0 0 1618.5 487" role="img" aria-label="Topologia do P1"><ellipse class="shape area" cx="808" cy="274.5" rx="75" ry="117.5"/><text class="shape-lab area" x="808" y="382" text-anchor="middle">área 0</text><ellipse class="shape po" cx="486.5" cy="255.5" rx="44.5" ry="9.5"/><text class="shape-lab po" x="486.5" y="240" text-anchor="middle">EtherChannel</text><ellipse class="shape area" cx="378.5" cy="263.5" rx="348.5" ry="193.5"/><text class="shape-lab area" x="378.5" y="447" text-anchor="middle">área 1</text><ellipse class="shape area" cx="945.5" cy="278.5" rx="64.5" ry="123.5"/><text class="shape-lab area" x="945.5" y="392" text-anchor="middle">área 2</text><rect class="shape noospf" x="1013" y="108" width="517" height="319" rx="6"/><text class="shape-lab noospf" x="1520" y="128" text-anchor="end">sem OSPF (retângulo)</text><line class="lk" x1="479.013136077759" y1="320.541737315937" x2="486.013136077759" y2="198.54173731593698"/><line class="lk" x1="487" y1="321" x2="613" y2="266"/><line class="lk" x1="494" y1="199" x2="613" y2="266"/><line class="lk" x1="351" y1="323" x2="487" y2="321"/><line class="lk" x1="374" y1="189" x2="494" y2="199"/><line class="lk" x1="613" y1="266" x2="733.5" y2="266"/><text class="t-port" x="682.9" y="261.0" text-anchor="middle">Fa0/0</text><line class="lk" x1="733.5" y1="266" x2="878.5" y2="266"/><text class="t-port" x="762.5" y="261.0" text-anchor="middle">Fa0/1</text><text class="t-port" x="849.5" y="261.0" text-anchor="middle">Fa0/0</text><line class="lk host" x1="246.5" y1="366" x2="351" y2="323"/><line class="lk host" x1="264.5" y1="131" x2="374" y2="189"/><line class="lk" x1="486.013136077759" y1="198.54173731593698" x2="479.013136077759" y2="320.541737315937"/><line class="lk" x1="878.5" y1="266" x2="1007.5" y2="265"/><text class="t-port" x="904.3" y="260.8" text-anchor="middle">Fa0/1</text><text class="t-port" x="981.7" y="260.2" text-anchor="middle">Fa0/0</text><line class="lk" x1="1007.5" y1="265" x2="1161.5" y2="263"/><text class="t-port" x="1038.3" y="259.6" text-anchor="middle">Fa0/1</text><text class="t-port" x="1130.7" y="258.4" text-anchor="middle">Fa0/0</text><line class="lk" x1="1161.6084646058378" y1="255.0007353194634" x2="1309.1084646058378" y2="257.0007353194634"/><text class="t-port" x="1223.6" y="250.8" text-anchor="middle">Fa0/1</text><line class="lk host" x1="1309" y1="265" x2="1468.5" y2="150"/><line class="lk host" x1="1309" y1="265" x2="1463.5" y2="372"/><line class="lk" x1="1161.3915353941622" y1="270.9992646805366" x2="1308.8915353941622" y2="272.9992646805366"/><text class="t-port" x="1223.3" y="266.8" text-anchor="middle">Fa1/0</text><g class="dev sw"><rect x="461" y="306" width="52" height="30" rx="5"/><path class="ico" d="M473 317h28M473 326h28"/></g><text class="d-lab" x="487" y="291" text-anchor="middle">Switch0</text><g class="dev sw"><rect x="468" y="184" width="52" height="30" rx="5"/><path class="ico" d="M480 195h28M480 204h28"/></g><text class="d-lab" x="494" y="169" text-anchor="middle">Switch1</text><g class="dev sw"><rect x="587" y="251" width="52" height="30" rx="5"/><path class="ico" d="M599 262h28M599 271h28"/></g><text class="d-lab" x="613" y="236" text-anchor="middle">Switch2</text><g class="dev rt"><circle cx="733.5" cy="266" r="22"/><path class="ico" d="M723.5 266h20M733.5 256v20"/></g><text class="d-lab" x="733.5" y="236" text-anchor="middle">Router0</text><g class="dev sw"><rect x="325" y="308" width="52" height="30" rx="5"/><path class="ico" d="M337 319h28M337 328h28"/></g><text class="d-lab" x="351" y="293" text-anchor="middle">Switch4</text><g class="dev sw"><rect x="348" y="174" width="52" height="30" rx="5"/><path class="ico" d="M360 185h28M360 194h28"/></g><text class="d-lab" x="374" y="159" text-anchor="middle">Switch5</text><g class="dev rt"><circle cx="878.5" cy="266" r="22"/><path class="ico" d="M868.5 266h20M878.5 256v20"/></g><text class="d-lab" x="878.5" y="236" text-anchor="middle">Router1</text><g class="dev rt"><circle cx="1007.5" cy="265" r="22"/><path class="ico" d="M997.5 265h20M1007.5 255v20"/></g><text class="d-lab" x="1007.5" y="235" text-anchor="middle">Router3</text><g class="dev pc"><rect x="230.5" y="354" width="32" height="24" rx="4"/></g><text class="d-lab" x="246.5" y="400" text-anchor="middle">10.0.0.3 (gw .1)</text><g class="dev pc"><rect x="248.5" y="119" width="32" height="24" rx="4"/></g><text class="d-lab" x="264.5" y="165" text-anchor="middle">10.0.0.2 (gw .1)</text><g class="dev rt"><circle cx="1161.5" cy="263" r="22"/><path class="ico" d="M1151.5 263h20M1161.5 253v20"/></g><text class="d-lab" x="1161.5" y="233" text-anchor="middle">Router4</text><g class="dev sw"><rect x="1283" y="250" width="52" height="30" rx="5"/><path class="ico" d="M1295 261h28M1295 270h28"/></g><text class="d-lab" x="1309" y="235" text-anchor="middle">Switch6</text><g class="dev pc"><rect x="1447.5" y="360" width="32" height="24" rx="4"/></g><text class="d-lab" x="1463.5" y="406" text-anchor="middle">10.0.1.6 (gw .5)</text><g class="dev pc"><rect x="1452.5" y="138" width="32" height="24" rx="4"/></g><text class="d-lab" x="1468.5" y="184" text-anchor="middle">10.0.1.2 (gw .1)</text></svg></div><figcaption>Posições, cabos, elipses e retângulo tirados do <code>.pkt</code> da prova. O número de cada área sai da config do gabarito (a área dos enlaces que ficam dentro da elipse). Sob cada host, o IP e o gateway do gabarito.</figcaption></figure>
+<ul class="plain">
+  <li><b>Lado esquerdo (área 1):</b> um anel de switches (Switch0, Switch1, Switch2) com dois cabos em EtherChannel entre o Switch0 e o Switch1 (a elipse pequena). O Router0 e os dois PCs ficam na VLAN 10.</li>
+  <li><b>Meio:</b> Router0–Router1 é a área 0, e Router1–Router3 é a área 2. O Router0 e o Router1 são ABRs.</li>
+  <li><b>Retângulo da direita (sem OSPF):</b> Router4, Switch6 e dois laptops, um na VLAN 30 e outro na VLAN 40. Os laptops se chamam <code>vlan 30</code> e <code>vlan 40</code> no arquivo.</li>
+  <li>Os roteadores são 2621XM, só com FastEthernet (sem serial). Os switches são 2950T-24. Os hostnames ficaram <code>Router</code> e <code>Switch</code>: o gabarito não usa <code>hostname</code>.</li>
+</ul>
+</section>
+
+<section class="sub" id="p1prova--ips" data-nav="Endereços (regra 1)">
+<div class="sub-head"><h2>Endereços: a menor rede que cabe (regra 1)</h2><span class="chip copiar">✍ copiar</span></div>
+<details class="sol"><summary><span class="q">Exercício</span>A VLAN 10 tem o Router0 e dois PCs. Qual é o menor prefixo que cabe? E o de cada enlace entre roteadores?</summary><div class="body"><p>Três endereços de host mais rede e broadcast dão 5, que não cabem numa /30 (4 endereços). A menor que cabe é a <b>/29</b> (8 endereços, 6 utilizáveis): <code>255.255.255.248</code>. Cada enlace tem 2 equipamentos, então <b>/30</b>: <code>255.255.255.252</code>.</p></div></details>
+<div class="tbl"><table><thead><tr><th>Rede</th><th>Quem está nela (gabarito)</th><th>Endereços</th><th>Por que esse tamanho</th></tr></thead><tbody><tr><td><code>10.0.0.0/29</code><br><span class="muted">VLAN 10</span></td><td>Router0 Fa0/0 10.0.0.1<br>PC0 10.0.0.3<br>PC1 10.0.0.2</td><td>3</td><td>3 + rede + broadcast = <b>5</b> ≤ 8 (a /30 tem 4: não cabe)</td></tr><tr><td><code>10.0.1.0/30</code><br><span class="muted">VLAN 30</span></td><td>Router4 Fa0/1 10.0.1.1<br>vlan 30 10.0.1.2</td><td>2</td><td>2 + rede + broadcast = <b>4</b> ≤ 4 (a menor com dois endereços utilizáveis)</td></tr><tr><td><code>10.0.1.4/30</code><br><span class="muted">VLAN 40</span></td><td>Router4 Fa1/0 10.0.1.5<br>vlan 40 10.0.1.6</td><td>2</td><td>2 + rede + broadcast = <b>4</b> ≤ 4 (a menor com dois endereços utilizáveis)</td></tr><tr><td><code>192.168.1.0/30</code></td><td>Router0 Fa0/1 192.168.1.1<br>Router1 Fa0/0 192.168.1.2</td><td>2</td><td>2 + rede + broadcast = <b>4</b> ≤ 4 (a menor com dois endereços utilizáveis)</td></tr><tr><td><code>192.168.1.4/30</code></td><td>Router1 Fa0/1 192.168.1.5<br>Router3 Fa0/0 192.168.1.6</td><td>2</td><td>2 + rede + broadcast = <b>4</b> ≤ 4 (a menor com dois endereços utilizáveis)</td></tr><tr><td><code>192.168.1.8/30</code></td><td>Router3 Fa0/1 192.168.1.9<br>Router4 Fa0/0 192.168.1.10</td><td>2</td><td>2 + rede + broadcast = <b>4</b> ≤ 4 (a menor com dois endereços utilizáveis)</td></tr></tbody></table></div>
+<ul class="plain">
+  <li><b>Padrão do gabarito:</b> o roteador fica com o <b>primeiro</b> endereço utilizável (<code>.1</code>, <code>.5</code>, <code>.9</code>), e os enlaces seguem em sequência: <code>192.168.1.0/30</code>, <code>.4/30</code>, <code>.8/30</code>. As duas LANs do Router4 dividem a <code>10.0.1.0/29</code> em duas /30.</li>
+  <li><b>Endereço de rede não vale.</b> Duas vezes o gabarito digitou o endereço de rede da /30 (<code>ip add 192.168.1.0 …</code> e <code>ip add 192.168.1.4 …</code>), e o IOS recusou com <code>Bad mask</code>. Numa /30 a partir de <code>.4</code>, os utilizáveis são <code>.5</code> e <code>.6</code>.</li>
+  <li><b>Hosts:</b> configurados pela aba Desktop (não aparecem no log). Gateway = o IP do roteador na rede deles. Máscara <code>255.255.255.248</code> na VLAN 10 e <code>255.255.255.252</code> nas VLANs 30 e 40.</li>
+  <li><b>Contraste com a revisão:</b> a fase F3 da <a href="#p1--fases">Revisão da P1</a> fala em LAN /24 com gateway <code>.1</code>. Nesta prova, isso quebraria a regra 1. Leia o enunciado antes de escolher o tamanho.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Prefixo</th><th>Máscara</th><th>Wildcard</th><th>Endereços</th><th>Hosts</th></tr></thead>
+<tbody>
+<tr><td>/30</td><td><code>255.255.255.252</code></td><td><code>0.0.0.3</code></td><td>4</td><td>2</td></tr>
+<tr><td>/29</td><td><code>255.255.255.248</code></td><td><code>0.0.0.7</code></td><td>8</td><td>6</td></tr>
+<tr><td>/28</td><td><code>255.255.255.240</code></td><td><code>0.0.0.15</code></td><td>16</td><td>14</td></tr>
+<tr><td>/27</td><td><code>255.255.255.224</code></td><td><code>0.0.0.31</code></td><td>32</td><td>30</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sub" id="p1prova--sw" data-nav="Switches: trunk, access e EtherChannel">
+<div class="sub-head"><h2>Switches: trunk, access e EtherChannel (regra 2)</h2><span class="chip prof">jeito do professor</span></div>
+<p>O gabarito começou pelos switches das pontas, depois o par do EtherChannel e por fim o Switch2. A configuração final de cada porta:</p>
+<div class="tbl"><table><thead><tr><th>Switch</th><th>Porta</th><th>Liga em</th><th>Config final</th></tr></thead><tbody><tr><td>Switch0</td><td>Fa0/1</td><td>Switch1 Fa0/1</td><td>trunk (allowed 10) · channel-group 1 active</td></tr><tr><td>Switch0</td><td>Fa0/2</td><td>Switch2 Fa0/1</td><td>trunk (allowed 10)</td></tr><tr><td>Switch0</td><td>Fa0/3</td><td>Switch4 Fa0/1</td><td>trunk (allowed 10)</td></tr><tr><td>Switch0</td><td>Fa0/4</td><td>Switch1 Fa0/4</td><td>trunk (allowed 10) · channel-group 1 active</td></tr><tr><td>Switch1</td><td>Fa0/1</td><td>Switch0 Fa0/1</td><td>trunk (allowed 10) · channel-group 1 active</td></tr><tr><td>Switch1</td><td>Fa0/2</td><td>Switch2 Fa0/2</td><td>trunk (allowed 10)</td></tr><tr><td>Switch1</td><td>Fa0/3</td><td>Switch5 Fa0/1</td><td>trunk (allowed 10)</td></tr><tr><td>Switch1</td><td>Fa0/4</td><td>Switch0 Fa0/4</td><td>trunk (allowed 10) · channel-group 1 active</td></tr><tr><td>Switch2</td><td>Fa0/1</td><td>Switch0 Fa0/2</td><td>trunk (allowed 10)</td></tr><tr><td>Switch2</td><td>Fa0/2</td><td>Switch1 Fa0/2</td><td>trunk (allowed 10)</td></tr><tr><td>Switch2</td><td>Fa0/3</td><td>Router0 Fa0/0</td><td>access VLAN 10</td></tr><tr><td>Switch4</td><td>Fa0/1</td><td>Switch0 Fa0/3</td><td>trunk (allowed 10)</td></tr><tr><td>Switch4</td><td>Fa0/2</td><td>PC0 Fa0</td><td>access VLAN 10</td></tr><tr><td>Switch5</td><td>Fa0/1</td><td>Switch1 Fa0/3</td><td>trunk (allowed 10)</td></tr><tr><td>Switch5</td><td>Fa0/2</td><td>PC1 Fa0</td><td>access VLAN 10</td></tr><tr><td>Switch6</td><td>Fa0/1</td><td>Router4 Fa0/1</td><td>access VLAN 30</td></tr><tr><td>Switch6</td><td>Fa0/2</td><td>vlan 30 Fa0</td><td>access VLAN 30</td></tr><tr><td>Switch6</td><td>Fa0/3</td><td>vlan 40 Fa0</td><td>access VLAN 40</td></tr><tr><td>Switch6</td><td>Fa0/4</td><td>Router4 Fa1/0</td><td>access VLAN 40</td></tr></tbody></table></div>
+<h4>Switch5 e Switch4: um trunk para cima, um access para o PC</h4>
+<pre class="code" data-lang="out">15:01:10 Switch5  Switch&gt;ena
+15:01:25 Switch5  Switch#conf t
+15:01:27 Switch5  Switch(config)#int fa0/1
+15:01:39 Switch5  Switch(config-if)#switchport  mode trunk
+15:01:46 Switch5  Switch(config-if)#switchport trunk access vlan 10   ! rejeitado: palavra inválida
+15:01:52 Switch5  Switch(config-if)#switchport trunk allowed vlan 10
+15:02:00 Switch5  Switch(config-if)#int fa0/2
+15:02:03 Switch5  Switch(config-if)#switchport mode access
+15:02:06 Switch5  Switch(config-if)#switchport access vlan 10
+15:02:28 Switch4  Switch&gt;ena
+15:02:30 Switch4  Switch#conf t
+15:02:36 Switch4  Switch(config)#int fa0/1
+15:02:39 Switch4  Switch(config-if)#switchport mode trunk
+15:02:45 Switch4  Switch(config-if)#switchport trunk allowed vlan 10
+15:02:49 Switch4  Switch(config-if)#int fa0/2
+15:02:51 Switch4  Switch(config-if)#switchport mode access
+15:02:54 Switch4  Switch(config-if)#switchport access vlan 10
+15:03:00 Switch4  Switch(config-if)#exit
+15:03:01 Switch4  Switch(config)#exit
+15:03:03 Switch4  Switch#wr
+15:03:07 Switch5  Switch(config-if)#exit
+15:03:08 Switch5  Switch(config)#exit
+15:03:09 Switch5  Switch#we   ! rejeitado: palavra inválida</pre>
+<p>O <code>switchport trunk access vlan 10</code> foi recusado (a palavra certa é <code>allowed</code>), e o <code>we</code> também. O <code>wr</code> do Switch5 só veio às 15:05. Erro no log não tira ponto: corrija e siga.</p>
+<h4>Switch1 e Switch0: EtherChannel, <code>vlan 10</code> e trunks</h4>
+<pre class="code" data-lang="out">15:03:36 Switch1  Switch&gt;ena
+15:03:37 Switch1  Switch#conf t
+15:03:41 Switch1  Switch(config)#int fa0/1
+15:03:51 Switch1  Switch(config-if)#channel-group 1 mode active
+15:04:10 Switch1  Switch(config-if)#channel-group 1 ?   ! ajuda (?)
+15:04:13 Switch1  Switch(config-if)#channel-group 1 mode ?   ! ajuda (?)
+15:04:17 Switch1  Switch(config-if)#channel-group 1 mode active
+15:04:33 Switch1  Switch(config-if)#vlan 10
+15:04:35 Switch1  Switch(config-vlan)#exit
+15:04:40 Switch1  Switch(config)#int fa0/2
+15:04:43 Switch1  Switch(config-if)#switchport  mode trunk
+15:04:52 Switch1  Switch(config-if)#switchport trunk allowed vlan 10
+15:05:11 Switch1  Switch(config-if)#int fa0/3
+15:05:14 Switch1  Switch(config-if)#switchport  mode trunk
+15:05:16 Switch1  Switch(config-if)#switchport trunk allowed vlan 10
+15:05:20 Switch1  Switch(config-if)#int po1
+15:05:22 Switch1  Switch(config-if)#switchport  mode trunk
+15:05:24 Switch1  Switch(config-if)#switchport trunk allowed vlan 10
+15:05:27 Switch1  Switch(config-if)#exit
+15:05:29 Switch1  Switch(config)#exit
+15:05:31 Switch1  Switch#wr
+15:05:36 Switch5  Switch#wr
+15:05:52 Switch0  Switch&gt;ena
+15:06:03 Switch0  Switch#conf t
+15:06:05 Switch0  Switch(config)#int fa0/1
+15:06:13 Switch0  Switch(config-if)#channel-group 1 mode active
+15:06:18 Switch0  Switch(config-if)#int fa0/4
+15:06:19 Switch0  Switch(config-if)#channel-group 1 mode active
+15:06:40 Switch0  Switch(config-if)#int range fa0/2-3
+15:06:43 Switch0  Switch(config-if-range)#switchport mode  trunk
+15:06:48 Switch0  Switch(config-if-range)#switchport trunk allowed vlan 10
+15:06:55 Switch0  Switch(config-if-range)#int po1
+15:07:02 Switch0  Switch(config-if)#switchport mode trunk
+15:07:09 Switch0  Switch(config-if)#switchport trunk allowed vlan 10
+15:07:12 Switch0  Switch(config-if)#exit
+15:07:13 Switch0  Switch(config)#vlan 10
+15:07:14 Switch0  Switch(config-vlan)#exit
+15:07:18 Switch0  Switch(config)#exit
+15:07:19 Switch0  Switch#wr
+15:07:28 Switch0  Switch#sh ?   ! ajuda (?)
+15:07:32 Switch0  Switch#sh etherchannel
+15:07:35 Switch0  Switch#sh etherchannel  summary
+15:07:52 Switch1  Switch#sh etherchannel summary
+15:08:00 Switch1  Switch#sh run
+15:08:12 Switch1  Switch#conf t
+15:08:14 Switch1  Switch(config)#int fa0/4
+15:08:21 Switch1  Switch(config-if)#switchport trunk allowed vlan 10
+15:08:21 Switch1  Switch(config-if)#switchport mode trunk
+15:08:22 Switch1  Switch(config-if)#channel-group 1 mode active
+15:08:27 Switch1  Switch(config-if)#exit
+15:08:28 Switch1  Switch(config)#exit
+15:08:29 Switch1  Switch#wr</pre>
+<ul class="plain">
+  <li><b>Ordem:</b> <code>channel-group 1 mode active</code> nas duas portas físicas, e depois <code>int po1</code> com <code>switchport mode trunk</code> e <code>allowed vlan 10</code>. O IOS copia a config da <code>po1</code> para as portas do grupo.</li>
+  <li><b>Faltou uma porta:</b> no Switch1 ele pôs o <code>channel-group</code> só na <code>fa0/1</code>. Percebeu com <code>sh etherchannel summary</code> às 15:07 e incluiu a <code>fa0/4</code> às 15:08. Confira sempre os dois lados com esse comando.</li>
+  <li><b><code>vlan 10</code> no Switch0 e no Switch1:</b> esses dois só têm trunks, nenhuma porta access na VLAN 10, então a VLAN não é criada sozinha. Sem o <code>vlan 10</code> eles não encaminham a VLAN 10 pelos trunks. Nos outros switches, <code>switchport access vlan 10</code> já cria a VLAN.</li>
+  <li><code>vlan 10</code> digitado em <code>(config-if)#</code> funciona: o IOS sai da interface e executa o comando no modo global.</li>
+</ul>
+<h4>Switch2 e os reloads</h4>
+<pre class="code" data-lang="out">15:08:51 Switch2  Switch&gt;ena
+15:08:52 Switch2  Switch#conf t
+15:08:57 Switch2  Switch(config)#int range fa0/1-2
+15:09:01 Switch2  Switch(config-if-range)#switchport mode trunk
+15:09:08 Switch2  Switch(config-if-range)#switchport  trunk allowed vlan 10
+15:09:22 Switch2  Switch(config-if-range)#int fa0/3
+15:09:26 Switch2  Switch(config-if)#switchport mode access
+15:09:29 Switch2  Switch(config-if)#switchport  access vlan 10
+15:09:31 Switch2  Switch(config-if)#exit
+15:09:32 Switch2  Switch(config)#exit
+15:09:33 Switch2  Switch#wr
+15:09:38 Switch2  Switch#reload
+15:09:44 Switch1  Switch#wr
+15:09:45 Switch1  Switch#reload
+15:09:49 Switch0  Switch#wr
+15:09:50 Switch0  Switch#reload</pre>
+<p><code>int range fa0/1-2</code> configura as duas portas de uma vez (prompt <code>(config-if-range)#</code>). Depois ele gravou e reiniciou os três switches do anel. O log não diz por quê, e a configuração vale sem o <code>reload</code>.</p>
+</section>
+
+<section class="sub" id="p1prova--root" data-nav="Root do STP (regra 3)">
+<div class="sub-head"><h2>Root do STP (regra 3)</h2><span class="chip copiar">✍ copiar</span></div>
+<pre class="code" data-lang="out">15:11:59 Switch0  Switch&gt;ena
+15:12:07 Switch0  Switch#conf t
+15:12:10 Switch0  Switch(config)#spanning-tree ?   ! ajuda (?)
+15:12:13 Switch0  Switch(config)#spanning-tree vlan ?   ! ajuda (?)
+15:12:14 Switch0  Switch(config)#spanning-tree vlan 10 ?   ! ajuda (?)
+15:12:18 Switch0  Switch(config)#spanning-tree vlan 10 root primary
+15:12:28 Switch0  Switch(config)#exit
+15:12:31 Switch0  Switch#wr
+15:12:41 Switch1  Switch&gt;ena
+15:12:47 Switch1  Switch#sh span vlan 10
+15:13:07 Switch0  Switch#ena
+15:13:13 Switch0  Switch#sh span vlan 10
+15:13:20 Switch0  Switch#wr</pre>
+<p><code>spanning-tree vlan 10 root primary</code> põe a prioridade do Switch0 em <b>24576</b> na VLAN 10 (o padrão é 32768 + o número da VLAN). Os <code>?</code> mostram que ele foi montando o comando pela ajuda, o que também vale na prova. Para conferir: <code>sh span vlan 10</code> no Switch0 tem de dizer <q>This bridge is the root</q>.</p>
+<pre class="code cfg" data-lang="ios">! Switch0 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Switch
+spanning-tree vlan 10 priority 24576
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+ channel-group 1 mode active
+interface FastEthernet0/2
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/3
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/4
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+ channel-group 1 mode active
+interface Port-channel1
+ switchport trunk allowed vlan 10
+ switchport mode trunk</pre>
+</section>
+
+<section class="sub" id="p1prova--ospf" data-nav="Roteadores e OSPF (regra 4)">
+<div class="sub-head"><h2>Roteadores e OSPF: escolher as áreas (regra 4)</h2><span class="chip prof">jeito do professor</span></div>
+<h4>Router0 e Router1</h4>
+<pre class="code" data-lang="out">15:17:29 Router0  Router&gt;ena
+15:17:56 Router0  Router#conf t
+15:17:59 Router0  Router(config)#int fa0/0
+15:18:06 Router0  Router(config-if)#ip add 10.0.0.1 255.255.255.248
+15:18:07 Router0  Router(config-if)#no shut
+15:18:10 Router0  Router(config-if)#int fa0/1
+15:18:29 Router0  Router(config-if)#ip add 192.168.1.0 255.255.255.252   ! rejeitado: é o endereço de rede da /30 (Bad mask)
+15:18:34 Router0  Router(config-if)#ip add 192.168.1.1 255.255.255.252
+15:18:39 Router0  Router(config-if)#no shut
+15:19:25 Router0  Router(config-if)#router ospf 1
+15:19:30 Router0  Router(config-router)#redistribute connected subnets
+15:20:10 Router0  Router(config-router)#network 192.168.1.0 255.255.255.252 area 0
+15:20:14 Router0  Router(config-router)#no redistribute connected subnets
+15:20:29 Router0  Router(config-router)#network 10.0.0.0 255.255.255.248 area 1
+15:20:34 Router0  Router(config-router)#exit
+15:20:37 Router0  Router(config)#exit
+15:20:38 Router0  Router#wr
+15:20:40 Router0  Router#wr
+15:21:00 Router1  Router&gt;ena
+15:21:02 Router1  Router#conf t
+15:21:13 Router1  Router(config)#int fa0/0
+15:21:23 Router1  Router(config-if)#ip add 192.168.1.2 255.255.255.252
+15:21:25 Router1  Router(config-if)#no shut
+15:21:29 Router1  Router(config-if)#int fa0/1
+15:21:37 Router1  Router(config-if)#ip add 192.168.1.4 255.255.255.252   ! rejeitado: é o endereço de rede da /30 (Bad mask)
+15:21:41 Router1  Router(config-if)#ip add 192.168.1.5 255.255.255.252
+15:21:45 Router1  Router(config-if)#no shut
+15:21:52 Router1  Router(config-if)#router ospf 1
+15:22:13 Router1  Router(config-router)#network 192.168.1.0 255.255.255.252 area 0
+15:22:29 Router1  Router(config-router)#network 192.168.1.4 255.255.255.252 area 1
+15:22:33 Router1  Router(config-router)#exit
+15:22:34 Router1  Router(config)#exit
+15:22:35 Router1  Router#wr
+15:22:36 Router1  Router#sh run
+15:22:43 Router1  Router#wr</pre>
+<ul class="plain">
+  <li><b>Áreas escolhidas:</b> área 0 no enlace Router0–Router1 (o meio), área 1 na LAN do Router0 e área 2 no enlace Router1–Router3. Os dois do meio são ABRs.</li>
+  <li><b><code>network</code> com máscara:</b> ele digita <code>255.255.255.252</code> e o PT grava a wildcard <code>0.0.0.3</code>. Por isso, quando voltou ao Router1 às 15:26, digitou já com wildcard.</li>
+  <li>No Router0 ele pôs <code>redistribute connected subnets</code> e tirou logo depois: ali não é preciso, porque as duas redes do Router0 já estão em <code>network</code>.</li>
+</ul>
+<details class="sol"><summary><span class="q">Exercício</span>Às 15:22 o Router1 pôs o enlace do Router3 na área 1. Às 15:26 trocou para a área 2. Por quê?</summary><div class="body"><p>A área 1 já era a elipse da esquerda. A elipse do Router3 é outra, então precisa de outro número (regra 4). E os dois lados de um enlace têm de estar na mesma área: o Router3 entrou com <code>area 2</code>, e com o Router1 em área 1 os dois não formam vizinhança. É a última linha da tabela em <a href="#p1prova--faltas">Se faltar um comando</a>.</p></div></details>
+</section>
+
+<section class="sub" id="p1prova--asbr" data-nav="Router3 e Router4 (regra 5)">
+<div class="sub-head"><h2>Router3 e Router4: a parte sem OSPF (regra 5)</h2><span class="chip copiar">✍ copiar</span></div>
+<pre class="code" data-lang="out">15:23:02 Router3  Router&gt;ena
+15:23:05 Router3  Router#conf t
+15:23:08 Router3  Router(config)#int fa0/0
+15:23:19 Router3  Router(config-if)#ip add 192.168.1.6 255.255.255.252
+15:23:22 Router3  Router(config-if)#no shut
+15:23:31 Router3  Router(config-if)#int fa0/1
+15:23:40 Router3  Router(config-if)#ip add 192.168.1.9 255.255.255.252
+15:23:42 Router3  Router(config-if)#no shut
+15:25:21 Router3  Router(config-if)#exit
+15:26:00 Router1  Router#conf t
+15:26:03 Router1  Router(config)#router ospf 1
+15:26:09 Router1  Router(config-router)#no network 192.168.1.4 0.0.0.3 area 1
+15:26:15 Router1  Router(config-router)#network 192.168.1.4 0.0.0.3 area 2
+15:26:17 Router1  Router(config-router)#exit
+15:26:18 Router1  Router(config)#exit
+15:26:20 Router1  Router#wr
+15:26:25 Router3  Router(config)#router   ! incompleto
+15:26:29 Router3  Router(config)#router ospf 1
+15:26:39 Router3  Router(config-router)#network 192.168.1.4 255.255.255.252 area 2
+15:26:48 Router3  Router(config-router)#redistribute static subnets
+15:26:54 Router3  Router(config-router)#redistribute connected subnets
+15:26:58 Router3  Router(config-router)#exit
+15:27:25 Router3  Router(config)#ip route 10.0.1.0 255.255.255.252 192.168.1.10
+15:27:32 Router3  Router(config)#ip route 10.0.1.4 255.255.255.252 192.168.1.10
+15:27:34 Router3  Router(config)#exit
+15:27:36 Router3  Router#wr</pre>
+<ul class="plain">
+  <li><b>Router3 é o ASBR.</b> Só o enlace com o Router1 entra em <code>network</code>. O enlace com o Router4 (<code>192.168.1.8/30</code>) fica fora do OSPF, como pede a regra 5.</li>
+  <li><b>Duas estáticas</b> para as LANs do Router4, via <code>192.168.1.10</code>.</li>
+  <li><b><code>redistribute static subnets</code></b> leva essas duas estáticas para o OSPF. <b><code>redistribute connected subnets</code></b> leva o enlace <code>192.168.1.8/30</code>, que não está em <code>network</code>. Sem ele, ninguém do lado esquerdo pinga o Router4 nem a <code>fa0/1</code> do Router3.</li>
+</ul>
+<pre class="code" data-lang="out">15:29:22 Router4  Router&gt;ena
+15:29:41 Router4  Router#conf t
+15:29:43 Router4  Router(config)#int fa0/0
+15:29:50 Router4  Router(config-if)#ip add 192.168.1.10 255.255.255.252
+15:29:51 Router4  Router(config-if)#no shut
+15:30:20 Router4  Router(config-if)#ip route 10.0.0.0 255.255.255.248 192.168.1.9
+15:30:33 Router4  Router(config)#ip route 192.168.1.0 255.255.255.252 192.168.1.9
+15:30:45 Router4  Router(config)#ip route 192.168.1.4 255.255.255.252 192.168.1.9
+15:30:55 Router4  Router(config)#int fa0/1
+15:31:25 Router4  Router(config-if)#ip add 10.0.1.1 255.255.255.252
+15:31:28 Router4  Router(config-if)#no shut
+15:31:32 Router4  Router(config-if)#int fa1/0
+15:31:36 Router4  Router(config-if)#ip add 10.0.1.5 255.255.255.252
+15:31:39 Router4  Router(config-if)#no shut
+15:31:40 Router4  Router(config-if)#exit
+15:31:41 Router4  Router(config)#exit
+15:31:43 Router4  Router#wr</pre>
+<p><b>Router4</b> só tem estáticas, todas via <code>192.168.1.9</code> (Router3): uma para cada rede que não é dele. O gabarito não usa rota padrão. <code>ip route 0.0.0.0 0.0.0.0 192.168.1.9</code> faria o mesmo com uma linha só <span class="chip fora">fora do gabarito</span>. O <code>ip route</code> digitado em <code>(config-if)#</code> às 15:30 vale, porque o IOS volta ao modo global.</p>
+<h4>Switch6: só access</h4>
+<pre class="code" data-lang="out">15:32:11 Switch6  Switch&gt;ena
+15:32:11 Switch6  Switch#conf t
+15:32:19 Switch6  Switch(config)#int range fa0/1-2
+15:32:22 Switch6  Switch(config-if-range)#switchport mode access
+15:32:26 Switch6  Switch(config-if-range)#switchport access vlan 30
+15:32:46 Switch6  Switch(config-if-range)#int range fa0/3-4
+15:32:48 Switch6  Switch(config-if-range)#switchport mode access
+15:32:52 Switch6  Switch(config-if-range)#switchport access vlan 40
+15:32:53 Switch6  Switch(config-if-range)#exit
+15:32:55 Switch6  Switch(config)#exit
+15:32:56 Switch6  Switch#wr</pre>
+<p>Duas VLANs num switch só, cada uma com uma porta para o host e uma para o Router4 (o 2621XM tem <code>fa0/0</code>, <code>fa0/1</code> e o módulo <code>fa1/0</code>). Sem trunk: a regra 2 manda access entre switch e roteador.</p>
+<h4>As tabelas de rotas</h4>
+<div class="two"><div>
+<pre class="code" data-lang="out">Router0#show ip route
+C    10.0.0.0/29 is directly connected, Fa0/0
+O E2 10.0.1.0/30 [110/20] via 192.168.1.2, Fa0/1
+O E2 10.0.1.4/30 [110/20] via 192.168.1.2, Fa0/1
+C    192.168.1.0/30 is directly connected, Fa0/1
+O IA 192.168.1.4/30 [110/2] via 192.168.1.2, Fa0/1
+O E2 192.168.1.8/30 [110/20] via 192.168.1.2, Fa0/1</pre>
+</div><div>
+<pre class="code" data-lang="out">Router3#show ip route
+O IA 10.0.0.0/29 [110/3] via 192.168.1.5, Fa0/0
+S    10.0.1.0/30 [1/0] via 192.168.1.10, Fa0/1
+S    10.0.1.4/30 [1/0] via 192.168.1.10, Fa0/1
+O IA 192.168.1.0/30 [110/2] via 192.168.1.5, Fa0/0
+C    192.168.1.4/30 is directly connected, Fa0/0
+C    192.168.1.8/30 is directly connected, Fa0/1</pre>
+</div></div>
+<pre class="code" data-lang="out">Router4#show ip route
+S    10.0.0.0/29 [1/0] via 192.168.1.9, Fa0/0
+C    10.0.1.0/30 is directly connected, Fa0/1
+C    10.0.1.4/30 is directly connected, Fa1/0
+S    192.168.1.0/30 [1/0] via 192.168.1.9, Fa0/0
+S    192.168.1.4/30 [1/0] via 192.168.1.9, Fa0/0
+C    192.168.1.8/30 is directly connected, Fa0/0</pre>
+<p>No Router0: <code>O IA</code> é a área 2 (outra área), e <code>O E2</code> [110/20] é tudo o que o Router3 redistribuiu. No Router3, as LANs do Router4 aparecem como <code>S</code>. No Router4 só há <code>C</code> e <code>S</code>.</p>
+</section>
+
+<section class="sub" id="p1prova--teste" data-nav="Os pings">
+<div class="sub-head"><h2>Os pings</h2><span class="chip prev">previsão</span></div>
+<p>O engine do caderno repete o log, chega exatamente à running-config salva no <code>.pkt</code> dos 10 equipamentos e calcula cada ping, ida e volta:</p>
+<div class="tbl"><table><thead><tr><th>De</th><th>Para</th><th>Resultado</th><th>Ida</th><th>Volta</th></tr></thead><tbody></tbody></table></div><p>E cada um dos 4 hosts com cada uma das 9 interfaces de roteador, ida e volta: <b>36 de 36</b> respondem.</p>
+</section>
+
+<section class="sub" id="p1prova--faltas" data-nav="Se faltar um comando">
+<div class="sub-head"><h2>Se faltar um comando</h2><span class="chip prev">previsão</span></div>
+<p>O mesmo gabarito, tirando uma coisa de cada vez. Use esta tabela para diagnosticar a sua solução: o padrão de pings que falham indica o que faltou.</p>
+<div class="tbl"><table><thead><tr><th>Se faltar…</th><th>Pings que falham</th><th>Por exemplo</th></tr></thead><tbody><tr><td>sem o “vlan 10” no Switch0 e no Switch1</td><td><span class="bad">28 de 48</span></td><td>PC0 → PC1: <span class="muted">10.0.0.2 não responde na rede local</span><br>PC0 → vlan 40: <span class="muted">o gateway 10.0.0.1 não responde (nenhum roteador Active com esse VIP nem interface com esse IP nesta VLAN)</span></td></tr><tr><td>Router3 sem “redistribute connected subnets”</td><td><span class="bad">4 de 48</span></td><td>PC0 → Router3 192.168.1.9: <span class="muted">Router0 não tem rota para 192.168.1.9</span><br>PC0 → Router4 192.168.1.10: <span class="muted">Router0 não tem rota para 192.168.1.10</span></td></tr><tr><td>Router3 sem “redistribute static subnets”</td><td><span class="bad">20 de 48</span></td><td>PC0 → vlan 40: <span class="muted">Router0 não tem rota para 10.0.1.6</span><br>PC0 → vlan 30: <span class="muted">Router0 não tem rota para 10.0.1.2</span></td></tr><tr><td>Router4 sem a estática para 10.0.0.0/29</td><td><span class="bad">16 de 48</span></td><td>PC0 → vlan 40: <span class="muted">na volta: Router4 não tem rota para 10.0.0.3</span><br>PC0 → vlan 30: <span class="muted">na volta: Router4 não tem rota para 10.0.0.3</span></td></tr><tr><td>Router1 com o enlace do Router3 na área 1 e o Router3 na 2 (o primeiro “network” que ele digitou)</td><td><span class="bad">26 de 48</span></td><td>PC0 → vlan 40: <span class="muted">Router0 não tem rota para 10.0.1.6</span><br>PC0 → vlan 30: <span class="muted">Router0 não tem rota para 10.0.1.2</span></td></tr></tbody></table></div>
+</section>
+
+<section class="sub" id="p1prova--licoes" data-nav="O que levar para a P2">
+<div class="sub-head"><h2>O que levar para a P2</h2><span class="chip copiar">✍ copiar</span></div>
+<ol class="plain">
+  <li><b>Leia as regras antes do teclado.</b> O tamanho das redes, trunk × access, o root e as áreas estão nas notas, e cada uma vale ponto.</li>
+  <li><b>Ordem do gabarito:</b> switches (das pontas para o centro), <code>root primary</code>, roteadores da esquerda para a direita, o switch do retângulo por último, hosts pela aba Desktop. <code>wr</code> em cada equipamento.</li>
+  <li><b>Crie a VLAN</b> (<code>vlan N</code>) em todo switch que só tem trunks.</li>
+  <li><b>EtherChannel:</b> <code>channel-group 1 mode active</code> nas duas portas <b>dos dois</b> switches, depois <code>int po1</code>. Confira com <code>sh etherchannel summary</code>.</li>
+  <li><b>Fronteira OSPF/estático:</b> o roteador da fronteira leva <code>redistribute static subnets</code> e <code>redistribute connected subnets</code>. O roteador sem OSPF precisa de rota de volta para tudo.</li>
+  <li><b>Erro não tira ponto:</b> o gabarito tem 200 linhas, com recusas, <code>?</code> e uma área corrigida depois.</li>
+  <li><b>Com HSRP,</b> a LAN dos roteadores do grupo passa a ter pelo menos 4 endereços (2 roteadores, o VIP e o host), então a menor rede já não é /30. Conte o VIP. Ver <a href="#hsrp">HSRP: o conceito</a>.</li>
+</ol>
+</section>
+
+<section class="sub" id="p1prova--config" data-nav="Config final de cada equipamento">
+<div class="sub-head"><h2>Config final de cada equipamento</h2></div>
+<p>Recorte da running-config salva no gabarito (o engine dá o mesmo resultado repetindo o log).</p>
+<details class="sol"><summary><span class="q">Switches</span>Switch0, Switch1, Switch2, Switch4, Switch5, Switch6</summary><div class="body">
+<div class="two"><div>
+<pre class="code cfg" data-lang="ios">! Switch1 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Switch
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+ channel-group 1 mode active
+interface FastEthernet0/2
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/3
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/4
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+ channel-group 1 mode active
+interface Port-channel1
+ switchport trunk allowed vlan 10
+ switchport mode trunk</pre>
+<pre class="code cfg" data-lang="ios">! Switch2 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Switch
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/2
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/3
+ switchport access vlan 10
+ switchport mode access</pre>
+</div><div>
+<pre class="code cfg" data-lang="ios">! Switch4 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Switch
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access</pre>
+<pre class="code cfg" data-lang="ios">! Switch5 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Switch
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10
+ switchport mode trunk
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access</pre>
+<pre class="code cfg" data-lang="ios">! Switch6 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Switch
+interface FastEthernet0/1
+ switchport access vlan 30
+ switchport mode access
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+interface FastEthernet0/4
+ switchport access vlan 40
+ switchport mode access</pre>
+</div></div>
+<p>O Switch0 está em <a href="#p1prova--root">Root do STP</a>.</p>
+</div></details>
+<details class="sol"><summary><span class="q">Roteadores</span>Router0, Router1, Router3, Router4</summary><div class="body">
+<div class="two"><div>
+<pre class="code cfg" data-lang="ios">! Router0 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Router
+interface FastEthernet0/0
+ ip address 10.0.0.1 255.255.255.248
+interface FastEthernet0/1
+ ip address 192.168.1.1 255.255.255.252
+router ospf 1
+ network 192.168.1.0 0.0.0.3 area 0
+ network 10.0.0.0 0.0.0.7 area 1</pre>
+<pre class="code cfg" data-lang="ios">! Router1 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Router
+interface FastEthernet0/0
+ ip address 192.168.1.2 255.255.255.252
+interface FastEthernet0/1
+ ip address 192.168.1.5 255.255.255.252
+router ospf 1
+ network 192.168.1.0 0.0.0.3 area 0
+ network 192.168.1.4 0.0.0.3 area 2</pre>
+</div><div>
+<pre class="code cfg" data-lang="ios">! Router3 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Router
+interface FastEthernet0/0
+ ip address 192.168.1.6 255.255.255.252
+interface FastEthernet0/1
+ ip address 192.168.1.9 255.255.255.252
+router ospf 1
+ redistribute static subnets
+ redistribute connected subnets
+ network 192.168.1.4 0.0.0.3 area 2
+ip route 10.0.1.0 255.255.255.252 192.168.1.10
+ip route 10.0.1.4 255.255.255.252 192.168.1.10</pre>
+<pre class="code cfg" data-lang="ios">! Router4 · config final (o log repetido no engine dá a running-config salva no .pkt)
+hostname Router
+interface FastEthernet0/0
+ ip address 192.168.1.10 255.255.255.252
+interface FastEthernet0/1
+ ip address 10.0.1.1 255.255.255.252
+interface FastEthernet1/0
+ ip address 10.0.1.5 255.255.255.252
+ip route 10.0.0.0 255.255.255.248 192.168.1.9
+ip route 192.168.1.0 255.255.255.252 192.168.1.9
+ip route 192.168.1.4 255.255.255.252 192.168.1.9</pre>
+</div></div>
+</div></details>
 </section>
 </section>
 
@@ -2446,7 +2952,7 @@ Fa0/1       30   110 P Active   local           192.168.1.12    192.168.1.10</pr
 <section class="sub" id="resumo--hsrp" data-nav="HSRP numa folha">
 <div class="sub-head"><h2>HSRP numa folha</h2><span class="chip copiar">✍ copiar</span></div>
 <ul class="plain">
-  <li><b>Papel:</b> ler nas notas o grupo (GRP N), os VIPs e quem deve ser Active. VIP = gateway dos hosts = <code>.1</code>; roteadores <code>.253</code> (principal) e <code>.254</code>.</li>
+  <li><b>Papel:</b> ler nas notas o grupo (GRP N), os VIPs e quem deve ser Active. VIP = gateway dos hosts = <code>.1</code>; roteadores <code>.253</code> (principal) e <code>.254</code>, como no gabarito (/24). Se a prova pedir a menor rede, como a <a href="#p1prova--ips">P1</a>, conte o VIP e use os primeiros endereços.</li>
   <li><b>Eleição:</b> maior prioridade (padrão 100); empate pelo maior IP. Sem <code>preempt</code>, quem é Active fica.</li>
   <li><b>Preempt nos dois.</b> Track: <b>prioridade − decremento &lt; prioridade do outro</b> (110 e 105 com −10; 110 e 100 com −20).</li>
   <li><b>vMAC</b> <code>0000.0C07.AC</code> + grupo em hexa (10 → <code>0A</code>, 20 → <code>14</code>, 30 → <code>1E</code>).</li>
@@ -2535,6 +3041,40 @@ ip add 10.0.10.253 255.255.255.0</pre>
 </ul>
 <p><b>Problemas:</b> os cenários 2 a 5 não dão todos os endereços, e o 3 e o 4 não dizem qual cabo é qual VLAN. O que o caderno completou está marcado <span class="chip prop">proposta</span>.</p>
 </section>
+
+<section class="page" id="f-p1prova" data-group="files" data-file="1" data-nav="ProvaPratica1.pkt">
+<p class="eyebrow">Arquivo · P2_pratica</p>
+<h1>ProvaPratica1.pkt</h1>
+<div class="filehead"><span>Packet Tracer 8.2.2</span><span>56 KB</span><span>14 equipamentos · 16 cabos · 7 notas · 4 elipses e 1 retângulo</span><span>nenhuma configuração · 7 comandos de conferência no log (15/11)</span></div>
+<p>O arquivo da prova prática 1, como foi entregue: topologia pronta, nenhum IP, nenhuma VLAN, e o enunciado numa nota de texto. É a melhor amostra do formato da P2 prática. Para treinar, abra uma cópia e resolva sem olhar o gabarito; depois compare com <a href="#p1prova">Prova prática 1 resolvida</a>.</p>
+<ul class="outline">
+  <li><b>Enunciado</b><span>Objetivo (todos se pingam) e 5 regras: menor rede, trunk entre switches, Switch0 root, uma área por elipse, sem OSPF no retângulo → <a href="#p1prova--enunciado">O enunciado</a></span></li>
+  <li><b>Switch0, Switch1, Switch2</b><span>Anel de 2950T-24, com dois cabos entre Switch0 e Switch1 (a elipse pequena marca o EtherChannel).</span></li>
+  <li><b>Switch4, Switch5 · PC0, PC1</b><span>Um PC em cada switch, na VLAN 10 (rótulos no desenho).</span></li>
+  <li><b>Router0, Router1, Router3</b><span>2621XM em linha, cada enlace dentro de uma elipse de área.</span></li>
+  <li><b>Router4, Switch6 · laptops “vlan 30” e “vlan 40”</b><span>Dentro do retângulo “SEM OSPF”.</span></li>
+  <li><b>Log</b><span>Só <code>sh spanning-tree</code> nos switches, de 15/11. Nada configurado.</span></li>
+</ul>
+<p><b>Problemas:</b> nenhum. A nota tem um erro de digitação (<q>equipamenbtos</q>) que não muda nada.</p>
+<p><b>Sobreposição:</b> o gabarito abaixo é este mesmo arquivo depois de resolvido (mesmos equipamentos, cabos e formas).</p>
+</section>
+
+<section class="page" id="f-p1gab" data-group="files" data-file="1" data-nav="ProvaPratica1 - Gabarito.pkt">
+<p class="eyebrow">Arquivo · P2_pratica</p>
+<h1>ProvaPratica1 - Gabarito.pkt</h1>
+<div class="filehead"><span>Packet Tracer 8.2.2</span><span>69 KB</span><span>14 equipamentos · 16 cabos</span><span>200 comandos no log (30/11, 15:01–15:32)</span></div>
+<p>A prova prática 1 resolvida, com a running-config salva e o log de cada comando. O engine do caderno repete o log e chega à mesma config nos 10 equipamentos com CLI, e todos os pings respondem.</p>
+<ul class="outline">
+  <li><b>Endereços</b><span>VLAN 10 em <code>10.0.0.0/29</code>, VLANs 30 e 40 em <code>10.0.1.0/30</code> e <code>10.0.1.4/30</code>, enlaces em <code>192.168.1.0/30</code>, <code>.4/30</code>, <code>.8/30</code> → <a href="#p1prova--ips">Endereços</a></span></li>
+  <li><b>Switches</b><span>Trunks com <code>allowed vlan 10</code>, EtherChannel LACP <code>po1</code>, <code>vlan 10</code> no Switch0 e no Switch1, Switch0 root (24576) → <a href="#p1prova--sw">Switches</a></span></li>
+  <li><b>OSPF</b><span>Área 1 (LAN do Router0), 0 (Router0–Router1), 2 (Router1–Router3) → <a href="#p1prova--ospf">Roteadores e OSPF</a></span></li>
+  <li><b>Router3 e Router4</b><span>Router3 redistribui estáticas e conectadas; Router4 só com estáticas → <a href="#p1prova--asbr">Router3 e Router4</a></span></li>
+  <li><b>Hosts</b><span>Configurados pela aba Desktop (fora do log).</span></li>
+</ul>
+<p><b>Problemas:</b> nenhum na config final. O log tem 11 linhas recusadas ou de ajuda (dois <code>ip add</code> com endereço de rede, <code>trunk access</code>, <code>we</code>, um <code>router</code> incompleto e seis <code>?</code>), todas corrigidas logo depois.</p>
+<p><b>Sobreposição:</b> mesma matéria das provas de 2025 do <a href="#f-guiap1">guia da P1 prática</a> (EtherChannel, VLAN, OSPF multiárea, roteador estático), sem serial e com a regra da menor rede.</p>
+</section>
+
 
 <section class="page" id="f-md" data-group="files" data-file="1" data-nav="arquiteturas-lan-alta-disponibilidade.md">
 <p class="eyebrow">Arquivo · P2/Conteudo (teoria)</p>
@@ -2907,9 +3447,10 @@ NB.route = route;
    configuração em memória. Puro: roda no navegador e no Node (tests/test_hsrp.js).
 
    Ios.expand(linha, modo)  -> { ok, expanded, err, at, mode, words }
-       modo: 'user' | 'exec' | 'config' | 'if' | 'subif' | 'router' | 'vlan' | 'line'
+       modo: 'user' | 'exec' | 'config' | 'if' | 'subif' | 'range' | 'router' | 'vlan' | 'line'
        err:  'invalid' (palavra não reconhecida), 'ambiguous' (abreviação curta demais),
-             'incomplete' (faltou argumento), 'help' (linha com ?)
+             'incomplete' (faltou argumento), 'help' (linha com ?);
+             na sessão, também 'badmask' (ip address com o endereço de rede ou de broadcast)
        expanded: a linha com as palavras completas; num erro, só o trecho até a palavra ruim
        (é o que o PT grava no log de comandos).
    Ios.session(kind, nome)  -> sessão com .type(linha) que muda de modo e altera .cfg
@@ -2998,7 +3539,7 @@ const NO_OF = g => Object.assign({}, g, { 'no': undefined, 'exit': undefined, 'e
 const withNo = g => Object.assign(g, { 'no': NO_OF(g) });
 withNo(IFACE); withNo(ROUTER); withNo(VLAN); withNo(LINE);
 CONFIG.no = NO_OF(CONFIG);
-const GRAMMAR = { user: EXEC_USER, exec: EXEC, config: CONFIG, if: IFACE, subif: IFACE, router: ROUTER, vlan: VLAN, line: LINE };
+const GRAMMAR = { user: EXEC_USER, exec: EXEC, config: CONFIG, if: IFACE, subif: IFACE, range: IFACE, router: ROUTER, vlan: VLAN, line: LINE };
 
 /* ---------- palavras ---------- */
 const IF_TYPES = ['FastEthernet', 'GigabitEthernet', 'Serial', 'Ethernet', 'Port-channel', 'Vlan', 'Loopback', 'Tunnel'];
@@ -3057,10 +3598,11 @@ function expand(line, mode) {
   let g = GRAMMAR[mode];
   let r = walk(g, toks);
   let usedMode = mode;
-  /* nos submodos, um comando global também vale (e volta o prompt para config) */
-  if (!r.ok && r.at === 0 && r.err === 'invalid' && ['if', 'subif', 'router', 'vlan', 'line'].includes(mode)) {
+  /* nos submodos, um comando global também vale (e volta o prompt para config): "vlan 10" ou
+     "ip route …" digitados dentro de uma interface sobem para o modo global, como no IOS */
+  if (!r.ok && r.err === 'invalid' && ['if', 'subif', 'range', 'router', 'vlan', 'line'].includes(mode)) {
     const r2 = walk(CONFIG, toks);
-    if (r2.ok || r2.at > 0) { r = r2; usedMode = 'config'; }
+    if (r2.ok || (r.at === 0 && r2.at > 0)) { r = r2; usedMode = 'config'; }
   }
   let expanded;
   if (r.ok) expanded = r.raw ? r.words[0] + ' ' + toks.slice(1).join(' ') : r.words.join(' ');
@@ -3080,7 +3622,27 @@ const wildcardOf = x => (isMask(x) && x !== '255.255.255.255') ? invert(x) : x;
 
 /* ---------- configuração ---------- */
 function newCfg(kind, name) {
-  return { kind, name, hostname: kind === 'switch' ? 'Switch' : 'Router', ifaces: {}, ospf: null, routes: [], redist: [] };
+  /* vlans: as que existem no switch (a 1 sempre); stp: prioridade por VLAN, quando mudou do padrão 32768 */
+  return { kind, name, hostname: kind === 'switch' ? 'Switch' : 'Router', ifaces: {}, ospf: null, routes: [], redist: [], vlans: [1], stp: {} };
+}
+/* "fa0/2-3", "fa0/1 - 2", "fa0/1-2,fa0/5", "g0/1-2" -> nomes canônicos das interfaces */
+function rangeNames(words) {
+  const out = [];
+  words.join(' ').replace(/\s*-\s*/g, '-').replace(/\s*,\s*/g, ',').split(',').filter(Boolean).forEach(part => {
+    const m = /^([a-z-]+)\s*((?:\d+\/)*)(\d+)(?:-(\d+))?$/i.exec(part.trim());
+    if (!m) return;
+    const a = +m[3], b = m[4] != null ? +m[4] : a;
+    for (let i = a; i <= b; i++) { const f = ifaceName(m[1] + m[2] + i); if (f) out.push(f.name); }
+  });
+  return out;
+}
+const addVlan = (cfg, v) => { if (cfg.vlans && cfg.vlans.indexOf(v) < 0) { cfg.vlans.push(v); cfg.vlans.sort((a, b) => a - b); } };
+/* o que se configura no Port-channel vale para as portas do canal (o PT copia para elas) */
+function syncChannel(cfg, f) {
+  const m = /^Port-channel(\d+)$/.exec(f.name);
+  if (m) { Object.values(cfg.ifaces).forEach(p => { if (p.channel && p.channel.n === +m[1]) p.sw = f.sw ? clone(f.sw) : p.sw; }); return; }
+  const po = f.channel && cfg.ifaces['Port-channel' + f.channel.n];
+  if (po && po.sw) f.sw = clone(po.sw);
 }
 const clone = o => JSON.parse(JSON.stringify(o));
 function iface(cfg, name) {
@@ -3110,8 +3672,12 @@ function apply(cfg, ctx, mode, words) {
   if (k === 'exit') return mode === 'config' ? 'exec' : 'config';
   if (k === 'do') return mode;
   if (k === 'interface') {
-    if (w[1] === 'range') return 'if';
-    ctx.iface = w[1]; iface(cfg, w[1]);
+    if (w[1] === 'range') {
+      const names = rangeNames(w.slice(2));
+      ctx.iface = null; ctx.range = names; names.forEach(n => iface(cfg, n));
+      return 'range';
+    }
+    ctx.iface = w[1]; ctx.range = null; iface(cfg, w[1]);
     return /\.\d+$/.test(w[1]) ? 'subif' : 'if';
   }
   if (k === 'hostname') { cfg.hostname = neg ? (cfg.kind === 'switch' ? 'Switch' : 'Router') : w[1]; return 'config'; }
@@ -3119,8 +3685,20 @@ function apply(cfg, ctx, mode, words) {
     if (w[1] === 'ospf') { if (neg) { cfg.ospf = null; return 'config'; } if (!cfg.ospf) cfg.ospf = { pid: +w[2], networks: [], redist: [], rid: null }; return 'router'; }
     return 'router';
   }
-  if (k === 'vlan') return 'vlan';
+  if (k === 'vlan') {
+    const v = +w[1];
+    if (cfg.vlans) { if (neg) { if (v !== 1) cfg.vlans = cfg.vlans.filter(x => x !== v); return 'config'; } addVlan(cfg, v); }
+    return 'vlan';
+  }
   if (k === 'line') return 'line';
+  if (k === 'spanning-tree' && w[1] === 'vlan') {
+    /* "root primary" grava 24576 (é o que o PT põe quando o root ainda está no padrão 32768);
+       "root secondary" grava 28672 */
+    cfg.stp = cfg.stp || {};
+    const p = neg ? null : w[3] === 'priority' ? +w[4] : w[3] === 'root' ? (w[4] === 'primary' ? 24576 : 28672) : null;
+    String(w[2]).split(',').forEach(v => { if (p == null) delete cfg.stp[+v]; else cfg.stp[+v] = p; });
+    return 'config';
+  }
   if (k === 'ip' && w[1] === 'route') {
     const r = { net: w[2], mask: w[3], nh: w[4] };
     const same = x => x.net === r.net && x.mask === r.mask && x.nh === r.nh;
@@ -3142,7 +3720,18 @@ function apply(cfg, ctx, mode, words) {
     } else if (k === 'router-id') o.rid = neg ? null : w[1];
     return mode;
   }
-  if ((mode === 'if' || mode === 'subif') && ctx.iface) {
+  if (mode === 'range' && ctx.range) {
+    ctx.range.forEach(n => { const c = { iface: n }; applyIf(cfg, c, 'if', words); });
+    return mode;
+  }
+  if ((mode === 'if' || mode === 'subif') && ctx.iface) return applyIf(cfg, ctx, mode, words);
+  return mode;
+}
+function applyIf(cfg, ctx, mode, words) {
+  const neg = words[0] === 'no';
+  const w = neg ? words.slice(1) : words;
+  const k = w[0];
+  {
     const f = iface(cfg, ctx.iface);
     if (k === 'shutdown') f.shutdown = !neg;
     else if (k === 'ip' && w[1] === 'address') { if (neg) { f.ip = f.mask = null; } else { f.ip = w[2]; f.mask = w[3]; } }
@@ -3151,10 +3740,11 @@ function apply(cfg, ctx, mode, words) {
     else if (k === 'switchport') {
       f.sw = f.sw || {};
       if (w[1] === 'mode') f.sw.mode = neg ? null : w[2];
-      else if (w[1] === 'access') f.sw.access = neg ? null : +w[3];
+      else if (w[1] === 'access') { f.sw.access = neg ? null : +w[3]; if (!neg) addVlan(cfg, +w[3]); }   /* a VLAN de acesso é criada sozinha */
       else if (w[1] === 'trunk' && w[2] === 'allowed') f.sw.allowed = neg ? null : w.slice(4).join(' ');
       else if (w[1] === 'trunk' && w[2] === 'native') f.sw.native = neg ? null : +w[4];
-    } else if (k === 'channel-group') { f.channel = neg ? null : { n: +w[1], mode: w[3] }; }
+      syncChannel(cfg, f);
+    } else if (k === 'channel-group') { f.channel = neg ? null : { n: +w[1], mode: w[3] }; if (!neg) syncChannel(cfg, f); }
     else if (k === 'standby') {
       let rest = w.slice(1), n = 0;
       if (/^\d+$/.test(rest[0])) { n = +rest[0]; rest = rest.slice(1); }
@@ -3179,10 +3769,16 @@ function apply(cfg, ctx, mode, words) {
     }
     return mode;
   }
-  return mode;
 }
 
-const PROMPT = { user: '>', exec: '#', config: '(config)#', if: '(config-if)#', subif: '(config-subif)#', router: '(config-router)#', vlan: '(config-vlan)#', line: '(config-line)#' };
+const PROMPT = { user: '>', exec: '#', config: '(config)#', if: '(config-if)#', subif: '(config-subif)#', range: '(config-if-range)#', router: '(config-router)#', vlan: '(config-vlan)#', line: '(config-line)#' };
+
+/* "ip address" com o endereço de rede ou de broadcast da máscara: o IOS recusa ("Bad mask /30 for address …") */
+function badAddress(ip, mask) {
+  if (!isIp(ip) || !isMask(mask) || mask === '255.255.255.255' || mask === '255.255.255.254') return false;
+  const m = toInt(mask), n = toInt(ip), host = n % (4294967296 - m);
+  return host === 0 || host === 4294967295 - m;
+}
 
 /* tira prompt colado ("RT1(config-if)#ip add …"), comentários "! …" e linhas vazias */
 function lines(text) {
@@ -3203,6 +3799,11 @@ function session(kind, name, startCfg) {
       const prompt = s.prompt();
       const r = expand(line, s.mode);
       const entry = { prompt, typed: line, expanded: r.expanded, ok: r.ok, err: r.err, at: r.at, mode: s.mode };
+      if (r.ok && !r.empty && r.words[0] === 'ip' && r.words[1] === 'address' && badAddress(r.words[2], r.words[3])) {
+        entry.ok = false; entry.err = 'badmask';
+        s.history.push(entry);
+        return entry;
+      }
       if (r.ok && !r.empty) {
         let mode = r.mode;
         const w = r.words;
@@ -3228,6 +3829,7 @@ function running(cfg, opts) {
   opts = opts || {};
   const L = [];
   if (cfg.hostname && (opts.hostname !== false)) L.push('hostname ' + cfg.hostname);
+  Object.keys(cfg.stp || {}).map(Number).sort((a, b) => a - b).forEach(v => L.push('spanning-tree vlan ' + v + ' priority ' + cfg.stp[v]));
   Object.keys(cfg.ifaces).sort(ifOrder).forEach(n => {
     const f = cfg.ifaces[n];
     const body = [];
@@ -3263,7 +3865,7 @@ function running(cfg, opts) {
   return L;
 }
 
-root.Ios = { lines, expand, session, running, newCfg, ifaceName, isIp, isMask, invert, wildcardOf, toInt, toIp, PROMPT, GRAMMAR };
+root.Ios = { lines, expand, session, running, newCfg, rangeNames, ifaceName, isIp, isMask, invert, wildcardOf, toInt, toIp, PROMPT, GRAMMAR };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3271,6 +3873,12 @@ root.Ios = { lines, expand, session, running, newCfg, ifaceName, isIp, isMask, i
 <script>
 /* GERADO por tools/gen_topo.js a partir dos .pkt — não editar à mão */
 (function (root) { root.HsrpTopo = {"files":{"gab":"HSRP-gabarito-20261123.pkt","cen":"Cenarios de HSRP - 20261130.pkt"},"version":{"gab":"8.2.2.0400","cen":"8.2.2.0400"},"scen":{"gab":{"devices":[{"name":"Switch0","model":"2950T-24","kind":"switch","x":463,"y":300,"modules":[]},{"name":"Switch1","model":"2950T-24","kind":"switch","x":1007,"y":297,"modules":[]},{"name":"RT1","model":"2811","kind":"router","x":579.5,"y":215,"modules":["WIC-2T"]},{"name":"RT2","model":"2811","kind":"router","x":581.5,"y":366,"modules":["WIC-2T"]},{"name":"RT4","model":"2811","kind":"router","x":892.5,"y":367,"modules":["WIC-2T"]},{"name":"RT3","model":"2811","kind":"router","x":889.5,"y":221,"modules":["WIC-2T"]},{"name":"10.0.2.4","model":"Laptop-PT","kind":"laptop","x":1167.5,"y":297,"modules":["PT-LAPTOP-NM-1CFE"]},{"name":"10.0.1.4","model":"PC-PT","kind":"pc","x":329.5,"y":298,"modules":[]}],"links":[["RT1","FastEthernet0/0","Switch0","FastEthernet0/1","StraightThrough"],["RT2","FastEthernet0/0","Switch0","FastEthernet0/2","StraightThrough"],["RT3","FastEthernet0/0","Switch1","FastEthernet0/1","StraightThrough"],["RT4","FastEthernet0/0","Switch1","FastEthernet0/2","StraightThrough"],["RT2","Serial0/3/0","RT4","Serial0/3/0","Serial"],["RT1","Serial0/3/0","RT3","Serial0/3/0","Serial"],["Switch1","FastEthernet0/3","10.0.2.4","FastEthernet0","StraightThrough"],["10.0.1.4","FastEthernet0","Switch0","FastEthernet0/3","StraightThrough"]],"notes":[{"x":912,"y":172,"text":"Site B"},{"x":226,"y":176,"text":"Site A"},{"x":666,"y":179,"text":"192.168.1.0/30"},{"x":905,"y":286,"text":"GRP 10"},{"x":512,"y":289,"text":"GRP 10"},{"x":673,"y":333,"text":"192.168.1.4/30"},{"x":280,"y":461,"text":"10.0.1.0/24"},{"x":947,"y":465,"text":"10.0.2.0/24"}]},"c1":{"devices":[{"name":"RT2","model":"2811","kind":"router","x":390.5,"y":1094,"modules":["WIC-2T"]},{"name":"RT1","model":"2811","kind":"router","x":391.5,"y":1016,"modules":["WIC-2T"]},{"name":"RT4","model":"2811","kind":"router","x":619.5,"y":1098,"modules":["WIC-2T"]},{"name":"RT3","model":"2811","kind":"router","x":622.5,"y":1020,"modules":["WIC-2T"]},{"name":"Switch0","model":"2950T-24","kind":"switch","x":269,"y":1059,"modules":[]},{"name":"Switch1","model":"2950T-24","kind":"switch","x":744,"y":1058,"modules":[]},{"name":"10.0.0.2/24 - GW: 10.0.0.1","model":"PC-PT","kind":"pc","x":130.5,"y":1051,"modules":[]},{"name":"10.0.1.2/24 - GW: 10.0.1.1","model":"PC-PT","kind":"pc","x":887.5,"y":1058,"modules":[]}],"links":[["RT1","Serial0/3/0","RT3","Serial0/3/0","Serial"],["RT2","Serial0/3/0","RT4","Serial0/3/0","Serial"],["10.0.0.2/24 - GW: 10.0.0.1","FastEthernet0","Switch0","FastEthernet0/1","StraightThrough"],["Switch0","FastEthernet0/2","RT1","FastEthernet0/0","StraightThrough"],["Switch0","FastEthernet0/3","RT2","FastEthernet0/0","StraightThrough"],["RT3","FastEthernet0/0","Switch1","FastEthernet0/1","StraightThrough"],["RT4","FastEthernet0/0","Switch1","FastEthernet0/2","StraightThrough"],["Switch1","FastEthernet0/3","10.0.1.2/24 - GW: 10.0.1.1","FastEthernet0","StraightThrough"]],"notes":[{"x":108,"y":960,"text":"Cenario1 - HSRP Simples com OSPF e tracking\nOSPF na LAN e WAN"},{"x":467,"y":992,"text":"192.168.1.0/30"},{"x":844,"y":1018,"text":"10.0.1.0/24"},{"x":633,"y":1047,"text":"GRP 10"},{"x":361,"y":1048,"text":"GRP 10"},{"x":83,"y":1092,"text":"10.0.0.0/24"},{"x":466,"y":1117,"text":"192.168.1.4/30"}]},"c2":{"devices":[{"name":"RT2A","model":"2811","kind":"router","x":434.5,"y":1361,"modules":[]},{"name":"RT1A","model":"2811","kind":"router","x":434.5,"y":1266,"modules":[]},{"name":"RT4A","model":"2811","kind":"router","x":765.5,"y":1359,"modules":[]},{"name":"RT3A","model":"2811","kind":"router","x":768.5,"y":1268,"modules":[]},{"name":"Switch2","model":"2950T-24","kind":"switch","x":599,"y":1326,"modules":[]},{"name":"Switch3","model":"2950T-24","kind":"switch","x":920,"y":1329,"modules":[]},{"name":"Switch4","model":"2950T-24","kind":"switch","x":299,"y":1321,"modules":[]},{"name":"Laptop0","model":"Laptop-PT","kind":"laptop","x":136.5,"y":1315,"modules":["PT-LAPTOP-NM-1CFE"]},{"name":"Laptop1","model":"Laptop-PT","kind":"laptop","x":1063.5,"y":1328,"modules":["PT-LAPTOP-NM-1CFE"]}],"links":[["RT1A","FastEthernet0/0","Switch2","FastEthernet0/1","StraightThrough"],["RT2A","FastEthernet0/0","Switch2","FastEthernet0/2","StraightThrough"],["RT3A","FastEthernet0/0","Switch2","FastEthernet0/3","StraightThrough"],["RT4A","FastEthernet0/0","Switch2","FastEthernet0/4","StraightThrough"],["Switch4","FastEthernet0/1","RT1A","FastEthernet0/1","StraightThrough"],["Switch4","FastEthernet0/2","RT2A","FastEthernet0/1","StraightThrough"],["RT3A","FastEthernet0/1","Switch3","FastEthernet0/1","StraightThrough"],["RT4A","FastEthernet0/1","Switch3","FastEthernet0/2","StraightThrough"],["Switch3","FastEthernet0/3","Laptop1","FastEthernet0","StraightThrough"],["Laptop0","FastEthernet0","Switch4","FastEthernet0/3","StraightThrough"]],"notes":[{"x":429,"y":1200,"text":"Rota para 10.0.1.0/24 apontando para o VIP do GRP 30"},{"x":138,"y":1202,"text":"Cenario 2: HSRP simples com rotas estáticas"},{"x":114,"y":1266,"text":"10.0.0.0/24"},{"x":983,"y":1268,"text":"10.0.1.0/24"},{"x":370,"y":1302,"text":"GRP 10"},{"x":695,"y":1308,"text":"GRP 30"},{"x":458,"y":1309,"text":"GRP 20"},{"x":787,"y":1310,"text":"GRP 40"},{"x":536,"y":1442,"text":"Rota para 10.0.0.0/24 apontando para o VIP do GRP 20"}]},"c3":{"devices":[{"name":"RT2B","model":"2811","kind":"router","x":321.5,"y":1735,"modules":["WIC-2T","NM-2FE2W"]},{"name":"RT1B","model":"2811","kind":"router","x":327.5,"y":1646,"modules":["WIC-2T","NM-2FE2W"]},{"name":"RT3B","model":"2811","kind":"router","x":600.5,"y":1645,"modules":["WIC-2T","NM-2FE2W"]},{"name":"RT4B","model":"2811","kind":"router","x":595.5,"y":1735,"modules":["WIC-2T","NM-2FE2W"]},{"name":"Switch8","model":"2950T-24","kind":"switch","x":204,"y":1690,"modules":[]},{"name":"Switch9","model":"2950T-24","kind":"switch","x":718,"y":1699,"modules":[]},{"name":"VLAN 10","model":"PC-PT","kind":"pc","x":121.5,"y":1624,"modules":[]},{"name":"VLAN 30","model":"PC-PT","kind":"pc","x":861.5,"y":1636,"modules":[]},{"name":"VLAN 20","model":"Laptop-PT","kind":"laptop","x":113.5,"y":1732,"modules":["PT-LAPTOP-NM-1CFE"]},{"name":"VLAN 40","model":"Laptop-PT","kind":"laptop","x":857.5,"y":1727,"modules":["PT-LAPTOP-NM-1CFE"]}],"links":[["RT1B","Serial0/3/0","RT3B","Serial0/3/0","Serial"],["RT2B","Serial0/3/0","RT4B","Serial0/3/0","Serial"],["RT1B","FastEthernet0/0","Switch8","FastEthernet0/1","StraightThrough"],["RT1B","FastEthernet0/1","Switch8","FastEthernet0/2","StraightThrough"],["RT2B","FastEthernet0/0","Switch8","FastEthernet0/3","StraightThrough"],["RT2B","FastEthernet0/1","Switch8","FastEthernet0/4","StraightThrough"],["RT3B","FastEthernet0/0","Switch9","FastEthernet0/1","StraightThrough"],["RT3B","FastEthernet0/1","Switch9","FastEthernet0/2","StraightThrough"],["RT4B","FastEthernet0/0","Switch9","FastEthernet0/3","StraightThrough"],["RT4B","FastEthernet0/1","Switch9","FastEthernet0/4","StraightThrough"],["VLAN 20","FastEthernet0","Switch8","FastEthernet0/5","StraightThrough"],["VLAN 10","FastEthernet0","Switch8","FastEthernet0/6","StraightThrough"],["VLAN 30","FastEthernet0","Switch9","FastEthernet0/5","StraightThrough"],["VLAN 40","FastEthernet0","Switch9","FastEthernet0/6","StraightThrough"]],"notes":[{"x":158,"y":1546,"text":"Cenario 3: Cada router possui 2 interfaces de LAN, uma em cada vlan\nUm grupo de HSRP em cada VLAN - o grupo deve usar como ID o VLAN TAG\nCaso qualquer interface do router caia, derruba todas as instancias do HSRP para que o outro router assuma tudo;\nDeve ser usado OSPF tanto na WAN quanto na LAN"},{"x":245,"y":1634,"text":"VLAN 10"},{"x":647,"y":1636,"text":"VLAN 30"},{"x":263,"y":1674,"text":"VLAN 20"},{"x":613,"y":1675,"text":"VLAN 40"},{"x":613,"y":1692,"text":"VLAN 30"},{"x":279,"y":1693,"text":"VLAN 10"},{"x":248,"y":1734,"text":"VLAN 20"},{"x":637,"y":1735,"text":"VLAN 40"}]},"c4":{"devices":[{"name":"RT1C","model":"2811","kind":"router","x":310.5,"y":1987,"modules":["WIC-2T"]},{"name":"RT4C","model":"2811","kind":"router","x":584.5,"y":2076,"modules":["WIC-2T"]},{"name":"RT3C","model":"2811","kind":"router","x":586.5,"y":1981,"modules":["WIC-2T"]},{"name":"RT2C","model":"2811","kind":"router","x":306.5,"y":2074,"modules":["WIC-2T"]},{"name":"Switch10","model":"2950T-24","kind":"switch","x":202,"y":2033,"modules":[]},{"name":"Switch11","model":"2950T-24","kind":"switch","x":709,"y":2032,"modules":[]},{"name":"PC4","model":"PC-PT","kind":"pc","x":102.5,"y":1960,"modules":[]},{"name":"PC5","model":"PC-PT","kind":"pc","x":824.5,"y":1959,"modules":[]},{"name":"PC6","model":"PC-PT","kind":"pc","x":98.5,"y":2103,"modules":[]},{"name":"PC7","model":"PC-PT","kind":"pc","x":827.5,"y":2105,"modules":[]}],"links":[["RT1C","Serial0/3/0","RT3C","Serial0/3/0","Serial"],["RT2C","Serial0/3/0","RT4C","Serial0/3/0","Serial"],["RT1C","FastEthernet0/0","Switch10","FastEthernet0/1","StraightThrough"],["RT2C","FastEthernet0/0","Switch10","FastEthernet0/2","StraightThrough"],["RT3C","FastEthernet0/0","Switch11","FastEthernet0/1","StraightThrough"],["RT4C","FastEthernet0/0","Switch11","FastEthernet0/2","StraightThrough"],["PC6","FastEthernet0","Switch10","FastEthernet0/3","StraightThrough"],["PC4","FastEthernet0","Switch10","FastEthernet0/4","StraightThrough"],["Switch11","FastEthernet0/3","PC5","FastEthernet0","StraightThrough"],["Switch11","FastEthernet0/4","PC7","FastEthernet0","StraightThrough"]],"notes":[{"x":143,"y":1876,"text":"Cenario 4: Routers com interfaces de LAN em trunk de vlan, com 2 VLANs;\nHSRP nas interfaces VLAN dos routers;\nLogicamente o cenário eh exatamente igual ao cenario 3;"},{"x":623,"y":1977,"text":"Trunk 30, 40"},{"x":228,"y":1985,"text":"Trunk 10,20"},{"x":222,"y":2065,"text":"Trunk 10,20"},{"x":626,"y":2065,"text":"Trunk 30, 40"}]},"c5":{"devices":[{"name":"Router9","model":"2811","kind":"router","x":383.5,"y":2309,"modules":[]},{"name":"Router10","model":"2811","kind":"router","x":373.5,"y":2427,"modules":[]},{"name":"Router11","model":"2811","kind":"router","x":635.5,"y":2306,"modules":[]},{"name":"Router12","model":"2811","kind":"router","x":632.5,"y":2427,"modules":[]},{"name":"Switch12","model":"2950T-24","kind":"switch","x":507,"y":2375,"modules":[]},{"name":"Switch13","model":"2950T-24","kind":"switch","x":769,"y":2380,"modules":[]},{"name":"Switch14","model":"2950T-24","kind":"switch","x":243,"y":2363,"modules":[]},{"name":"10.0.0.5/24 - GW: 10.0.0.1","model":"PC-PT","kind":"pc","x":116.5,"y":2330,"modules":[]},{"name":"PC9","model":"PC-PT","kind":"pc","x":887.5,"y":2330,"modules":[]},{"name":"PC10","model":"PC-PT","kind":"pc","x":894.5,"y":2438,"modules":[]},{"name":"10.0.0.6/24 - GW: 10.0.0.2","model":"PC-PT","kind":"pc","x":113.5,"y":2425,"modules":[]}],"links":[["Switch14","FastEthernet0/1","Router9","FastEthernet0/0","StraightThrough"],["Switch14","FastEthernet0/2","Router10","FastEthernet0/0","StraightThrough"],["Router9","FastEthernet0/1","Switch12","FastEthernet0/1","StraightThrough"],["Router10","FastEthernet0/1","Switch12","FastEthernet0/2","StraightThrough"],["Router11","FastEthernet0/0","Switch13","FastEthernet0/1","StraightThrough"],["Router12","FastEthernet0/0","Switch13","FastEthernet0/2","StraightThrough"],["Router11","FastEthernet0/1","Switch12","FastEthernet0/3","StraightThrough"],["Router12","FastEthernet0/1","Switch12","FastEthernet0/4","StraightThrough"],["10.0.0.6/24 - GW: 10.0.0.2","FastEthernet0","Switch14","FastEthernet0/3","StraightThrough"],["10.0.0.5/24 - GW: 10.0.0.1","FastEthernet0","Switch14","FastEthernet0/4","StraightThrough"],["Switch13","FastEthernet0/3","PC9","FastEthernet0","StraightThrough"],["Switch13","FastEthernet0/4","PC10","FastEthernet0","StraightThrough"]],"notes":[{"x":81,"y":2241,"text":"Cenario 5: Similar ao cenário 2 porem com 2 grupos de HSRP em cada LAN, com prioridades definidas de forma que cada router seja o primario para 1 dos grupos, para ter balanceamento de carga com HSRP"},{"x":650,"y":2277,"text":"Active 50"},{"x":327,"y":2281,"text":"Active 10"},{"x":337,"y":2343,"text":"GRP 10\nVIP .1"},{"x":649,"y":2343,"text":"GRP 50\nVIP .1\n\nGRP 60\nVIP .2"},{"x":581,"y":2362,"text":"GRP 40"},{"x":397,"y":2364,"text":"GRP 30"},{"x":338,"y":2370,"text":"GRP 20\nVIP .2"},{"x":648,"y":2455,"text":"Active 60"},{"x":330,"y":2456,"text":"Active 20"}]}},"gabLog":[["Mon Nov 23 10:23:19 2026","RT1","Router>","ena","enable"],["Mon Nov 23 10:23:20 2026","RT1","Router#","conf t","configure terminal"],["Mon Nov 23 10:23:38 2026","RT1","Router(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 10:23:58 2026","RT1","Router(config-if)#","ip add 10.0.1.253 255.255.255.0","ip address 10.0.1.253 255.255.255.0"],["Mon Nov 23 10:24:01 2026","RT1","Router(config-if)#","n shut","no shutdown"],["Mon Nov 23 10:24:08 2026","RT1","Router(config-if)#","int s0/3/0","interface Serial0/3/0"],["Mon Nov 23 10:24:21 2026","RT1","Router(config-if)#","ip add 192.168.1.1 255.255.255.252","ip address 192.168.1.1 255.255.255.252"],["Mon Nov 23 10:24:22 2026","RT1","Router(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:24:29 2026","RT1","Router(config-if)#","exit","exit"],["Mon Nov 23 10:24:32 2026","RT1","Router(config)#","exit","exit"],["Mon Nov 23 10:24:33 2026","RT1","Router#","wr","write"],["Mon Nov 23 10:24:40 2026","RT2","Router>","ena","enable"],["Mon Nov 23 10:24:46 2026","RT1","Router#","conf t","configure terminal"],["Mon Nov 23 10:24:49 2026","RT1","Router(config)#","hostname RT1","hostname RT1"],["Mon Nov 23 10:24:51 2026","RT1","RT1(config)#","exit","exit"],["Mon Nov 23 10:24:53 2026","RT1","RT1#","wr","write"],["Mon Nov 23 10:24:58 2026","RT2","Router#","conf t","configure terminal"],["Mon Nov 23 10:25:01 2026","RT2","Router(config)#","hostname RT2","hostname RT2"],["Mon Nov 23 10:25:14 2026","RT2","RT2(config)#","int f0/0","interface FastEthernet0/0"],["Mon Nov 23 10:25:22 2026","RT2","RT2(config-if)#","ip add 10.0.1.254 255.255.255.0","ip address 10.0.1.254 255.255.255.0"],["Mon Nov 23 10:25:24 2026","RT2","RT2(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:25:27 2026","RT2","RT2(config-if)#","int s0/3/0","interface Serial0/3/0"],["Mon Nov 23 10:25:36 2026","RT2","RT2(config-if)#","ip add 192.168.1.5 255.255.255.252","ip address 192.168.1.5 255.255.255.252"],["Mon Nov 23 10:25:39 2026","RT2","RT2(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:25:40 2026","RT2","RT2(config-if)#","exit","exit"],["Mon Nov 23 10:25:43 2026","RT2","RT2(config)#","exit","exit"],["Mon Nov 23 10:25:44 2026","RT2","RT2#","wr","write"],["Mon Nov 23 10:25:56 2026","RT3","Router>","ena","enable"],["Mon Nov 23 10:25:57 2026","RT3","Router#","conf t","configure terminal"],["Mon Nov 23 10:26:03 2026","RT3","Router(config)#","hostname RT3","hostname RT3"],["Mon Nov 23 10:26:14 2026","RT3","RT3(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 10:26:23 2026","RT3","RT3(config-if)#","ip add 10.0.2.253 255.255.255.0","ip address 10.0.2.253 255.255.255.0"],["Mon Nov 23 10:26:24 2026","RT3","RT3(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:26:31 2026","RT3","RT3(config-if)#","int s0/3/0","interface Serial0/3/0"],["Mon Nov 23 10:26:41 2026","RT3","RT3(config-if)#","ip add 192.168.1.2 255.255.255.252","ip address 192.168.1.2 255.255.255.252"],["Mon Nov 23 10:26:42 2026","RT3","RT3(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:26:46 2026","RT3","RT3(config-if)#","exit","exit"],["Mon Nov 23 10:26:50 2026","RT3","RT3(config)#","exit","exit"],["Mon Nov 23 10:26:51 2026","RT3","RT3#","rt","rt"],["Mon Nov 23 10:27:09 2026","RT1","RT1#","ping 192.168.1.2","ping 192.168.1.2"],["Mon Nov 23 10:27:30 2026","RT4","Router>","ena","enable"],["Mon Nov 23 10:27:36 2026","RT4","Router#","conf t","configure terminal"],["Mon Nov 23 10:27:41 2026","RT4","Router(config)#","hostname RT4","hostname RT4"],["Mon Nov 23 10:27:46 2026","RT4","RT4(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 10:27:52 2026","RT4","RT4(config-if)#","ip add 10.0.2.254","ip address 10.0.2.254"],["Mon Nov 23 10:27:58 2026","RT3","RT3#","wr","write"],["Mon Nov 23 10:28:06 2026","RT4","RT4(config-if)#","ip add 10.0.2.254 255.255.255.0","ip address 10.0.2.254 255.255.255.0"],["Mon Nov 23 10:28:08 2026","RT4","RT4(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:28:16 2026","RT4","RT4(config-if)#","int s0/3/0 ","interface Serial0/3/0"],["Mon Nov 23 10:28:26 2026","RT4","RT4(config-if)#","ip add 192.168.1.6 255.255.255.252","ip address 192.168.1.6 255.255.255.252"],["Mon Nov 23 10:28:28 2026","RT4","RT4(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:28:29 2026","RT4","RT4(config-if)#","exit","exit"],["Mon Nov 23 10:28:31 2026","RT4","RT4(config)#","exit","exit"],["Mon Nov 23 10:28:33 2026","RT4","RT4#","wr","write"],["Mon Nov 23 10:28:39 2026","RT4","RT4#","ping 192.168.1.5","ping 192.168.1.5"],["Mon Nov 23 10:28:56 2026","RT3","RT3#","ping 10.0.2.4","ping 10.0.2.4"],["Mon Nov 23 10:29:45 2026","RT1","RT1#","conf t","configure terminal"],["Mon Nov 23 10:30:02 2026","RT1","RT1(config)#","ip route 10.0.2.0 255.255.255.0 192.168.1.2","ip route 10.0.2.0 255.255.255.0 192.168.1.2"],["Mon Nov 23 10:30:10 2026","RT1","RT1(config)#","exit","exit"],["Mon Nov 23 10:30:11 2026","RT1","RT1#","wr","write"],["Mon Nov 23 10:30:24 2026","RT3","RT3#","conf t","configure terminal"],["Mon Nov 23 10:30:33 2026","RT3","RT3(config)#","ip route 10.0.1.0 255.255.255.0 192.168.1.1","ip route 10.0.1.0 255.255.255.0 192.168.1.1"],["Mon Nov 23 10:30:35 2026","RT3","RT3(config)#","exit","exit"],["Mon Nov 23 10:30:36 2026","RT3","RT3#","wr","write"],["Mon Nov 23 10:30:55 2026","RT2","RT2#","conf t","configure terminal"],["Mon Nov 23 10:31:03 2026","RT2","RT2(config)#","ip route 10.0.2.0 255.255.255.0 192.168.1.6","ip route 10.0.2.0 255.255.255.0 192.168.1.6"],["Mon Nov 23 10:31:04 2026","RT2","RT2(config)#","exit","exit"],["Mon Nov 23 10:31:05 2026","RT2","RT2#","exit","exit"],["Mon Nov 23 10:31:07 2026","RT2","RT2>","ena","enable"],["Mon Nov 23 10:31:08 2026","RT2","RT2#","wr","write"],["Mon Nov 23 10:31:13 2026","RT4","RT4#","conf t","configure terminal"],["Mon Nov 23 10:31:28 2026","RT4","RT4(config)#","ip route 10.0.1.0 255.255.255.0 192.168.1.5","ip route 10.0.1.0 255.255.255.0 192.168.1.5"],["Mon Nov 23 10:31:31 2026","RT4","RT4(config)#","exit","exit"],["Mon Nov 23 10:31:33 2026","RT4","RT4#","wr","write"],["Mon Nov 23 10:32:34 2026","RT1","RT1#","conf t","configure terminal"],["Mon Nov 23 10:32:38 2026","RT1","RT1(config)#","int f0/0","interface FastEthernet0/0"],["Mon Nov 23 10:32:43 2026","RT1","RT1(config-if)#","?",""],["Mon Nov 23 10:34:56 2026","RT1","RT1(config-if)#","standby ?",""],["Mon Nov 23 10:36:58 2026","RT1","RT1(config-if)#","standby 10 ?",""],["Mon Nov 23 10:37:22 2026","RT1","RT1(config-if)#","standby 10 timers 1 3","standby 10 timers 1 3"],["Mon Nov 23 10:37:25 2026","RT1","RT1(config-if)#","standby 10 ?",""],["Mon Nov 23 10:37:34 2026","RT1","RT1(config-if)#","standby 10 preempt ","standby 10 preempt"],["Mon Nov 23 10:37:49 2026","RT1","RT1(config-if)#","standby 10 prio 110 ","standby 10 priority 110"],["Mon Nov 23 10:38:45 2026","RT1","RT1(config-if)#","standby 10 ip 10.0.1.1","standby 10 ip 10.0.1.1"],["Mon Nov 23 10:39:59 2026","RT1","RT1(config-if)#","exit","exit"],["Mon Nov 23 10:40:01 2026","RT1","RT1(config)#","et",""],["Mon Nov 23 10:40:02 2026","RT1","RT1(config)#","exit","exit"],["Mon Nov 23 10:40:03 2026","RT1","RT1#","wr","write"],["Mon Nov 23 10:40:55 2026","RT3","RT3>","conf","conf"],["Mon Nov 23 10:41:04 2026","RT4","RT4#","conf t","configure terminal"],["Mon Nov 23 10:41:17 2026","RT4","RT4(config)#","int f0/0","interface FastEthernet0/0"],["Mon Nov 23 10:41:53 2026","RT4","RT4(config-if)#","standby 10 preempt ","standby 10 preempt"],["Mon Nov 23 10:41:59 2026","RT4","RT4(config-if)#","standby 10 timers 1 3","standby 10 timers 1 3"],["Mon Nov 23 10:42:16 2026","RT4","RT4(config-if)#","standby 10 prio 105","standby 10 priority 105"],["Mon Nov 23 10:42:47 2026","RT4","RT4(config-if)#","standby 10 ip 10.0.2.1","standby 10 ip 10.0.2.1"],["Mon Nov 23 10:42:54 2026","RT4","RT4(config-if)#","exit","exit"],["Mon Nov 23 10:42:58 2026","RT4","RT4(config)#","exit","exit"],["Mon Nov 23 10:43:16 2026","RT4","RT4#","sh ip ?",""],["Mon Nov 23 10:43:28 2026","RT4","RT4#","sh standby ?",""],["Mon Nov 23 10:43:30 2026","RT4","RT4#","sh standby ","show standby"],["Mon Nov 23 10:44:05 2026","RT4","RT4#","sh int f0/0","show interfaces FastEthernet0/0"],["Mon Nov 23 10:44:51 2026","RT4","RT4#","sh standby ","show standby"],["Mon Nov 23 10:45:55 2026","RT4","RT4#","exit","exit"],["Mon Nov 23 10:45:57 2026","RT4","RT4>","ena","enable"],["Mon Nov 23 10:46:01 2026","RT4","RT4#","sh standby ","show standby"],["Mon Nov 23 10:46:03 2026","RT4","RT4#","sh standby ?",""],["Mon Nov 23 10:46:06 2026","RT4","RT4#","sh standby brief ","show standby brief"],["Mon Nov 23 10:46:16 2026","RT4","RT4#","sh standby brief ","show standby brief"],["Mon Nov 23 10:46:25 2026","RT3","RT3>","ena","enable"],["Mon Nov 23 10:46:28 2026","RT3","RT3#","int f0/0","int"],["Mon Nov 23 10:46:31 2026","RT3","RT3#","conf t","configure terminal"],["Mon Nov 23 10:46:33 2026","RT3","RT3(config)#","int f0/0","interface FastEthernet0/0"],["Mon Nov 23 10:47:08 2026","RT3","RT3(config-if)#","standby 10 preempt ","standby 10 preempt"],["Mon Nov 23 10:47:15 2026","RT3","RT3(config-if)#","standby 10 timers 1 3","standby 10 timers 1 3"],["Mon Nov 23 10:47:25 2026","RT3","RT3(config-if)#","standby 10 prio 110 ","standby 10 priority 110"],["Mon Nov 23 10:48:44 2026","RT3","RT3(config-if)#","standby 10 ip 10.0.2.1","standby 10 ip 10.0.2.1"],["Mon Nov 23 10:49:06 2026","RT4","RT4#","sh standby brief ","show standby brief"],["Mon Nov 23 10:50:00 2026","RT3","RT3(config-if)#","exit","exit"],["Mon Nov 23 10:50:02 2026","RT3","RT3(config)#","exit","exit"],["Mon Nov 23 10:50:03 2026","RT3","RT3#","wr","write"],["Mon Nov 23 10:50:07 2026","RT3","RT3#","sh standby brief ","show standby brief"],["Mon Nov 23 10:50:54 2026","RT3","RT3#","wr","write"],["Mon Nov 23 10:51:15 2026","RT3","RT3#","reload","reload"],["Mon Nov 23 10:51:41 2026","RT3","RT3>","ena","enable"],["Mon Nov 23 10:51:46 2026","RT3","RT3#","sh standby brief ","show standby brief"],["Mon Nov 23 10:51:58 2026","RT4","RT4#","sh standby brief ","show standby brief"],["Mon Nov 23 10:52:37 2026","RT3","RT3#","ena","enable"],["Mon Nov 23 10:52:41 2026","RT3","RT3#","int fa0/0","int"],["Mon Nov 23 10:52:43 2026","RT3","RT3#","conf t","configure terminal"],["Mon Nov 23 10:52:45 2026","RT3","RT3(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 10:52:57 2026","RT3","RT3(config-if)#","sh run","shutdown"],["Mon Nov 23 10:53:03 2026","RT3","RT3(config-if)#","do sh run","do sh run"],["Mon Nov 23 10:53:19 2026","RT3","RT3(config-if)#","no standby 10 preemt","no standby 10"],["Mon Nov 23 10:53:23 2026","RT3","RT3(config-if)#","no standby 10 preempt","no standby 10 preempt"],["Mon Nov 23 10:53:25 2026","RT3","RT3(config-if)#","exit","exit"],["Mon Nov 23 10:53:27 2026","RT3","RT3(config)#","exit","exit"],["Mon Nov 23 10:53:28 2026","RT3","RT3#","wr","write"],["Mon Nov 23 10:53:42 2026","RT4","RT4#","conf t","configure terminal"],["Mon Nov 23 10:53:44 2026","RT4","RT4(config)#","int f0/0","interface FastEthernet0/0"],["Mon Nov 23 10:53:52 2026","RT4","RT4(config-if)#","no standby 10 preempt","no standby 10 preempt"],["Mon Nov 23 10:53:53 2026","RT4","RT4(config-if)#","exit","exit"],["Mon Nov 23 10:53:54 2026","RT4","RT4(config)#","exit","exit"],["Mon Nov 23 10:53:56 2026","RT4","RT4#","wr","write"],["Mon Nov 23 10:54:07 2026","RT4","RT4#","sh standby brief ","show standby brief"],["Mon Nov 23 10:54:18 2026","RT3","RT3#","sh standby br","show standby brief"],["Mon Nov 23 10:54:32 2026","RT3","RT3#","wr","write"],["Mon Nov 23 10:54:34 2026","RT3","RT3#","reload","reload"],["Mon Nov 23 10:54:38 2026","RT4","RT4#","sh standby brief ","show standby brief"],["Mon Nov 23 10:58:33 2026","RT3","RT3>","ena","enable"],["Mon Nov 23 10:58:39 2026","RT3","RT3#","sh standby brief ","show standby brief"],["Mon Nov 23 10:58:51 2026","RT3","RT3#","ena","enable"],["Mon Nov 23 10:58:53 2026","RT3","RT3#","conf t","configure terminal"],["Mon Nov 23 10:58:56 2026","RT3","RT3(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 10:58:57 2026","RT3","RT3(config-if)#","shut","shutdown"],["Mon Nov 23 10:59:15 2026","RT3","RT3(config-if)#","no shut","no shutdown"],["Mon Nov 23 10:59:57 2026","RT2","RT2>","ena","enable"],["Mon Nov 23 10:59:59 2026","RT2","RT2#","conf t","configure terminal"],["Mon Nov 23 11:00:01 2026","RT2","RT2(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 11:00:06 2026","RT2","RT2(config-if)#","standby 10 timers 1 3","standby 10 timers 1 3"],["Mon Nov 23 11:00:12 2026","RT2","RT2(config-if)#","standby 10 prio 105","standby 10 priority 105"],["Mon Nov 23 11:00:25 2026","RT2","RT2(config-if)#","standby 10 preempt ","standby 10 preempt"],["Mon Nov 23 11:00:32 2026","RT2","RT2(config-if)#","standby 10 ip 10.0.1.1","standby 10 ip 10.0.1.1"],["Mon Nov 23 11:00:34 2026","RT2","RT2(config-if)#","exit","exit"],["Mon Nov 23 11:00:35 2026","RT2","RT2(config)#","exit","exit"],["Mon Nov 23 11:00:36 2026","RT2","RT2#","wr","write"],["Mon Nov 23 11:00:45 2026","RT2","RT2#","s",""],["Mon Nov 23 11:00:50 2026","RT2","RT2#","sh standby brief ","show standby brief"],["Mon Nov 23 11:08:55 2026","RT3","RT3(config-if)#","exit","exit"],["Mon Nov 23 11:08:56 2026","RT3","RT3(config)#","exit","exit"],["Mon Nov 23 11:09:01 2026","RT3","RT3#","sh standby bri","show standby brief"],["Mon Nov 23 11:09:11 2026","RT3","RT3#","ping 10.0.1.1","ping 10.0.1.1"],["Mon Nov 23 11:09:29 2026","RT3","RT3#","sh ip route 10.0.1.0","show ip route 10.0.1.0"],["Mon Nov 23 11:09:34 2026","RT3","RT3#","sh ip route 10.0.1.0/24","show ip route 10.0.1.0/24"],["Mon Nov 23 11:09:37 2026","RT3","RT3#","sh ip route 10.0.1.1","show ip route 10.0.1.1"],["Mon Nov 23 11:09:48 2026","RT3","RT3#","sh ip route 10.0.1.1","show ip route 10.0.1.1"],["Mon Nov 23 11:09:51 2026","RT3","RT3#","sh run","show running-config"],["Mon Nov 23 11:10:00 2026","RT3","RT3#","sh ip route","show ip route"],["Mon Nov 23 11:11:15 2026","RT2","RT2#","conf t","configure terminal"],["Mon Nov 23 11:11:21 2026","RT2","RT2(config)#","do sh ip route","do sh ip route"],["Mon Nov 23 11:11:24 2026","RT2","RT2(config)#","do sh run","do sh run"],["Mon Nov 23 11:11:34 2026","RT2","RT2(config)#","no ip route 10.0.2.0 255.255.255.0 192.168.1.6 ","no ip route 10.0.2.0 255.255.255.0 192.168.1.6"],["Mon Nov 23 11:11:41 2026","RT2","RT2(config)#","router ospf 1","router ospf 1"],["Mon Nov 23 11:12:01 2026","RT2","RT2(config-router)#","network  10.0.1.0 255.255.255.0 area 0","network 10.0.1.0 255.255.255.0 area 0"],["Mon Nov 23 11:12:12 2026","RT2","RT2(config-router)#","network 192.168.1.4 255.255.255.252 area 0","network 192.168.1.4 255.255.255.252 area 0"],["Mon Nov 23 11:12:41 2026","RT2","RT2(config-router)#","exit","exit"],["Mon Nov 23 11:12:42 2026","RT2","RT2(config)#","exit","exit"],["Mon Nov 23 11:12:44 2026","RT2","RT2#","wr","write"],["Mon Nov 23 11:12:51 2026","RT1","RT1>","ena","enable"],["Mon Nov 23 11:12:52 2026","RT1","RT1#","conf t","configure terminal"],["Mon Nov 23 11:12:56 2026","RT1","RT1(config)#","do sh run","do sh run"],["Mon Nov 23 11:13:07 2026","RT1","RT1(config)#","no ip route 10.0.2.0 255.255.255.0 192.168.1.2 ","no ip route 10.0.2.0 255.255.255.0 192.168.1.2"],["Mon Nov 23 11:13:10 2026","RT1","RT1(config)#","router ospf 1","router ospf 1"],["Mon Nov 23 11:13:18 2026","RT1","RT1(config-router)#","network 10.0.1.0 255.255.255.0 area 0","network 10.0.1.0 255.255.255.0 area 0"],["Mon Nov 23 11:13:25 2026","RT1","RT1(config-router)#","network 192.168.1.0 255.255.255.252 area 0","network 192.168.1.0 255.255.255.252 area 0"],["Mon Nov 23 11:13:26 2026","RT1","RT1(config-router)#","exit","exit"],["Mon Nov 23 11:13:27 2026","RT1","RT1(config)#","exit","exit"],["Mon Nov 23 11:13:28 2026","RT1","RT1#","wr","write"],["Mon Nov 23 11:13:48 2026","RT1","RT1#","sh ip route","show ip route"],["Mon Nov 23 11:14:07 2026","RT3","RT3#","sh run","show running-config"],["Mon Nov 23 11:14:14 2026","RT3","RT3#","conf t","configure terminal"],["Mon Nov 23 11:14:16 2026","RT3","RT3(config)#","no ip route 10.0.1.0 255.255.255.0 192.168.1.1 ","no ip route 10.0.1.0 255.255.255.0 192.168.1.1"],["Mon Nov 23 11:14:21 2026","RT3","RT3(config)#","router ospf 1","router ospf 1"],["Mon Nov 23 11:14:29 2026","RT3","RT3(config-router)#","network 10.0.2.0 255.255.255.0 area 0","network 10.0.2.0 255.255.255.0 area 0"],["Mon Nov 23 11:14:38 2026","RT3","RT3(config-router)#","network 192.168.1.0 255.255.255.252 area 0","network 192.168.1.0 255.255.255.252 area 0"],["Mon Nov 23 11:14:40 2026","RT3","RT3(config-router)#","exit","exit"],["Mon Nov 23 11:14:41 2026","RT3","RT3(config)#","exit","exit"],["Mon Nov 23 11:14:42 2026","RT3","RT3#","wr","write"],["Mon Nov 23 11:14:55 2026","RT3","RT3#","sh ip route","show ip route"],["Mon Nov 23 11:15:17 2026","RT3","RT3#","wr","write"],["Mon Nov 23 11:15:22 2026","RT4","RT4>","ena","enable"],["Mon Nov 23 11:15:26 2026","RT4","RT4#","sh run","show running-config"],["Mon Nov 23 11:15:34 2026","RT4","RT4#","conf t","configure terminal"],["Mon Nov 23 11:15:37 2026","RT4","RT4(config)#","no ip route 10.0.1.0 255.255.255.0 192.168.1.5 ","no ip route 10.0.1.0 255.255.255.0 192.168.1.5"],["Mon Nov 23 11:15:41 2026","RT4","RT4(config)#","router ospf 1","router ospf 1"],["Mon Nov 23 11:15:48 2026","RT4","RT4(config-router)#","network 10.0.2.0 255.255.255.0 area 0","network 10.0.2.0 255.255.255.0 area 0"],["Mon Nov 23 11:16:02 2026","RT4","RT4(config-router)#","network 192.168.","network"],["Mon Nov 23 11:16:13 2026","RT4","RT4(config-router)#","network 192.168.1.4 255.255.255.252 area 0-","network 192.168.1.4 255.255.255.252 area"],["Mon Nov 23 11:16:15 2026","RT4","RT4(config-router)#","network 192.168.1.4 255.255.255.252 area 0","network 192.168.1.4 255.255.255.252 area 0"],["Mon Nov 23 11:16:17 2026","RT4","RT4(config-router)#","exit","exit"],["Mon Nov 23 11:16:20 2026","RT4","RT4(config)#","exit","exit"],["Mon Nov 23 11:16:21 2026","RT4","RT4#","wr","write"],["Mon Nov 23 11:16:40 2026","RT4","RT4#","sh ip ospf neighbor ","show ip ospf neighbor"],["Mon Nov 23 11:16:51 2026","RT4","RT4#","sh ip route","show ip route"],["Mon Nov 23 11:17:28 2026","RT4","RT4#","wr","write"],["Mon Nov 23 11:17:53 2026","RT3","RT3#","sh ip route","show ip route"],["Mon Nov 23 11:18:03 2026","RT3","RT3#","sh ip ospf database ","show ip ospf database"],["Mon Nov 23 11:18:09 2026","RT3","RT3#","sh ip ospf ?",""],["Mon Nov 23 11:18:17 2026","RT3","RT3#","sh ip ospf database ?",""],["Mon Nov 23 11:18:25 2026","RT3","RT3#","sh ip ospf database network ?",""],["Mon Nov 23 11:18:26 2026","RT3","RT3#","sh ip ospf database network ","show ip ospf database network"],["Mon Nov 23 11:18:50 2026","RT3","RT3#","sh ip route","show ip route"],["Mon Nov 23 11:19:20 2026","10.0.1.4","C:\\>","traceroute 10.0.2.4",""],["Mon Nov 23 11:22:27 2026","RT2","RT2#","conf t","configure terminal"],["Mon Nov 23 11:22:30 2026","RT2","RT2(config)#","int fa0/0","interface FastEthernet0/0"],["Mon Nov 23 11:22:34 2026","RT2","RT2(config-if)#","standby 10 ?",""]],"gabRunning":{"Switch0":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface FastEthernet0/1","interface FastEthernet0/2","interface FastEthernet0/3","interface FastEthernet0/4","interface FastEthernet0/5","interface FastEthernet0/6","interface FastEthernet0/7","interface FastEthernet0/8","interface FastEthernet0/9","interface FastEthernet0/10","interface FastEthernet0/11","interface FastEthernet0/12","interface FastEthernet0/13","interface FastEthernet0/14","interface FastEthernet0/15","interface FastEthernet0/16","interface FastEthernet0/17","interface FastEthernet0/18","interface FastEthernet0/19","interface FastEthernet0/20","interface FastEthernet0/21","interface FastEthernet0/22","interface FastEthernet0/23","interface FastEthernet0/24","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"Switch1":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface FastEthernet0/1","interface FastEthernet0/2","interface FastEthernet0/3","interface FastEthernet0/4","interface FastEthernet0/5","interface FastEthernet0/6","interface FastEthernet0/7","interface FastEthernet0/8","interface FastEthernet0/9","interface FastEthernet0/10","interface FastEthernet0/11","interface FastEthernet0/12","interface FastEthernet0/13","interface FastEthernet0/14","interface FastEthernet0/15","interface FastEthernet0/16","interface FastEthernet0/17","interface FastEthernet0/18","interface FastEthernet0/19","interface FastEthernet0/20","interface FastEthernet0/21","interface FastEthernet0/22","interface FastEthernet0/23","interface FastEthernet0/24","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"RT1":["version 15.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname RT1","no ip cef","no ipv6 cef","license udi pid CISCO2811/K9 sn FTX101758JF-","spanning-tree mode pvst","interface FastEthernet0/0"," ip address 10.0.1.253 255.255.255.0"," duplex auto"," speed auto"," standby 10 ip 10.0.1.1"," standby 10 priority 110"," standby 10 preempt"," standby 10 timers 1 3","interface FastEthernet0/1"," no ip address"," duplex auto"," speed auto"," shutdown","interface Serial0/3/0"," ip address 192.168.1.1 255.255.255.252"," clock rate 2000000","interface Serial0/3/1"," no ip address"," clock rate 2000000"," shutdown","interface Vlan1"," no ip address"," shutdown","router ospf 1"," log-adjacency-changes"," network 10.0.1.0 0.0.0.255 area 0"," network 192.168.1.0 0.0.0.3 area 0","ip classless","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"RT2":["version 15.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname RT2","no ip cef","no ipv6 cef","license udi pid CISCO2811/K9 sn FTX1017UKE1-","spanning-tree mode pvst","interface FastEthernet0/0"," ip address 10.0.1.254 255.255.255.0"," duplex auto"," speed auto"," standby 10 ip 10.0.1.1"," standby 10 preempt"," standby 10 timers 1 3","interface FastEthernet0/1"," no ip address"," duplex auto"," speed auto"," shutdown","interface Serial0/3/0"," ip address 192.168.1.5 255.255.255.252"," clock rate 2000000","interface Serial0/3/1"," no ip address"," clock rate 2000000"," shutdown","interface Vlan1"," no ip address"," shutdown","router ospf 1"," log-adjacency-changes"," network 10.0.1.0 0.0.0.255 area 0"," network 192.168.1.4 0.0.0.3 area 0","ip classless","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"RT4":["version 15.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname RT4","no ip cef","no ipv6 cef","license udi pid CISCO2811/K9 sn FTX101739P6-","spanning-tree mode pvst","interface FastEthernet0/0"," ip address 10.0.2.254 255.255.255.0"," duplex auto"," speed auto"," standby 10 ip 10.0.2.1"," standby 10 priority 105"," standby 10 timers 1 3","interface FastEthernet0/1"," no ip address"," duplex auto"," speed auto"," shutdown","interface Serial0/3/0"," ip address 192.168.1.6 255.255.255.252","interface Serial0/3/1"," no ip address"," clock rate 2000000"," shutdown","interface Vlan1"," no ip address"," shutdown","router ospf 1"," log-adjacency-changes"," network 10.0.2.0 0.0.0.255 area 0"," network 192.168.1.4 0.0.0.3 area 0","ip classless","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"RT3":["version 15.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname RT3","no ip cef","no ipv6 cef","license udi pid CISCO2811/K9 sn FTX1017I4T9-","spanning-tree mode pvst","interface FastEthernet0/0"," ip address 10.0.2.253 255.255.255.0"," duplex auto"," speed auto"," standby 10 ip 10.0.2.1"," standby 10 priority 110"," standby 10 timers 1 3","interface FastEthernet0/1"," no ip address"," duplex auto"," speed auto"," shutdown","interface Serial0/3/0"," ip address 192.168.1.2 255.255.255.252","interface Serial0/3/1"," no ip address"," clock rate 2000000"," shutdown","interface Vlan1"," no ip address"," shutdown","router ospf 1"," log-adjacency-changes"," network 10.0.2.0 0.0.0.255 area 0"," network 192.168.1.0 0.0.0.3 area 0","ip classless","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"]}}; })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<script>
+/* GERADO por tools/gen_p1prova.js a partir de ProvaPratica1.pkt e "ProvaPratica1 - Gabarito.pkt" — não editar à mão */
+(function (root) { root.P1Topo = {"files":{"prova":"ProvaPratica1.pkt","gab":"ProvaPratica1 - Gabarito.pkt"},"version":{"prova":"8.2.2.0400","gab":"8.2.2.0400"},"scen":{"devices":[{"name":"Switch0","model":"2950T-24","kind":"switch","x":504,"y":302,"modules":[]},{"name":"Switch1","model":"2950T-24","kind":"switch","x":511,"y":180,"modules":[]},{"name":"Switch2","model":"2950T-24","kind":"switch","x":630,"y":247,"modules":[]},{"name":"Router0","model":"2621XM","kind":"router","x":750.5,"y":247,"modules":[]},{"name":"Switch4","model":"2950T-24","kind":"switch","x":368,"y":304,"modules":[]},{"name":"Switch5","model":"2950T-24","kind":"switch","x":391,"y":170,"modules":[]},{"name":"Router1","model":"2621XM","kind":"router","x":895.5,"y":247,"modules":[]},{"name":"Router3","model":"2621XM","kind":"router","x":1024.5,"y":246,"modules":[]},{"name":"PC0","model":"PC-PT","kind":"pc","x":263.5,"y":347,"modules":[]},{"name":"PC1","model":"PC-PT","kind":"pc","x":281.5,"y":112,"modules":[]},{"name":"Router4","model":"2621XM","kind":"router","x":1178.5,"y":244,"modules":["NM-2FE2W"]},{"name":"Switch6","model":"2950T-24","kind":"switch","x":1326,"y":246,"modules":[]},{"name":"vlan 40","model":"Laptop-PT","kind":"laptop","x":1480.5,"y":353,"modules":["PT-LAPTOP-NM-1CFE"]},{"name":"vlan 30","model":"Laptop-PT","kind":"laptop","x":1485.5,"y":131,"modules":["PT-LAPTOP-NM-1CFE"]}],"links":[["Switch0","FastEthernet0/1","Switch1","FastEthernet0/1","CrossOver"],["Switch0","FastEthernet0/2","Switch2","FastEthernet0/1","CrossOver"],["Switch1","FastEthernet0/2","Switch2","FastEthernet0/2","CrossOver"],["Switch4","FastEthernet0/1","Switch0","FastEthernet0/3","CrossOver"],["Switch5","FastEthernet0/1","Switch1","FastEthernet0/3","CrossOver"],["Switch2","FastEthernet0/3","Router0","FastEthernet0/0","StraightThrough"],["Router0","FastEthernet0/1","Router1","FastEthernet0/0","CrossOver"],["PC0","FastEthernet0","Switch4","FastEthernet0/2","StraightThrough"],["PC1","FastEthernet0","Switch5","FastEthernet0/2","StraightThrough"],["Switch1","FastEthernet0/4","Switch0","FastEthernet0/4","CrossOver"],["Router1","FastEthernet0/1","Router3","FastEthernet0/0","CrossOver"],["Router3","FastEthernet0/1","Router4","FastEthernet0/0","CrossOver"],["Router4","FastEthernet0/1","Switch6","FastEthernet0/1","StraightThrough"],["Switch6","FastEthernet0/2","vlan 30","FastEthernet0","StraightThrough"],["Switch6","FastEthernet0/3","vlan 40","FastEthernet0","StraightThrough"],["Router4","FastEthernet1/0","Switch6","FastEthernet0/4","StraightThrough"]],"notes":[{"x":325,"y":119,"text":"vlan 10"},{"x":1226,"y":216,"text":"vlan 30"},{"x":687,"y":222,"text":"vlan 10"},{"x":1233,"y":273,"text":"vlan 40"},{"x":297,"y":337,"text":"vlan 10"},{"x":1042,"y":384,"text":"SEM OSPF"},{"x":124,"y":474,"text":"Objetivo: Todos os equipamenbtos devem se pingar.\n\n\nComo deve ser feito:\n1) Faça a alocação dos IPs com tamanho das redes o menor possível que caibam os equipamentos conectados.\n2) TODAS AS CONEXOES ENTRE SWITCHES DEVEM SER EM TRUNK, mesmo que passe somente uma vlan. Portas entre switches e outros tipos de equipamentos sempre em ACCESS.\n3) O switch0 deve ser forçado para ser o root do STP.\n4) Cada elipse marca uma area de OSPF. Faça a definição de qual deve ser o numero de cada uma das areas. \n5) NAO DEVE HAVER OSPF no quadrado da direita."}]},"provaScen":{"devices":[{"name":"Switch0","model":"2950T-24","kind":"switch","x":505,"y":302,"modules":[]},{"name":"Switch1","model":"2950T-24","kind":"switch","x":512,"y":180,"modules":[]},{"name":"Switch2","model":"2950T-24","kind":"switch","x":631,"y":247,"modules":[]},{"name":"Router0","model":"2621XM","kind":"router","x":750.5,"y":247,"modules":[]},{"name":"Switch4","model":"2950T-24","kind":"switch","x":369,"y":304,"modules":[]},{"name":"Switch5","model":"2950T-24","kind":"switch","x":392,"y":170,"modules":[]},{"name":"Router1","model":"2621XM","kind":"router","x":895.5,"y":247,"modules":[]},{"name":"Router3","model":"2621XM","kind":"router","x":1024.5,"y":246,"modules":[]},{"name":"PC0","model":"PC-PT","kind":"pc","x":263.5,"y":347,"modules":[]},{"name":"PC1","model":"PC-PT","kind":"pc","x":281.5,"y":112,"modules":[]},{"name":"Router4","model":"2621XM","kind":"router","x":1178.5,"y":244,"modules":["NM-2FE2W"]},{"name":"Switch6","model":"2950T-24","kind":"switch","x":1327,"y":246,"modules":[]},{"name":"vlan 40","model":"Laptop-PT","kind":"laptop","x":1480.5,"y":353,"modules":["PT-LAPTOP-NM-1CFE"]},{"name":"vlan 30","model":"Laptop-PT","kind":"laptop","x":1485.5,"y":131,"modules":["PT-LAPTOP-NM-1CFE"]}],"links":[["Switch0","FastEthernet0/1","Switch1","FastEthernet0/1","CrossOver"],["Switch0","FastEthernet0/2","Switch2","FastEthernet0/1","CrossOver"],["Switch1","FastEthernet0/2","Switch2","FastEthernet0/2","CrossOver"],["Switch4","FastEthernet0/1","Switch0","FastEthernet0/3","CrossOver"],["Switch5","FastEthernet0/1","Switch1","FastEthernet0/3","CrossOver"],["Switch2","FastEthernet0/3","Router0","FastEthernet0/0","StraightThrough"],["Router0","FastEthernet0/1","Router1","FastEthernet0/0","CrossOver"],["PC0","FastEthernet0","Switch4","FastEthernet0/2","StraightThrough"],["PC1","FastEthernet0","Switch5","FastEthernet0/2","StraightThrough"],["Switch1","FastEthernet0/4","Switch0","FastEthernet0/4","CrossOver"],["Router1","FastEthernet0/1","Router3","FastEthernet0/0","CrossOver"],["Router3","FastEthernet0/1","Router4","FastEthernet0/0","CrossOver"],["Router4","FastEthernet0/1","Switch6","FastEthernet0/1","StraightThrough"],["Switch6","FastEthernet0/2","vlan 30","FastEthernet0","StraightThrough"],["Switch6","FastEthernet0/3","vlan 40","FastEthernet0","StraightThrough"],["Router4","FastEthernet1/0","Switch6","FastEthernet0/4","StraightThrough"]],"notes":[{"x":325,"y":119,"text":"vlan 10"},{"x":1226,"y":216,"text":"vlan 30"},{"x":687,"y":222,"text":"vlan 10"},{"x":1233,"y":273,"text":"vlan 40"},{"x":297,"y":337,"text":"vlan 10"},{"x":1042,"y":384,"text":"SEM OSPF"},{"x":124,"y":474,"text":"Objetivo: Todos os equipamenbtos devem se pingar.\n\n\nComo deve ser feito:\n1) Faça a alocação dos IPs com tamanho das redes o menor possível que caibam os equipamentos conectados.\n2) TODAS AS CONEXOES ENTRE SWITCHES DEVEM SER EM TRUNK, mesmo que passe somente uma vlan. Portas entre switches e outros tipos de equipamentos sempre em ACCESS.\n3) O switch0 deve ser forçado para ser o root do STP.\n4) Cada elipse marca uma area de OSPF. Faça a definição de qual deve ser o numero de cada uma das areas. \n5) NAO DEVE HAVER OSPF no quadrado da direita."}]},"shapes":[{"kind":"ellipse","x1":750,"y1":138,"x2":900,"y2":373},{"kind":"ellipse","x1":459,"y1":227,"x2":548,"y2":246},{"kind":"ellipse","x1":47,"y1":51,"x2":744,"y2":438},{"kind":"ellipse","x1":898,"y1":136,"x2":1027,"y2":383},{"kind":"rect","x1":1030,"y1":89,"x2":1547,"y2":408}],"provaShapes":[{"kind":"ellipse","x1":750,"y1":138,"x2":900,"y2":373},{"kind":"ellipse","x1":459,"y1":227,"x2":548,"y2":246},{"kind":"ellipse","x1":47,"y1":51,"x2":744,"y2":438},{"kind":"ellipse","x1":898,"y1":136,"x2":1027,"y2":383},{"kind":"rect","x1":1030,"y1":89,"x2":1547,"y2":408}],"hosts":{"PC0":{"ip":"10.0.0.3","mask":"255.255.255.248","gw":"10.0.0.1"},"PC1":{"ip":"10.0.0.2","mask":"255.255.255.248","gw":"10.0.0.1"},"vlan 40":{"ip":"10.0.1.6","mask":"255.255.255.252","gw":"10.0.1.5"},"vlan 30":{"ip":"10.0.1.2","mask":"255.255.255.252","gw":"10.0.1.1"}},"provaHosts":{"PC0":0,"PC1":0,"vlan 40":0,"vlan 30":0},"provaRunning":{"Switch0":0,"Switch1":0,"Switch2":0,"Router0":0,"Switch4":0,"Switch5":0,"Router1":0,"Router3":0,"Router4":0,"Switch6":0},"provaLog":[["Sun Nov 15 12:07:55 2026","Switch0","Switch>","ena","enable"],["Sun Nov 15 12:08:00 2026","Switch0","Switch#","sh spanning-tree ","show spanning-tree"],["Sun Nov 15 12:08:24 2026","Switch1","Switch>","ena","enable"],["Sun Nov 15 12:08:27 2026","Switch1","Switch#","sh spanning-tree ","show spanning-tree"],["Sun Nov 15 12:08:38 2026","Switch2","Switch>","sh span","show spanning-tree"],["Sun Nov 15 12:08:47 2026","Switch5","Switch>","sh span","show spanning-tree"],["Sun Nov 15 12:08:58 2026","Switch4","Switch>","sh span","show spanning-tree"]],"log":[["Sun Nov 15 12:07:55 2026","Switch0","Switch>","ena","enable"],["Sun Nov 15 12:08:00 2026","Switch0","Switch#","sh spanning-tree ","show spanning-tree"],["Sun Nov 15 12:08:24 2026","Switch1","Switch>","ena","enable"],["Sun Nov 15 12:08:27 2026","Switch1","Switch#","sh spanning-tree ","show spanning-tree"],["Sun Nov 15 12:08:38 2026","Switch2","Switch>","sh span","show spanning-tree"],["Sun Nov 15 12:08:47 2026","Switch5","Switch>","sh span","show spanning-tree"],["Sun Nov 15 12:08:58 2026","Switch4","Switch>","sh span","show spanning-tree"],["Mon Nov 30 15:01:10 2026","Switch5","Switch>","ena","enable"],["Mon Nov 30 15:01:25 2026","Switch5","Switch#","conf t","configure terminal"],["Mon Nov 30 15:01:27 2026","Switch5","Switch(config)#","int fa0/1","interface FastEthernet0/ 1"],["Mon Nov 30 15:01:39 2026","Switch5","Switch(config-if)#","switchport  mode trunk ","switchport mode trunk"],["Mon Nov 30 15:01:46 2026","Switch5","Switch(config-if)#","switchport trunk access vlan 10","switchport trunk"],["Mon Nov 30 15:01:52 2026","Switch5","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:02:00 2026","Switch5","Switch(config-if)#","int fa0/2","interface FastEthernet0/ 2"],["Mon Nov 30 15:02:03 2026","Switch5","Switch(config-if)#","switchport mode access","switchport mode access"],["Mon Nov 30 15:02:06 2026","Switch5","Switch(config-if)#","switchport access vlan 10","switchport access vlan 10"],["Mon Nov 30 15:02:28 2026","Switch4","Switch>","ena","enable"],["Mon Nov 30 15:02:30 2026","Switch4","Switch#","conf t","configure terminal"],["Mon Nov 30 15:02:36 2026","Switch4","Switch(config)#","int fa0/1","interface FastEthernet0/ 1"],["Mon Nov 30 15:02:39 2026","Switch4","Switch(config-if)#","switchport mode trunk","switchport mode trunk"],["Mon Nov 30 15:02:45 2026","Switch4","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:02:49 2026","Switch4","Switch(config-if)#","int fa0/2","interface FastEthernet0/ 2"],["Mon Nov 30 15:02:51 2026","Switch4","Switch(config-if)#","switchport mode access","switchport mode access"],["Mon Nov 30 15:02:54 2026","Switch4","Switch(config-if)#","switchport access vlan 10","switchport access vlan 10"],["Mon Nov 30 15:03:00 2026","Switch4","Switch(config-if)#","exit","exit"],["Mon Nov 30 15:03:01 2026","Switch4","Switch(config)#","exit","exit"],["Mon Nov 30 15:03:03 2026","Switch4","Switch#","wr","write"],["Mon Nov 30 15:03:07 2026","Switch5","Switch(config-if)#","exit","exit"],["Mon Nov 30 15:03:08 2026","Switch5","Switch(config)#","exit","exit"],["Mon Nov 30 15:03:09 2026","Switch5","Switch#","we","we"],["Mon Nov 30 15:03:36 2026","Switch1","Switch>","ena","enable"],["Mon Nov 30 15:03:37 2026","Switch1","Switch#","conf t","configure terminal"],["Mon Nov 30 15:03:41 2026","Switch1","Switch(config)#","int fa0/1","interface FastEthernet0/ 1"],["Mon Nov 30 15:03:51 2026","Switch1","Switch(config-if)#","channel-group 1 mode active","channel-group 1 mode active"],["Mon Nov 30 15:04:10 2026","Switch1","Switch(config-if)#","channel-group 1 ?",""],["Mon Nov 30 15:04:13 2026","Switch1","Switch(config-if)#","channel-group 1 mode ?",""],["Mon Nov 30 15:04:17 2026","Switch1","Switch(config-if)#","channel-group 1 mode active","channel-group 1 mode active"],["Mon Nov 30 15:04:33 2026","Switch1","Switch(config-if)#","vlan 10","vlan 10"],["Mon Nov 30 15:04:35 2026","Switch1","Switch(config-vlan)#","exit","exit"],["Mon Nov 30 15:04:40 2026","Switch1","Switch(config)#","int fa0/2","interface FastEthernet0/ 2"],["Mon Nov 30 15:04:43 2026","Switch1","Switch(config-if)#","switchport  mode trunk ","switchport mode trunk"],["Mon Nov 30 15:04:52 2026","Switch1","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:05:11 2026","Switch1","Switch(config-if)#","int fa0/3","interface FastEthernet0/ 3"],["Mon Nov 30 15:05:14 2026","Switch1","Switch(config-if)#","switchport  mode trunk ","switchport mode trunk"],["Mon Nov 30 15:05:16 2026","Switch1","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:05:20 2026","Switch1","Switch(config-if)#","int po1","interface Port-channel1"],["Mon Nov 30 15:05:22 2026","Switch1","Switch(config-if)#","switchport  mode trunk ","switchport mode trunk"],["Mon Nov 30 15:05:24 2026","Switch1","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:05:27 2026","Switch1","Switch(config-if)#","exit","exit"],["Mon Nov 30 15:05:29 2026","Switch1","Switch(config)#","exit","exit"],["Mon Nov 30 15:05:31 2026","Switch1","Switch#","wr","write"],["Mon Nov 30 15:05:36 2026","Switch5","Switch#","wr","write"],["Mon Nov 30 15:05:52 2026","Switch0","Switch>","ena","enable"],["Mon Nov 30 15:06:03 2026","Switch0","Switch#","conf t","configure terminal"],["Mon Nov 30 15:06:05 2026","Switch0","Switch(config)#","int fa0/1","interface FastEthernet0/ 1"],["Mon Nov 30 15:06:13 2026","Switch0","Switch(config-if)#","channel-group 1 mode active","channel-group 1 mode active"],["Mon Nov 30 15:06:18 2026","Switch0","Switch(config-if)#","int fa0/4","interface FastEthernet0/ 4"],["Mon Nov 30 15:06:19 2026","Switch0","Switch(config-if)#","channel-group 1 mode active","channel-group 1 mode active"],["Mon Nov 30 15:06:40 2026","Switch0","Switch(config-if)#","int range fa0/2-3","interface rangeFastEthernet0/2. 0 - 3"],["Mon Nov 30 15:06:43 2026","Switch0","Switch(config-if-range)#","switchport mode  trunk","switchport mode trunk"],["Mon Nov 30 15:06:48 2026","Switch0","Switch(config-if-range)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:06:55 2026","Switch0","Switch(config-if-range)#","int po1","interface Port-channel1"],["Mon Nov 30 15:07:02 2026","Switch0","Switch(config-if)#","switchport mode trunk","switchport mode trunk"],["Mon Nov 30 15:07:09 2026","Switch0","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:07:12 2026","Switch0","Switch(config-if)#","exit","exit"],["Mon Nov 30 15:07:13 2026","Switch0","Switch(config)#","vlan 10","vlan 10"],["Mon Nov 30 15:07:14 2026","Switch0","Switch(config-vlan)#","exit","exit"],["Mon Nov 30 15:07:18 2026","Switch0","Switch(config)#","exit","exit"],["Mon Nov 30 15:07:19 2026","Switch0","Switch#","wr","write"],["Mon Nov 30 15:07:28 2026","Switch0","Switch#","sh ?",""],["Mon Nov 30 15:07:32 2026","Switch0","Switch#","sh etherchannel ","show etherchannel"],["Mon Nov 30 15:07:35 2026","Switch0","Switch#","sh etherchannel  summary ","show etherchannel summary"],["Mon Nov 30 15:07:52 2026","Switch1","Switch#","sh etherchannel summary ","show etherchannel summary"],["Mon Nov 30 15:08:00 2026","Switch1","Switch#","sh run","show running-config"],["Mon Nov 30 15:08:12 2026","Switch1","Switch#","conf t","configure terminal"],["Mon Nov 30 15:08:14 2026","Switch1","Switch(config)#","int fa0/4","interface FastEthernet0/ 4"],["Mon Nov 30 15:08:21 2026","Switch1","Switch(config-if)#","switchport trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:08:21 2026","Switch1","Switch(config-if)#","switchport mode trunk","switchport mode trunk"],["Mon Nov 30 15:08:22 2026","Switch1","Switch(config-if)#","channel-group 1 mode active","channel-group 1 mode active"],["Mon Nov 30 15:08:27 2026","Switch1","Switch(config-if)#","exit","exit"],["Mon Nov 30 15:08:28 2026","Switch1","Switch(config)#","exit","exit"],["Mon Nov 30 15:08:29 2026","Switch1","Switch#","wr","write"],["Mon Nov 30 15:08:51 2026","Switch2","Switch>","ena","enable"],["Mon Nov 30 15:08:52 2026","Switch2","Switch#","conf t","configure terminal"],["Mon Nov 30 15:08:57 2026","Switch2","Switch(config)#","int range fa0/1-2","interface rangeFastEthernet0/1. 0 - 2"],["Mon Nov 30 15:09:01 2026","Switch2","Switch(config-if-range)#","switchport mode trunk","switchport mode trunk"],["Mon Nov 30 15:09:08 2026","Switch2","Switch(config-if-range)#","switchport  trunk allowed vlan 10","switchport trunk allowed vlan 10"],["Mon Nov 30 15:09:22 2026","Switch2","Switch(config-if-range)#","int fa0/3","interface FastEthernet0/ 3"],["Mon Nov 30 15:09:26 2026","Switch2","Switch(config-if)#","switchport mode access","switchport mode access"],["Mon Nov 30 15:09:29 2026","Switch2","Switch(config-if)#","switchport  access vlan 10","switchport access vlan 10"],["Mon Nov 30 15:09:31 2026","Switch2","Switch(config-if)#","exit","exit"],["Mon Nov 30 15:09:32 2026","Switch2","Switch(config)#","exit","exit"],["Mon Nov 30 15:09:33 2026","Switch2","Switch#","wr","write"],["Mon Nov 30 15:09:38 2026","Switch2","Switch#","reload","reload"],["Mon Nov 30 15:09:44 2026","Switch1","Switch#","wr","write"],["Mon Nov 30 15:09:45 2026","Switch1","Switch#","reload","reload"],["Mon Nov 30 15:09:49 2026","Switch0","Switch#","wr","write"],["Mon Nov 30 15:09:50 2026","Switch0","Switch#","reload","reload"],["Mon Nov 30 15:11:59 2026","Switch0","Switch>","ena","enable"],["Mon Nov 30 15:12:07 2026","Switch0","Switch#","conf t","configure terminal"],["Mon Nov 30 15:12:10 2026","Switch0","Switch(config)#","spanning-tree ?",""],["Mon Nov 30 15:12:13 2026","Switch0","Switch(config)#","spanning-tree vlan ?",""],["Mon Nov 30 15:12:14 2026","Switch0","Switch(config)#","spanning-tree vlan 10 ?",""],["Mon Nov 30 15:12:18 2026","Switch0","Switch(config)#","spanning-tree vlan 10 root primary","spanning-tree vlan 10 root primary"],["Mon Nov 30 15:12:28 2026","Switch0","Switch(config)#","exit","exit"],["Mon Nov 30 15:12:31 2026","Switch0","Switch#","wr","write"],["Mon Nov 30 15:12:41 2026","Switch1","Switch>","ena","enable"],["Mon Nov 30 15:12:47 2026","Switch1","Switch#","sh span vlan 10","show spanning-tree vlan 10"],["Mon Nov 30 15:13:07 2026","Switch0","Switch#","ena","enable"],["Mon Nov 30 15:13:13 2026","Switch0","Switch#","sh span vlan 10","show spanning-tree vlan 10"],["Mon Nov 30 15:13:20 2026","Switch0","Switch#","wr","write"],["Mon Nov 30 15:17:29 2026","Router0","Router>","ena","enable"],["Mon Nov 30 15:17:56 2026","Router0","Router#","conf t","configure terminal"],["Mon Nov 30 15:17:59 2026","Router0","Router(config)#","int fa0/0","interface FastEthernet0/0. 0"],["Mon Nov 30 15:18:06 2026","Router0","Router(config-if)#","ip add 10.0.0.1 255.255.255.248","ip address 10.0.0.1 255.255.255.248"],["Mon Nov 30 15:18:07 2026","Router0","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:18:10 2026","Router0","Router(config-if)#","int fa0/1","interface FastEthernet0/1. 0"],["Mon Nov 30 15:18:29 2026","Router0","Router(config-if)#","ip add 192.168.1.0 255.255.255.252","ip address 192.168.1.0 255.255.255.252"],["Mon Nov 30 15:18:34 2026","Router0","Router(config-if)#","ip add 192.168.1.1 255.255.255.252","ip address 192.168.1.1 255.255.255.252"],["Mon Nov 30 15:18:39 2026","Router0","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:19:25 2026","Router0","Router(config-if)#","router ospf 1","router ospf 1"],["Mon Nov 30 15:19:30 2026","Router0","Router(config-router)#","redistribute connected subnets ","redistribute connected subnets"],["Mon Nov 30 15:20:10 2026","Router0","Router(config-router)#","network 192.168.1.0 255.255.255.252 area 0","network 192.168.1.0 255.255.255.252 area 0"],["Mon Nov 30 15:20:14 2026","Router0","Router(config-router)#","no redistribute connected subnets ","no redistribute connected subnets"],["Mon Nov 30 15:20:29 2026","Router0","Router(config-router)#","network 10.0.0.0 255.255.255.248 area 1","network 10.0.0.0 255.255.255.248 area 1"],["Mon Nov 30 15:20:34 2026","Router0","Router(config-router)#","exit","exit"],["Mon Nov 30 15:20:37 2026","Router0","Router(config)#","exit","exit"],["Mon Nov 30 15:20:38 2026","Router0","Router#","wr","write"],["Mon Nov 30 15:20:40 2026","Router0","Router#","wr","write"],["Mon Nov 30 15:21:00 2026","Router1","Router>","ena","enable"],["Mon Nov 30 15:21:02 2026","Router1","Router#","conf t","configure terminal"],["Mon Nov 30 15:21:13 2026","Router1","Router(config)#","int fa0/0","interface FastEthernet0/0. 0"],["Mon Nov 30 15:21:23 2026","Router1","Router(config-if)#","ip add 192.168.1.2 255.255.255.252","ip address 192.168.1.2 255.255.255.252"],["Mon Nov 30 15:21:25 2026","Router1","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:21:29 2026","Router1","Router(config-if)#","int fa0/1","interface FastEthernet0/1. 0"],["Mon Nov 30 15:21:37 2026","Router1","Router(config-if)#","ip add 192.168.1.4 255.255.255.252","ip address 192.168.1.4 255.255.255.252"],["Mon Nov 30 15:21:41 2026","Router1","Router(config-if)#","ip add 192.168.1.5 255.255.255.252","ip address 192.168.1.5 255.255.255.252"],["Mon Nov 30 15:21:45 2026","Router1","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:21:52 2026","Router1","Router(config-if)#","router ospf 1","router ospf 1"],["Mon Nov 30 15:22:13 2026","Router1","Router(config-router)#","network 192.168.1.0 255.255.255.252 area 0","network 192.168.1.0 255.255.255.252 area 0"],["Mon Nov 30 15:22:29 2026","Router1","Router(config-router)#","network 192.168.1.4 255.255.255.252 area 1","network 192.168.1.4 255.255.255.252 area 1"],["Mon Nov 30 15:22:33 2026","Router1","Router(config-router)#","exit","exit"],["Mon Nov 30 15:22:34 2026","Router1","Router(config)#","exit","exit"],["Mon Nov 30 15:22:35 2026","Router1","Router#","wr","write"],["Mon Nov 30 15:22:36 2026","Router1","Router#","sh run","show running-config"],["Mon Nov 30 15:22:43 2026","Router1","Router#","wr","write"],["Mon Nov 30 15:23:02 2026","Router3","Router>","ena","enable"],["Mon Nov 30 15:23:05 2026","Router3","Router#","conf t","configure terminal"],["Mon Nov 30 15:23:08 2026","Router3","Router(config)#","int fa0/0","interface FastEthernet0/0. 0"],["Mon Nov 30 15:23:19 2026","Router3","Router(config-if)#","ip add 192.168.1.6 255.255.255.252","ip address 192.168.1.6 255.255.255.252"],["Mon Nov 30 15:23:22 2026","Router3","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:23:31 2026","Router3","Router(config-if)#","int fa0/1","interface FastEthernet0/1. 0"],["Mon Nov 30 15:23:40 2026","Router3","Router(config-if)#","ip add 192.168.1.9 255.255.255.252","ip address 192.168.1.9 255.255.255.252"],["Mon Nov 30 15:23:42 2026","Router3","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:25:21 2026","Router3","Router(config-if)#","exit","exit"],["Mon Nov 30 15:26:00 2026","Router1","Router#","conf t","configure terminal"],["Mon Nov 30 15:26:03 2026","Router1","Router(config)#","router ospf 1","router ospf 1"],["Mon Nov 30 15:26:09 2026","Router1","Router(config-router)#","no network 192.168.1.4 0.0.0.3 area 1","no network 192.168.1.4 0.0.0.3 area 1"],["Mon Nov 30 15:26:15 2026","Router1","Router(config-router)#","network 192.168.1.4 0.0.0.3 area 2","network 192.168.1.4 0.0.0.3 area 2"],["Mon Nov 30 15:26:17 2026","Router1","Router(config-router)#","exit","exit"],["Mon Nov 30 15:26:18 2026","Router1","Router(config)#","exit","exit"],["Mon Nov 30 15:26:20 2026","Router1","Router#","wr","write"],["Mon Nov 30 15:26:25 2026","Router3","Router(config)#","router ","router"],["Mon Nov 30 15:26:29 2026","Router3","Router(config)#","router ospf 1","router ospf 1"],["Mon Nov 30 15:26:39 2026","Router3","Router(config-router)#","network 192.168.1.4 255.255.255.252 area 2","network 192.168.1.4 255.255.255.252 area 2"],["Mon Nov 30 15:26:48 2026","Router3","Router(config-router)#","redistribute static subnets ","redistribute static subnets"],["Mon Nov 30 15:26:54 2026","Router3","Router(config-router)#","redistribute connected subnets ","redistribute connected subnets"],["Mon Nov 30 15:26:58 2026","Router3","Router(config-router)#","exit","exit"],["Mon Nov 30 15:27:25 2026","Router3","Router(config)#","ip route 10.0.1.0 255.255.255.252 192.168.1.10","ip route 10.0.1.0 255.255.255.252 192.168.1.10"],["Mon Nov 30 15:27:32 2026","Router3","Router(config)#","ip route 10.0.1.4 255.255.255.252 192.168.1.10","ip route 10.0.1.4 255.255.255.252 192.168.1.10"],["Mon Nov 30 15:27:34 2026","Router3","Router(config)#","exit","exit"],["Mon Nov 30 15:27:36 2026","Router3","Router#","wr","write"],["Mon Nov 30 15:29:22 2026","Router4","Router>","ena","enable"],["Mon Nov 30 15:29:41 2026","Router4","Router#","conf t","configure terminal"],["Mon Nov 30 15:29:43 2026","Router4","Router(config)#","int fa0/0","interface FastEthernet0/0. 0"],["Mon Nov 30 15:29:50 2026","Router4","Router(config-if)#","ip add 192.168.1.10 255.255.255.252","ip address 192.168.1.10 255.255.255.252"],["Mon Nov 30 15:29:51 2026","Router4","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:30:20 2026","Router4","Router(config-if)#","ip route 10.0.0.0 255.255.255.248 192.168.1.9","ip route 10.0.0.0 255.255.255.248 192.168.1.9"],["Mon Nov 30 15:30:33 2026","Router4","Router(config)#","ip route 192.168.1.0 255.255.255.252 192.168.1.9","ip route 192.168.1.0 255.255.255.252 192.168.1.9"],["Mon Nov 30 15:30:45 2026","Router4","Router(config)#","ip route 192.168.1.4 255.255.255.252 192.168.1.9","ip route 192.168.1.4 255.255.255.252 192.168.1.9"],["Mon Nov 30 15:30:55 2026","Router4","Router(config)#","int fa0/1","interface FastEthernet0/1. 0"],["Mon Nov 30 15:31:25 2026","Router4","Router(config-if)#","ip add 10.0.1.1 255.255.255.252 ","ip address 10.0.1.1 255.255.255.252"],["Mon Nov 30 15:31:28 2026","Router4","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:31:32 2026","Router4","Router(config-if)#","int fa1/0","interface FastEthernet1/0. 0"],["Mon Nov 30 15:31:36 2026","Router4","Router(config-if)#","ip add 10.0.1.5 255.255.255.252 ","ip address 10.0.1.5 255.255.255.252"],["Mon Nov 30 15:31:39 2026","Router4","Router(config-if)#","no shut","no shutdown"],["Mon Nov 30 15:31:40 2026","Router4","Router(config-if)#","exit","exit"],["Mon Nov 30 15:31:41 2026","Router4","Router(config)#","exit","exit"],["Mon Nov 30 15:31:43 2026","Router4","Router#","wr","write"],["Mon Nov 30 15:32:11 2026","Switch6","Switch>","ena","enable"],["Mon Nov 30 15:32:11 2026","Switch6","Switch#","conf t","configure terminal"],["Mon Nov 30 15:32:19 2026","Switch6","Switch(config)#","int range fa0/1-2","interface rangeFastEthernet0/1. 0 - 2"],["Mon Nov 30 15:32:22 2026","Switch6","Switch(config-if-range)#","switchport mode access","switchport mode access"],["Mon Nov 30 15:32:26 2026","Switch6","Switch(config-if-range)#","switchport access vlan 30","switchport access vlan 30"],["Mon Nov 30 15:32:46 2026","Switch6","Switch(config-if-range)#","int range fa0/3-4","interface rangeFastEthernet0/3. 0 - 4"],["Mon Nov 30 15:32:48 2026","Switch6","Switch(config-if-range)#","switchport mode access","switchport mode access"],["Mon Nov 30 15:32:52 2026","Switch6","Switch(config-if-range)#","switchport access vlan 40","switchport access vlan 40"],["Mon Nov 30 15:32:53 2026","Switch6","Switch(config-if-range)#","exit","exit"],["Mon Nov 30 15:32:55 2026","Switch6","Switch(config)#","exit","exit"],["Mon Nov 30 15:32:56 2026","Switch6","Switch#","wr","write"]],"running":{"Switch0":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","spanning-tree vlan 10 priority 24576","interface Port-channel1"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/1"," switchport trunk allowed vlan 10"," switchport mode trunk"," channel-group 1 mode active","interface FastEthernet0/2"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/3"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/4"," switchport trunk allowed vlan 10"," switchport mode trunk"," channel-group 1 mode active","interface FastEthernet0/5"," switchport mode dynamic auto","interface FastEthernet0/6"," switchport mode dynamic auto","interface FastEthernet0/7"," switchport mode dynamic auto","interface FastEthernet0/8"," switchport mode dynamic auto","interface FastEthernet0/9"," switchport mode dynamic auto","interface FastEthernet0/10"," switchport mode dynamic auto","interface FastEthernet0/11"," switchport mode dynamic auto","interface FastEthernet0/12"," switchport mode dynamic auto","interface FastEthernet0/13"," switchport mode dynamic auto","interface FastEthernet0/14"," switchport mode dynamic auto","interface FastEthernet0/15"," switchport mode dynamic auto","interface FastEthernet0/16"," switchport mode dynamic auto","interface FastEthernet0/17"," switchport mode dynamic auto","interface FastEthernet0/18"," switchport mode dynamic auto","interface FastEthernet0/19"," switchport mode dynamic auto","interface FastEthernet0/20"," switchport mode dynamic auto","interface FastEthernet0/21"," switchport mode dynamic auto","interface FastEthernet0/22"," switchport mode dynamic auto","interface FastEthernet0/23"," switchport mode dynamic auto","interface FastEthernet0/24"," switchport mode dynamic auto","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"Switch1":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface Port-channel1"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/1"," switchport trunk allowed vlan 10"," switchport mode trunk"," channel-group 1 mode active","interface FastEthernet0/2"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/3"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/4"," switchport trunk allowed vlan 10"," switchport mode trunk"," channel-group 1 mode active","interface FastEthernet0/5"," switchport mode dynamic auto","interface FastEthernet0/6"," switchport mode dynamic auto","interface FastEthernet0/7"," switchport mode dynamic auto","interface FastEthernet0/8"," switchport mode dynamic auto","interface FastEthernet0/9"," switchport mode dynamic auto","interface FastEthernet0/10"," switchport mode dynamic auto","interface FastEthernet0/11"," switchport mode dynamic auto","interface FastEthernet0/12"," switchport mode dynamic auto","interface FastEthernet0/13"," switchport mode dynamic auto","interface FastEthernet0/14"," switchport mode dynamic auto","interface FastEthernet0/15"," switchport mode dynamic auto","interface FastEthernet0/16"," switchport mode dynamic auto","interface FastEthernet0/17"," switchport mode dynamic auto","interface FastEthernet0/18"," switchport mode dynamic auto","interface FastEthernet0/19"," switchport mode dynamic auto","interface FastEthernet0/20"," switchport mode dynamic auto","interface FastEthernet0/21"," switchport mode dynamic auto","interface FastEthernet0/22"," switchport mode dynamic auto","interface FastEthernet0/23"," switchport mode dynamic auto","interface FastEthernet0/24"," switchport mode dynamic auto","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"Switch2":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface FastEthernet0/1"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/2"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/3"," switchport access vlan 10"," switchport mode access","interface FastEthernet0/4"," switchport mode dynamic auto","interface FastEthernet0/5"," switchport mode dynamic auto","interface FastEthernet0/6"," switchport mode dynamic auto","interface FastEthernet0/7"," switchport mode dynamic auto","interface FastEthernet0/8"," switchport mode dynamic auto","interface FastEthernet0/9"," switchport mode dynamic auto","interface FastEthernet0/10"," switchport mode dynamic auto","interface FastEthernet0/11"," switchport mode dynamic auto","interface FastEthernet0/12"," switchport mode dynamic auto","interface FastEthernet0/13"," switchport mode dynamic auto","interface FastEthernet0/14"," switchport mode dynamic auto","interface FastEthernet0/15"," switchport mode dynamic auto","interface FastEthernet0/16"," switchport mode dynamic auto","interface FastEthernet0/17"," switchport mode dynamic auto","interface FastEthernet0/18"," switchport mode dynamic auto","interface FastEthernet0/19"," switchport mode dynamic auto","interface FastEthernet0/20"," switchport mode dynamic auto","interface FastEthernet0/21"," switchport mode dynamic auto","interface FastEthernet0/22"," switchport mode dynamic auto","interface FastEthernet0/23"," switchport mode dynamic auto","interface FastEthernet0/24"," switchport mode dynamic auto","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"Router0":["version 12.2","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Router","ip cef","no ipv6 cef","interface FastEthernet0/0"," ip address 10.0.0.1 255.255.255.248"," duplex auto"," speed auto","interface FastEthernet0/1"," ip address 192.168.1.1 255.255.255.252"," duplex auto"," speed auto","router ospf 1"," log-adjacency-changes"," network 192.168.1.0 0.0.0.3 area 0"," network 10.0.0.0 0.0.0.7 area 1","ip classless","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"Switch4":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface FastEthernet0/1"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/2"," switchport access vlan 10"," switchport mode access","interface FastEthernet0/3","interface FastEthernet0/4","interface FastEthernet0/5","interface FastEthernet0/6","interface FastEthernet0/7","interface FastEthernet0/8","interface FastEthernet0/9","interface FastEthernet0/10","interface FastEthernet0/11","interface FastEthernet0/12","interface FastEthernet0/13","interface FastEthernet0/14","interface FastEthernet0/15","interface FastEthernet0/16","interface FastEthernet0/17","interface FastEthernet0/18","interface FastEthernet0/19","interface FastEthernet0/20","interface FastEthernet0/21","interface FastEthernet0/22","interface FastEthernet0/23","interface FastEthernet0/24","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"Switch5":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface FastEthernet0/1"," switchport trunk allowed vlan 10"," switchport mode trunk","interface FastEthernet0/2"," switchport access vlan 10"," switchport mode access","interface FastEthernet0/3","interface FastEthernet0/4","interface FastEthernet0/5","interface FastEthernet0/6","interface FastEthernet0/7","interface FastEthernet0/8","interface FastEthernet0/9","interface FastEthernet0/10","interface FastEthernet0/11","interface FastEthernet0/12","interface FastEthernet0/13","interface FastEthernet0/14","interface FastEthernet0/15","interface FastEthernet0/16","interface FastEthernet0/17","interface FastEthernet0/18","interface FastEthernet0/19","interface FastEthernet0/20","interface FastEthernet0/21","interface FastEthernet0/22","interface FastEthernet0/23","interface FastEthernet0/24","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"],"Router1":["version 12.2","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Router","ip cef","no ipv6 cef","interface FastEthernet0/0"," ip address 192.168.1.2 255.255.255.252"," duplex auto"," speed auto","interface FastEthernet0/1"," ip address 192.168.1.5 255.255.255.252"," duplex auto"," speed auto","router ospf 1"," log-adjacency-changes"," network 192.168.1.0 0.0.0.3 area 0"," network 192.168.1.4 0.0.0.3 area 2","ip classless","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"Router3":["version 12.2","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Router","ip cef","no ipv6 cef","interface FastEthernet0/0"," ip address 192.168.1.6 255.255.255.252"," duplex auto"," speed auto","interface FastEthernet0/1"," ip address 192.168.1.9 255.255.255.252"," duplex auto"," speed auto","router ospf 1"," log-adjacency-changes"," redistribute static subnets "," redistribute connected subnets "," network 192.168.1.4 0.0.0.3 area 2","ip classless","ip route 10.0.1.0 255.255.255.252 192.168.1.10 ","ip route 10.0.1.4 255.255.255.252 192.168.1.10 ","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"Router4":["version 12.2","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Router","no ip cef","no ipv6 cef","interface FastEthernet0/0"," ip address 192.168.1.10 255.255.255.252"," duplex auto"," speed auto","interface FastEthernet0/1"," ip address 10.0.1.1 255.255.255.252"," duplex auto"," speed auto","interface FastEthernet1/0"," ip address 10.0.1.5 255.255.255.252"," duplex auto"," speed auto","interface FastEthernet1/1"," no ip address"," duplex auto"," speed auto"," shutdown","ip classless","ip route 10.0.0.0 255.255.255.248 192.168.1.9 ","ip route 192.168.1.0 255.255.255.252 192.168.1.9 ","ip route 192.168.1.4 255.255.255.252 192.168.1.9 ","ip flow-export version 9","line con 0","line aux 0","line vty 0 4"," login","end"],"Switch6":["version 12.1","no service timestamps log datetime msec","no service timestamps debug datetime msec","no service password-encryption","hostname Switch","spanning-tree mode pvst","spanning-tree extend system-id","interface FastEthernet0/1"," switchport access vlan 30"," switchport mode access","interface FastEthernet0/2"," switchport access vlan 30"," switchport mode access","interface FastEthernet0/3"," switchport access vlan 40"," switchport mode access","interface FastEthernet0/4"," switchport access vlan 40"," switchport mode access","interface FastEthernet0/5","interface FastEthernet0/6","interface FastEthernet0/7","interface FastEthernet0/8","interface FastEthernet0/9","interface FastEthernet0/10","interface FastEthernet0/11","interface FastEthernet0/12","interface FastEthernet0/13","interface FastEthernet0/14","interface FastEthernet0/15","interface FastEthernet0/16","interface FastEthernet0/17","interface FastEthernet0/18","interface FastEthernet0/19","interface FastEthernet0/20","interface FastEthernet0/21","interface FastEthernet0/22","interface FastEthernet0/23","interface FastEthernet0/24","interface GigabitEthernet0/1","interface GigabitEthernet0/2","interface Vlan1"," no ip address"," shutdown","line con 0","line vty 0 4"," login","line vty 5 15"," login","end"]}}; })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 
@@ -3579,6 +4187,55 @@ root.HsrpData = { scen: S, order: ['gab', 'c1', 'c2', 'c3', 'c4', 'c5'], logScri
 </script>
 
 <script>
+/* Prova prática 1 (a P1 prática deste ano) e o gabarito dela, como mais um cenário do HsrpNet.
+   Topologia, notas, formas, IPs dos hosts, log e running-config vêm de 83b_p1prova_topo.js (gerado dos .pkt).
+   O script de cada equipamento é o log do gabarito daquele equipamento, linha por linha, como o professor
+   digitou (com os erros, os ? e o reload: o Ios engine trata cada um como o IOS). Nada aqui é digitado à mão,
+   a não ser as variantes "e se faltar…", que acrescentam um comando ao fim do log. */
+(function (root) {
+'use strict';
+const T = root.P1Topo, D = root.HsrpData;
+if (!T || !D) return;
+
+const devs = T.scen.devices;
+const routers = devs.filter(d => d.kind === 'router').map(d => d.name);
+const switches = devs.filter(d => d.kind === 'switch').map(d => d.name);
+const scripts = {};
+T.log.forEach(([when, dev, prompt, typed]) => { (scripts[dev] = scripts[dev] || []).push(typed); });
+Object.keys(scripts).forEach(d => { scripts[d] = scripts[d].join('\n'); });
+const block = (...l) => ['conf t', ...l, 'exit', 'wr'].join('\n');
+
+/* As formas do desenho: o que cada uma marca (lido do .pkt e do enunciado, conferido em tests/test_p1prova.js) */
+const shapeRole = s => {
+  if (s.kind === 'rect') return { label: 'sem OSPF', area: null };
+  const w = s.x2 - s.x1, h = s.y2 - s.y1;
+  if (h < 40) return { label: 'EtherChannel', area: null };   /* a elipse achatada sobre os dois cabos Switch0–Switch1 */
+  return { label: 'área', area: true };
+};
+
+D.scen.p1 = {
+  id: 'p1', title: 'Prova prática 1 · gabarito', short: 'P1',
+  file: T.files.gab, topo: T.scen, l2span: true,
+  shapes: T.shapes.map(s => Object.assign({}, s, shapeRole(s))),
+  hosts: T.hosts, routers, switches, scripts,
+  variants: {
+    novlan: { label: 'sem o “vlan 10” no Switch0 e no Switch1', add: {
+      Switch0: block('no vlan 10'), Switch1: block('no vlan 10') } },
+    noconn: { label: 'Router3 sem “redistribute connected subnets”', add: {
+      Router3: block('router ospf 1', 'no redistribute connected subnets', 'exit') } },
+    nostatic: { label: 'Router3 sem “redistribute static subnets”', add: {
+      Router3: block('router ospf 1', 'no redistribute static subnets', 'exit') } },
+    nor4: { label: 'Router4 sem a estática para 10.0.0.0/29', add: {
+      Router4: block('no ip route 10.0.0.0 255.255.255.248 192.168.1.9') } },
+    noarea: { label: 'Router1 com o enlace do Router3 na área 1 e o Router3 na 2 (o primeiro “network” que ele digitou)', add: {
+      Router1: block('router ospf 1', 'no network 192.168.1.4 0.0.0.3 area 2', 'network 192.168.1.4 0.0.0.3 area 1', 'exit') } }
+  }
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<script>
 /* HsrpNet: simula um cenário a partir das configs (Ios) e da topologia (HsrpTopo).
    - camada 2: cada (switch, VLAN) é um domínio; porta de switch em trunk leva as subinterfaces dot1Q
    - HSRP: eleição por grupo e domínio, com memória (preempt), track com decremento, Init quando a interface cai
@@ -3616,7 +4273,7 @@ function scriptFor(sc, dev, variant) {
   return sc.scripts[dev] + (add ? '\n' + add : '');
 }
 function world(scenId, override, variant) {
-  const sc = D.scen[scenId], topo = T.scen[scenId];
+  const sc = D.scen[scenId], topo = sc.topo || T.scen[scenId];   /* a P1 prática traz a própria topologia */
   const extra = (variant && sc.variants && sc.variants[variant]) ? sc.variants[variant].add : {};
   const cfg = {}, kinds = {};
   topo.devices.forEach(d => { kinds[d.name] = d.kind === 'router' ? 'router' : d.kind === 'switch' ? 'switch' : 'host'; });
@@ -3669,12 +4326,52 @@ function domainOf(w, dev, name) {
   const sw = w.cfg[p.dev], sp = (sw.ifaces[p.port] || {}).sw || {};
   const tag = w.kinds[dev] === 'router' ? (w.cfg[dev].ifaces[name] || {}).encap : null;
   if (sp.mode === 'trunk') {
-    if (!tag) return p.dev + ':' + (sp.native || 1);
+    if (!tag) return w.sc.l2span ? l2key(w, p.dev, sp.native || 1) : p.dev + ':' + (sp.native || 1);
     const allowed = sp.allowed ? sp.allowed.split(',').some(r => { const [a, b] = r.split('-').map(Number); return tag >= a && tag <= (b || a); }) : true;
-    return allowed ? p.dev + ':' + tag : null;
+    if (!allowed) return null;
+    return w.sc.l2span ? l2key(w, p.dev, tag) : p.dev + ':' + tag;
   }
   if (tag) return null;   /* quadro com tag numa porta de acesso: descartado */
+  if (w.sc.l2span) return l2key(w, p.dev, sp.access || 1);
   return p.dev + ':' + (sp.access || 1);
+}
+
+/* Com sc.l2span (P1 prática, vários switches na mesma VLAN), o domínio é o conjunto de switches que
+   levam a VLAN de um ao outro: enlace entre switches em trunk (dos dois lados, ou trunk de um lado e o
+   padrão "dynamic auto" do outro) com a VLAN permitida, ou em acesso na mesma VLAN. Um switch só encaminha
+   a VLAN que existe nele (criada com "vlan N" ou sozinha por "switchport access vlan N"). */
+function swPort(w, sw, port) { const f = w.cfg[sw].ifaces[port]; return (f && f.sw) || {}; }
+function allows(sp, v) {
+  if (!sp.allowed) return true;
+  return sp.allowed.split(',').some(r => { const [a, b] = r.trim().split('-').map(Number); return v >= a && v <= (b || a); });
+}
+function carries(w, a, pa, b, pb, v) {
+  const A = swPort(w, a, pa), B = swPort(w, b, pb);
+  const ma = A.mode || 'auto', mb = B.mode || 'auto';
+  const trunk = (ma === 'trunk' && mb !== 'access') || (mb === 'trunk' && ma !== 'access');
+  if (trunk) return allows(A, v) && allows(B, v);
+  if (ma === 'trunk' || mb === 'trunk') return false;
+  return (A.access || 1) === v && (B.access || 1) === v;
+}
+const hasVlan = (w, sw, v) => !w.cfg[sw].vlans || w.cfg[sw].vlans.indexOf(v) >= 0;
+function l2members(w, sw, v) {
+  if (!hasVlan(w, sw, v)) return null;
+  const seen = new Set([sw]), q = [sw];
+  while (q.length) {
+    const s = q.shift();
+    Object.keys(w.peer).forEach(k => {
+      const [d, port] = k.split('|');
+      if (d !== s) return;
+      const p = w.peer[k];
+      if (w.kinds[p.dev] !== 'switch' || seen.has(p.dev) || !hasVlan(w, p.dev, v)) return;
+      if (carries(w, s, port, p.dev, p.port, v)) { seen.add(p.dev); q.push(p.dev); }
+    });
+  }
+  return Array.from(seen).sort();
+}
+function l2key(w, sw, v) {
+  const m = l2members(w, sw, v);
+  return m ? m[0] + ':' + v : null;
 }
 
 /* ---------- HSRP ---------- */
@@ -3776,7 +4473,7 @@ function routes(w, st) {
   routers.forEach(r => {
     const c = w.cfg[r]; adv[r] = [];
     if (!c.ospf) return;
-    IF[r].forEach(f => { if (ospfOn(c, f) != null) adv[r].push({ net: f.net, mask: f.mask, cost: costOf(f.name), type: 'O' }); });
+    IF[r].forEach(f => { const ar = ospfOn(c, f); if (ar != null) adv[r].push({ net: f.net, mask: f.mask, cost: costOf(f.name), type: 'O', area: ar }); });
     if (c.ospf.redist.some(x => /^connected/.test(x))) IF[r].forEach(f => { if (ospfOn(c, f) == null) adv[r].push({ net: f.net, mask: f.mask, cost: 20, type: 'O E2' }); });
     if (c.ospf.redist.some(x => /^static/.test(x))) (staticOk(w, st, r, IF[r])).forEach(s => adv[r].push({ net: s.net, mask: s.mask, cost: 20, type: 'O E2' }));
   });
@@ -3797,14 +4494,17 @@ function routes(w, st) {
           if (dist[e.to] === undefined || d < dist[e.to] || (d === dist[e.to] && ipInt(fh.nh) < ipInt(first[e.to].nh))) { dist[e.to] = d; first[e.to] = fh; }
         });
       }
+      /* rede de uma área em que src não tem interface: rota inter-área (O IA), vinda de um ABR */
+      const myAreas = new Set(IF[src].map(f => ospfOn(w.cfg[src], f)).filter(a => a != null));
       Object.keys(dist).forEach(r => {
         if (r === src) return;
         adv[r].forEach(a => {
           if (tbl.some(x => x.type === 'C' && x.net === a.net && x.mask === a.mask)) return;
           const metric = a.type === 'O' ? dist[r] + a.cost : 20;
-          const cand = { type: a.type, net: a.net, mask: a.mask, len: maskLen(a.mask), ad: 110, metric, nh: first[r].nh, out: first[r].out, inner: dist[r] };
+          const type = a.type === 'O' && !myAreas.has(a.area) ? 'O IA' : a.type;
+          const cand = { type, net: a.net, mask: a.mask, len: maskLen(a.mask), ad: 110, metric, nh: first[r].nh, out: first[r].out, inner: dist[r] };
           const old = tbl.find(x => x.type.startsWith('O') && x.net === a.net && x.mask === a.mask);
-          const rank = x => (x.type === 'O' ? 0 : 1) * 1e6 + x.metric * 1e3 + (x.inner || 0);
+          const rank = x => (/^O( IA)?$/.test(x.type) ? 0 : 1) * 1e6 + x.metric * 1e3 + (x.inner || 0);
           if (!old) tbl.push(cand); else if (rank(cand) < rank(old)) Object.assign(old, cand);
         });
       });
@@ -3854,7 +4554,16 @@ function trace(w, st, srcHost, dstIp, R) {
   const gw = owner(w, st, dom0, H.gw);
   if (!gw || gw.host) return { ok: false, hops: [{ host: srcHost }], why: 'o gateway ' + H.gw + ' não responde (nenhum roteador Active com esse VIP nem interface com esse IP nesta VLAN)' };
   hops.push({ host: srcHost, note: 'gateway ' + H.gw + (gw.vip ? ' = VIP do grupo ' + gw.group + ' → ' + gw.dev : ' → ' + gw.dev) });
-  let cur = gw.dev, inIf = gw.iface, ttl = 12;
+  return forward(w, st, gw.dev, gw.iface, dstIp, R, hops);
+}
+/* o mesmo caminho, saindo de um roteador (ping de dentro do roteador, ou a resposta dele) */
+function traceFrom(w, st, dev, dstIp, R) {
+  R = R || routes(w, st);
+  if (l3ifaces(w, st, dev).some(f => f.ip === dstIp)) return { ok: true, hops: [{ dev, note: 'é um IP do próprio ' + dev }], end: { dev } };
+  return forward(w, st, dev, null, dstIp, R, []);
+}
+function forward(w, st, cur, inIf, dstIp, R, hops) {
+  let ttl = 12;
   const seen = new Set();
   while (ttl--) {
     const tbl = R[cur] || [];
@@ -3939,7 +4648,7 @@ function signature(w, st) {
   return { groups: g, pings: p };
 }
 
-root.HsrpNet = { world, configFrom, initial, start, step, elect, members, routes, trace, ping, brief, groupsTable, battery, evLabel, hostPairs, signature, ifUp, domainOf, vmac, shortIf, netOf, maskLen, lenToMask, sameNet, ipInt };
+root.HsrpNet = { world, configFrom, initial, start, step, elect, members, routes, trace, traceFrom, ping, l2members, carries, l3ifaces, brief, groupsTable, battery, evLabel, hostPairs, signature, ifUp, domainOf, vmac, shortIf, netOf, maskLen, lenToMask, sameNet, ipInt };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3966,15 +4675,28 @@ function devLabel(w, n) { return w.hosts[n] ? hostLabel(w, n) : n; }
 function topo(w, stt, opts) {
   opts = opts || {};
   const devs = w.topo.devices;
-  const xs = devs.map(d => d.x), ys = devs.map(d => d.y);
+  /* opts.shapes: elipses e retângulos desenhados no .pkt ({kind, x1, y1, x2, y2, label}), no mesmo sistema
+     de coordenadas dos equipamentos; entram no enquadramento */
+  const shp = opts.shapes || [];
+  const xs = devs.map(d => d.x), ys = devs.map(d => d.y).concat(...shp.map(s => [s.y1 + 20, s.y2 - 60]));
   /* no .pkt as faixas são achatadas (≈100 px de altura): estica o eixo y para caber os rótulos */
   const y0 = Math.min(...ys), y1 = Math.max(...ys), sy = Math.max(1, 300 / Math.max(1, y1 - y0));
-  const x0 = Math.min(...xs) - 130, x1 = Math.max(...xs) + 170;
+  const x0 = Math.min(Math.min(...xs) - 130, ...shp.map(s => s.x1 - 10)), x1 = Math.max(Math.max(...xs) + 170, ...shp.map(s => s.x2 + 30));
   const P = {}; devs.forEach(d => { P[d.name] = { x: d.x + 20 - x0, y: (d.y - y0) * sy + 90, d }; });
   const W = x1 - x0, H = (y1 - y0) * sy + 180;
+  const tx = x => x + 20 - x0, ty = y => (y - y0) * sy + 90;
   const role = {};
   if (stt && stt.hsrp) N.groupsTable(w, stt).forEach(g => g.members.forEach(m => { role[m.dev] = role[m.dev] || []; role[m.dev].push(m); }));
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Topologia do ' + esc(w.sc.short) + '">';
+  shp.forEach(z => {
+    const X1 = tx(z.x1), X2 = tx(z.x2), Y1 = ty(z.y1), Y2 = ty(z.y2);
+    if (z.kind === 'rect') s += '<rect class="shape' + (z.cls ? ' ' + z.cls : '') + '" x="' + X1 + '" y="' + Y1 + '" width="' + (X2 - X1) + '" height="' + (Y2 - Y1) + '" rx="6"/>';
+    else s += '<ellipse class="shape' + (z.cls ? ' ' + z.cls : '') + '" cx="' + ((X1 + X2) / 2) + '" cy="' + ((Y1 + Y2) / 2) + '" rx="' + ((X2 - X1) / 2) + '" ry="' + ((Y2 - Y1) / 2) + '"/>';
+    if (z.label) {
+      const lx = z.kind === 'rect' ? X2 - 10 : (X1 + X2) / 2, ly = z.kind === 'rect' ? Y1 + 20 : (Y2 - Y1 < 40 ? Y1 - 6 : Y2 - 10);
+      s += '<text class="shape-lab' + (z.cls ? ' ' + z.cls : '') + '" x="' + lx + '" y="' + ly + '" text-anchor="' + (z.kind === 'rect' ? 'end' : 'middle') + '">' + esc(z.label) + '</text>';
+    }
+  });
   /* cabos (paralelos ganham deslocamento) */
   const pairCount = {}, pairIdx = {};
   w.topo.links.forEach(l => { const k = [l[0], l[2]].sort().join('~'); pairCount[k] = (pairCount[k] || 0) + 1; });
