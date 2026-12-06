@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guia da prova prática</title>
+<title>Redes de Computadores · P1 prática · Guia da prova</title>
+<script>
+  /* barra lateral oculta ou não, antes da primeira pintura (a página é só no tema escuro) */
+  (function () { try { if (localStorage.getItem('guia-p1-pratica-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
+</script>
 <style>
 :root{
-  --bg:#0f1216; --bg2:#151a20; --card:#1a2028; --card2:#202833; --line:#2c3644;
-  --tx:#e3e8ee; --tx2:#a9b4c1; --tx3:#7b8794;
-  --acc:#6cb6ff; --acc2:#3d7cc4; --ok:#5fd38a; --warn:#f2c14e; --bad:#ff7b72; --vio:#c39bff;
-  --code:#0b0e12; --codetx:#d6e2ee; --cmt:#7f9a6e; --ph:#f2c14e;
+  --bg:#0C1714; --bg2:#10201B; --card:#13251F; --card2:#182E27; --line:#22382F; --line2:#355247;
+  --tx:#DCE8E3; --tx2:#BFD0C8; --tx3:#90A69D;
+  --acc:#4FC49A; --acc2:#2F8F6B; --acc-soft:#123A2D; --ok:#5fd38a; --warn:#f2c14e; --bad:#ff7b72; --vio:#c39bff;
+  --code:#0A1411; --codetx:#d6e2ee; --cmt:#7f9a6e; --ph:#f2c14e;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -19,17 +23,13 @@ a{color:var(--acc)}
 code,pre,kbd{font-family:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace}
 code{background:var(--card2);padding:.05em .35em;border-radius:4px;font-size:.92em;color:var(--codetx)}
 kbd{background:var(--card2);border:1px solid var(--line);border-bottom-width:2px;padding:0 .35em;border-radius:4px;font-size:.88em}
-.layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
-nav.toc{position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg2);border-right:1px solid var(--line);padding:18px 14px 40px}
-nav.toc h1{font-size:1.05rem;margin:0 0 4px}
-nav.toc .sub{color:var(--tx3);font-size:.8rem;margin-bottom:14px}
-nav.toc a{display:flex;gap:8px;align-items:baseline;color:var(--tx2);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:.9rem}
-nav.toc a:hover{background:var(--card);color:var(--tx)}
-nav.toc a.on{background:var(--card2);color:var(--tx)}
-nav.toc .grp{color:var(--tx3);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin:14px 8px 4px}
-nav.toc .done::after{content:"✔";color:var(--ok);margin-left:auto;font-size:.8rem}
-main{padding:28px clamp(16px,4vw,56px) 80px;max-width:1060px}
-section{margin:0 0 56px;scroll-margin-top:16px}
+.toc a{display:flex;gap:8px;align-items:baseline;color:var(--tx2);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:.9rem}
+.toc a:hover{background:var(--card);color:var(--tx)}
+.toc a.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.toc .grp{color:var(--tx3);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin:14px 8px 4px}
+.toc .done::after{content:"✔";color:var(--ok);margin-left:auto;font-size:.8rem}
+main{padding:26px 20px 80px;max-width:var(--pw);margin:0 auto}
+section{margin:0 0 56px;scroll-margin-top:60px}
 h2{font-size:1.55rem;margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 h2 .n{color:var(--acc);font-variant-numeric:tabular-nums}
 h3{font-size:1.15rem;margin:28px 0 8px;color:var(--tx)}
@@ -76,32 +76,74 @@ table.ex td:nth-child(1){white-space:nowrap;color:var(--vio);font-family:ui-mono
 table.ex td:nth-child(2){white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--codetx)}
 table.ex tr.sep td{background:var(--card2);color:var(--tx);font-family:inherit;font-weight:600;white-space:normal}
 .modes{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:.85rem;line-height:1.5;color:var(--codetx)}
-.burger{display:none}
 footer{color:var(--tx3);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:900px){
-  .layout{grid-template-columns:minmax(0,1fr)}
-  nav.toc{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);transform:translateX(-100%);transition:transform .2s;z-index:20}
-  nav.toc.open{transform:none}
-  .burger{display:block;position:fixed;right:14px;bottom:14px;z-index:30;background:var(--acc2);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:600 .9rem system-ui}
   .flow{grid-template-columns:1fr 1fr}
   .cols{grid-template-columns:minmax(0,1fr)}
-  main{padding:20px 16px 80px}
+  main{padding:20px 16px 80px;max-width:none}
   h2{font-size:1.3rem}
 }
 @media print{
   :root{--bg:#fff;--bg2:#fff;--card:#fff;--card2:#eee;--line:#999;--tx:#000;--tx2:#222;--tx3:#444;--code:#f4f4f4;--codetx:#000;--cmt:#555;--ph:#7a4d00;--acc:#003c8f}
-  nav.toc,.burger,label.chk{display:none}
-  .layout{display:block}
+  .side,.topbar,label.chk{display:none}
+  .app{display:block}
   pre.cli,.box,table{break-inside:avoid}
 }
+
+/* ---------- layout de página auxiliar (skill study-notebook, assets/aux_page.html) ----------
+   Barra lateral com os arquivos da P1 prática e o sumário, barra do topo fina com o botão de ocultar a
+   barra lateral; a coluna cresce com a tela (notebook 150%/125%, monitor deitado e em pé). */
+:root{--pw:1000px;--side-w:272px}
+@media (min-width:1500px){ :root{--side-w:292px;--pw:1040px} }
+@media (min-width:1800px){ :root{--side-w:316px;--pw:1080px} body{font-size:16.5px} }
+@media (min-width:901px) and (max-width:1279px){ :root{--side-w:240px} }
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.iconbtn{border:1px solid var(--line2);background:var(--card);color:var(--tx);border-radius:6px;padding:4px 10px;font:500 13px system-ui,sans-serif;cursor:pointer}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px 32px;display:flex;flex-direction:column;gap:12px}
+.side .brand{font:13px ui-monospace,Consolas,monospace;color:var(--tx3);letter-spacing:.02em}
+.side .brand strong{display:block;font:650 19px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);margin-top:2px}
+.side .sub{color:var(--tx3);font-size:.8rem;margin-top:-6px}
+.sibs{display:flex;flex-wrap:wrap;gap:4px}
+.sibs a{font:500 12px ui-monospace,Consolas,monospace;text-decoration:none;color:var(--tx3);padding:3px 8px;border:1px solid var(--line);border-radius:99px}
+.sibs a:hover{color:var(--tx);border-color:var(--line2)}
+.sibs a[aria-current]{color:var(--acc);background:var(--acc-soft);border-color:transparent;font-weight:600}
+.toc{display:flex;flex-direction:column;gap:1px}
+.side-links{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.side-links a{font-size:13.5px;text-decoration:none}
+.side-links a:hover{text-decoration:underline}
+.col{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:9px 20px 9px 56px;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .crumb{font:13px ui-monospace,Consolas,monospace;color:var(--tx3);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .crumb b{color:var(--tx)}
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+#menuBtn{display:none}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px,calc((100% - var(--pw)) / 2 + 20px));padding-right:max(20px,calc((100% - var(--pw)) / 2 + 20px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-height:760px) and (min-width:901px){ .side{gap:8px;padding-top:14px} .toc a{padding:3px 8px} main{padding-top:16px} }
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side-btn{display:none}
+  #menuBtn{display:inline-flex}
+  .topbar{padding:9px 14px}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 0 100vmax transparent}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .side{transition:none} }
 </style>
 </head>
 <body>
-<button class="burger" id="burger" aria-label="Abrir sumário">☰ Sumário</button>
-<div class="layout">
-<nav class="toc" id="toc">
-  <h1>Guia da prova prática</h1>
-  <div class="sub">Redes · P1 prática · do jeito dos gabaritos dos Labs 6 e 7</div>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand">P1_pratica/<strong>Guia da prova prática</strong></div>
+  <div class="sub">do jeito dos gabaritos dos Labs 6 e 7</div>
+  <nav class="sibs" aria-label="Arquivos da P1 prática"><a href="guia_p1_pratica_redes.html" aria-current="page">Guia da prova</a><a href="lab06_ospf.html">Lab 6</a><a href="lab07_guia.html">Lab 7</a></nav>
+<nav class="toc" id="toc" aria-label="Sumário">
   <div class="grp">Antes de tudo</div>
   <a href="#uso">0 · Como usar e o que copiar</a>
   <a href="#regras">1 · Regras desta prova</a>
@@ -128,7 +170,17 @@ footer{color:var(--tx3);font-size:.8rem;border-top:1px solid var(--line);padding
   <a href="#fora">O que NÃO está nos gabaritos</a>
   <a href="#resumo">Folha-resumo</a>
 </nav>
-
+  <div class="side-links">
+    <a href="lab07_guia.html">Lab 7: o guia completo</a>
+    <a href="lab06_ospf.html">Lab 6: o arquivo da aula</a>
+  </div>
+</aside>
+<div class="col">
+<header class="topbar">
+  <button class="iconbtn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
+  <button class="iconbtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
+  <div class="crumb" id="crumb">Redes · P1 prática / <b>Guia da prova</b></div>
+</header>
 <main>
 
 <!-- ============================================================ -->
@@ -1686,6 +1738,7 @@ Ping: gateway → mesma VLAN outro switch → outra VLAN → outro prédio → a
 <footer>Guia montado em 14/11/2026 a partir dos logs dos gabaritos dos Labs 6 e 7 (<code>Pratica/lab6_ospf</code>, <code>Pratica/lab7</code>); seção das provas de 2025 acrescentada em 15/11/2026 (<code>Pratica/prova_antiga</code>). Tabelas de rotas e porta bloqueada marcadas como previsão não foram conferidas no Packet Tracer.</footer>
 </main>
 </div>
+</div>
 <script>
 (function(){
   var KEY='guia-p1-pratica-copiado';
@@ -1704,9 +1757,24 @@ Ping: gateway → mesma VLAN outro switch → outra VLAN → outro prédio → a
     cb.addEventListener('change',function(){saved[sec.id]=cb.checked;save();mark();});
     mark();
   });
-  var toc=document.getElementById('toc');
-  document.getElementById('burger').addEventListener('click',function(){toc.classList.toggle('open');});
-  toc.addEventListener('click',function(e){if(e.target.closest('a'))toc.classList.remove('open');});
+  var root=document.documentElement, side=document.getElementById('side');
+  var sb=document.getElementById('sideBtn'), mb=document.getElementById('menuBtn');
+  /* desktop: ocultar / mostrar a barra lateral (salvo); celular: gaveta */
+  function setSide(h){
+    if(h) root.setAttribute('data-side','hidden'); else root.removeAttribute('data-side');
+    var t=h?'Mostrar a barra lateral':'Ocultar a barra lateral';
+    sb.title=t; sb.setAttribute('aria-label',t); sb.setAttribute('aria-expanded',String(!h));
+    try{localStorage.setItem('guia-p1-pratica-side',h?'hidden':'shown');}catch(e){}
+  }
+  setSide(root.getAttribute('data-side')==='hidden');
+  sb.addEventListener('click',function(){setSide(root.getAttribute('data-side')!=='hidden');});
+  function closeSide(){side.classList.remove('open');mb.setAttribute('aria-expanded','false');}
+  mb.addEventListener('click',function(){mb.setAttribute('aria-expanded',String(side.classList.toggle('open')));});
+  document.addEventListener('click',function(e){
+    if(!side.classList.contains('open')) return;
+    if(e.target.closest('.toc a')||(!e.target.closest('#side')&&!e.target.closest('#menuBtn'))) closeSide();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&side.classList.contains('open')){closeSide();mb.focus();}});
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(en){
       if(en.isIntersecting){Object.keys(links).forEach(function(k){links[k].classList.toggle('on',k===en.target.id);});}
