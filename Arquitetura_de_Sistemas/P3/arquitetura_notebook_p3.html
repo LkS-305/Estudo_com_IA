@@ -569,8 +569,8 @@ p,li{max-width:none}
   <p class="lead">Este caderno segue os <b>capítulos 5 e 6 dos slides do professor</b> (pasta <code>P3/Conteudo/</code>): hierarquia de memória e cache, memória virtual e TLB, barramentos, polling, interrupção e DMA. O cap. 6 (armazenamento e E/S) foi concluído em aula e está aqui inteiro. A numeração é a das lâminas dos PDFs.</p>
   <div class="note warn"><b class="t">A prova segue os slides, não o livro</b><p>O professor enfatizou que a P3 cobra o que está nos slides e do jeito que os slides resolvem. Por isso o eixo deste caderno são os <a href="#start--exemplos">exemplos dos slides</a>: cada um resolvido passo a passo e carregado num widget. O que vem só do livro continua aqui, mas em caixas tracejadas marcadas <b>fora dos slides</b>: leia depois, se sobrar tempo.</p></div>
   <div class="note"><b class="t">Paralelismo não cai na P3</b><p>O cap. 7 dos slides (multicores, multiprocessadores e clusters) virou uma tarefa à parte. O estudo está no caderno <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">Estudo dirigido: paralelismo</a>, na pasta <code>Tarefa_Paralelismo/</code>. A coerência de cache continua aqui porque está nos slides do cap. 5 (lâminas 83–90).</p></div>
-  <p>O que a P3 anterior cobrou é quase tudo conta e desenho: rastrear uma cache, calcular CPI com L2, calcular a latência de uma transferência DMA e desenhar o DMA e a memória virtual. Cada um desses procedimentos tem um widget no ponto do capítulo onde o assunto é ensinado, já carregado com os números da prova.</p>
-  <div class="note"><b class="t">Exercícios em caderno separado</b><p>As duas listas (caps. 5 e 6) estão resolvidas passo a passo no <a href="arquitetura_notebook_p3_exercicios.html">caderno de exercícios</a>, nesta mesma pasta. Este caderno fica com a teoria, os exemplos dos slides, a P3 anterior e as fórmulas. Os botões no alto da barra lateral levam de um arquivo a outro.</p></div>
+  <p>O que as três P3 antigas cobraram é quase tudo conta e desenho: rastrear uma cache, calcular CPI com L2, calcular a latência e a banda de uma leitura em blocos no barramento e desenhar o DMA e a memória virtual. Cada um desses procedimentos tem um widget no ponto do capítulo onde o assunto é ensinado, já carregado com os números da prova.</p>
+  <div class="note"><b class="t">Exercícios em caderno separado</b><p>As duas listas (caps. 5 e 6) estão resolvidas passo a passo no <a href="arquitetura_notebook_p3_exercicios.html">caderno de exercícios</a>, nesta mesma pasta. Este caderno fica com a teoria, os exemplos dos slides, as P3 antigas e as fórmulas. Os botões no alto da barra lateral levam de um arquivo a outro.</p></div>
 
   <section class="sub" id="start--legenda" data-nav="Como ler">
     <div class="sub-head"><h2>Como ler</h2></div>
@@ -578,15 +578,16 @@ p,li{max-width:none}
       <thead><tr><th>marca</th><th>quer dizer</th></tr></thead>
       <tbody>
         <tr><td><span class="chip slides">exemplo dos slides</span></td><td>a seção resolve um exemplo que está nas lâminas, com os números delas. É o que mais cai.</td></tr>
-        <tr><td><span class="chip exam">P3 anterior</span></td><td>a seção é cobrada por uma questão da prova antiga (o chip leva à resolução).</td></tr>
+        <tr><td><span class="chip exam">P3 anterior</span></td><td>a seção é cobrada por uma questão da prova antiga sem data (o chip leva à resolução); as de 2023 e 2024 têm links no texto.</td></tr>
         <tr><td><span class="chip ext">tem extra do livro</span></td><td>a seção tem uma caixa <b>fora dos slides</b>: conteúdo só do livro, para consulta.</td></tr>
       </tbody>
     </table></div>
     <div class="note ext"><b class="t">Fora dos slides · livro</b><p>Assim fica uma caixa com conteúdo que só está no livro (Patterson &amp; Hennessy, 5ª ed.). Não é o que a prova cobra.</p></div>
   </section>
 
-  <section class="sub" id="start--prova" data-nav="O que a P3 anterior cobrou">
-    <div class="sub-head"><h2>O que a P3 anterior cobrou</h2></div>
+  <section class="sub" id="start--prova" data-nav="O que as P3 antigas cobraram">
+    <div class="sub-head"><h2>O que as P3 antigas cobraram</h2></div>
+    <p>São três provas: uma sem data, com folha de resposta de outro aluno, e as de dezembro de <a href="#p3a23">2023</a> e de <a href="#p3a24">2024</a>, só com o enunciado. Primeiro a sem data, questão por questão; depois as outras duas.</p>
     <p class="src">fotos em <b>P3/Conteudo/p3_antiga/</b> · cabeçalho "3ª Prova de Arquitetura de Computadores" · a folha de respostas fotografada é de outro aluno (nota no topo: 6,8)</p>
     <div class="tbl"><table>
       <thead><tr><th>Q</th><th>Pede</th><th>Tipo</th><th>Folha do aluno</th><th>Estude em</th></tr></thead>
@@ -598,7 +599,19 @@ p,li{max-width:none}
         <tr><td>4</td><td><b>CPI com cache L2</b>: CPI base 1, 5 GHz, memória 50 ns, miss 5% → L2 de 20 ns e miss global 2%. Quanto mais rápido?</td><td>conta</td><td>só anotações na margem</td><td><a href="#p3ant--q4">resolução</a> · <a href="#mem--multi">caches multinível</a></td></tr>
       </tbody>
     </table></div>
-    <div class="note warn"><b class="t">O padrão</b><p>As questões são os exemplos dos slides com números trocados: a <b>Q4 é o exemplo dos slides 49–53</b>, a <b>Q2 é o exemplo 2 dos slides 18–19</b> com DMA em volta, a Q3a é o rastreamento dos slides 9–14 e 41–44 com uma cache 2-way, e a Q1 é o controlador do slide 37. Treine os <a href="#start--exemplos">exemplos dos slides</a> até sair de cabeça e troque os números.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>prova</th><th>Q</th><th>Pede</th><th>Tipo</th><th>Estude em</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3">2023</td><td>1 (3,0)</td><td>Cache <b>direta, 32 palavras, linhas de 2</b>: falta/acerto para 128, 100, 201, 33, 200, 129, 40; e como melhorar sem ser totalmente associativa</td><td>rastreamento + justificativa</td><td><a href="#p3a23--q1">resolução</a> · <a href="#mem--assoc">associatividade</a></td></tr>
+        <tr><td>2 (3,0)</td><td><b>Transações, latência e banda</b> para ler 64K palavras: blocos de 256, barramento assíncrono multiplexado de 32 bytes, handshake 2 ns, memória 20 ns e depois 10 ns por 8 palavras</td><td>conta</td><td><a href="#p3a23--q2">resolução</a> · <a href="#es--blocos">blocos</a></td></tr>
+        <tr><td>3 (4,0)</td><td><b>CPI efetiva</b> com L1, com L1 + L2 e com um 3º nível (L2′); comparar</td><td>conta + discussão</td><td><a href="#p3a23--q3">resolução</a> · <a href="#mem--multi">multinível</a></td></tr>
+        <tr><td rowspan="4">2024</td><td>1 (1,5)</td><td>Desenhar o <b>controlador DMA</b>, os 3 modos e o <b>diagrama de tempo no modo por blocos</b></td><td>desenho + texto</td><td><a href="#p3a24--q1">resolução</a> · <a href="#es--modos">modos do DMA</a></td></tr>
+        <tr><td>2 (2,5)</td><td><b>Latência, banda e transações/s</b> para ler 1K palavras: blocos de 16, barramento assíncrono de 128 bits, handshake 20 ns, memória 100 ns e depois 20 ns, com sobreposição</td><td>conta</td><td><a href="#p3a24--q2">resolução</a> · <a href="#es--blocos">blocos</a></td></tr>
+        <tr><td>3 (3,0)</td><td>Cache <b>4-way de 256 palavras</b> com blocos de 1 e de 4: falta/acerto, conteúdo final e qual é melhor</td><td>rastreamento + justificativa</td><td><a href="#p3a24--q3">resolução</a> · <a href="#mem--assoc">associatividade</a></td></tr>
+        <tr><td>4 (3,0)</td><td>Implementar <b>JAL</b> no pipeline, hazards e sinais por estágio</td><td>matéria da P2</td><td><a href="#p3a24--q4">resolução</a> · <a href="../P2/arquitetura_notebook_p2.html#hazards--controle">caderno da P2</a></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn"><b class="t">O padrão</b><p>Nas três provas caíram rastrear uma cache e calcular a banda de uma leitura em blocos; CPI multinível e DMA caíram em duas. A tabela completa está em <a href="#p3a24--licoes">o que as três P3 repetem</a>. As questões são os exemplos dos slides com números trocados: a <b>Q4 é o exemplo dos slides 49–53</b>, a <b>Q2 é o exemplo 2 dos slides 18–19</b> com DMA em volta, a Q3a é o rastreamento dos slides 9–14 e 41–44 com uma cache 2-way, e a Q1 é o controlador do slide 37. Treine os <a href="#start--exemplos">exemplos dos slides</a> até sair de cabeça e troque os números.</p></div>
   </section>
 
   <section class="sub" id="start--exemplos" data-nav="Exemplos dos slides">
@@ -645,6 +658,7 @@ p,li{max-width:none}
       <li>A tabela de <a href="#start--exemplos">exemplos dos slides</a> inteira, no papel, sem olhar as respostas. Na dúvida sobre uma conta, a página de <a href="#formulas">todas as fórmulas</a> diz o que é cada valor.</li>
       <li>As listas no <a href="arquitetura_notebook_p3_exercicios.html">caderno de exercícios</a>: tente cada questão antes de abrir o passo a passo.</li>
       <li>A <a href="#p3ant">P3 anterior</a> inteira, de novo, sem abrir as resoluções; depois os <a href="#p3ant--teoria">treinos dissertativos</a>.</li>
+      <li>As P3 de <a href="#p3a23">2023</a> e de <a href="#p3a24">2024</a>, cronometradas e sem consulta. A Q4 de 2024 (JAL no pipeline) é revisão da P2.</li>
     </ol>
   </section>
 
@@ -681,6 +695,7 @@ p,li{max-width:none}
         <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Ex. 4 · slides 16–17</td><td>"endereço 1200 (palavra da MP)" → bloco 300, linha 44; e ao lado a divisão 22/6/2/2 bits</td><td>A conta 300 mod 64 = 44 está certa <b>se 1200 for endereço de palavra</b>, que é a leitura dos slides. A divisão 22/6/2/2 é de endereço de byte, então o slide mistura as duas convenções. Na prova, siga o slide (palavra) e diga que está usando endereço de palavra. <a href="#mem--endereco">ver</a></td></tr>
         <tr><td><a href="#f-ex5">capitulo5_exercicios.md</a> · Ex. 2</td><td>o miss do 18 é “de conflito”</td><td>É o primeiro acesso ao 18: pelos 3 Cs é <b>compulsório</b>, mesmo expulsando o 26. <a href="arquitetura_notebook_p3_exercicios.html#l5--e2">ver</a></td></tr>
         <tr><td>Os <code>_exercicios.md</code></td><td>"Slides 49 a 51 do Capítulo 6"…</td><td>Os números de slide citados nas listas <b>não batem com os PDFs</b> (o cap. 6 tem 43 lâminas). Este caderno usa a numeração dos PDFs; cada exercício abaixo diz a lâmina real.</td></tr>
+        <tr><td><a href="#f-prova">P3 de 2023</a> · Q3c</td><td>um nível novo "entre L1 e L2" (L2′) com miss de 0,5% e 20 ns, com a L2 em 1% e 10 ns</td><td>Entre L1 e L2, o miss global da L2 não pode passar o da L2′, e a L2′ seria mais lenta que a L2. Os números só fecham com a L2′ <b>depois</b> da L2 (3º nível): CPI 3,2. <a href="#p3a23--q3">ver</a></td></tr>
         <tr><td>Slides cap. 6 · sl. 39 · <a href="#f-ex6">lista 6 ex. 6</a></td><td>fração da CPU = 1,5 × 10⁻³ = 0,2%</td><td>1,5 × 10⁻³ = <b>0,15%</b>; o slide arredondou. A lista diz "0,15% a 0,2%", o que está certo.</td></tr>
       </tbody>
     </table></div>
@@ -699,7 +714,7 @@ p,li{max-width:none}
 <span class="d">│   │   ├──</span> <a href="#f-res5">capitulo5_resumo.md</a> · <a href="#f-ex5">capitulo5_exercicios.md</a>
 <span class="d">│   │   ├──</span> <a href="#f-res6">capitulo6_resumo.md</a> · <a href="#f-ex6">capitulo6_exercicios.md</a>
 <span class="d">│   │   ├──</span> capitulo7_resumo.md · capitulo7_exercicios.md       <span class="d">não cai na P3</span>
-<span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
+<span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">5 fotos: P3 sem data (3) + 2023 + 2024</span>
 <span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno (teoria)</span>
 <span class="d">│   ├──</span> <a href="arquitetura_notebook_p3_exercicios.html">arquitetura_notebook_p3_exercicios.html</a>          <span class="d">as listas dos caps. 5 e 6, passo a passo</span>
 <span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade, endereço, bancos e TLB, visual</span>
@@ -851,7 +866,7 @@ p,li{max-width:none}
         <tr><td>totalmente associativa</td><td>qualquer lugar</td><td>M M H M H</td><td>2</td></tr>
       </tbody>
     </table></div>
-    <p><button class="btn" type="button" data-load="simTool:sl42">direta</button> <button class="btn" type="button" data-load="simTool:sl43">2-way</button> <button class="btn" type="button" data-load="simTool:sl44">totalmente assoc.</button> <button class="btn" type="button" data-load="simTool:q3a">P3 Q3a</button> · o simulador acima tem a aba <i>Comparar</i>, que roda a mesma sequência em todas as associatividades.</p>
+    <p><button class="btn" type="button" data-load="simTool:sl42">direta</button> <button class="btn" type="button" data-load="simTool:sl43">2-way</button> <button class="btn" type="button" data-load="simTool:sl44">totalmente assoc.</button> <button class="btn" type="button" data-load="simTool:q3a">P3 Q3a</button> <button class="btn" type="button" data-load="simTool:p23q1a">2023 Q1</button> <button class="btn" type="button" data-load="simTool:p24q3b">2024 Q3b</button> · o simulador acima tem a aba <i>Comparar</i>, que roda a mesma sequência em todas as associatividades.</p>
     <p>Slide 45 (SPEC2000, D-cache 64 KB, blocos de 16 palavras): 1-way 10,3%, 2-way 8,6%, 4-way 8,3%, 8-way 8,1%. O ganho cai rápido depois de 2-way, e cada via a mais custa comparadores e tempo de hit.</p>
   </section>
 
@@ -868,7 +883,8 @@ p,li{max-width:none}
     </ol>
     <div class="note warn"><b class="t">Miss global, não local</b><p>O 0,5% é a fração <b>de todas as instruções</b> que vai até a memória (miss global), por isso multiplica direto por 400. Se a prova der a taxa de miss <b>local</b> da L2 (misses da L2 / acessos à L2), o global é miss L1 × miss local L2. Na Q4 da P3 o enunciado diz "reduzir o miss para a memória principal para 2%": é global.</p></div>
     <p>Slide 54: a L1 foca no <b>tempo de hit</b> (é menor e tem blocos menores que uma cache única); a L2 foca na <b>taxa de miss</b>, para evitar ir à memória.</p>
-    <p><button class="btn" type="button" data-load="cpiTool:sl53">slides 49–53</button> <button class="btn" type="button" data-load="cpiTool:q4">P3 Q4</button></p>
+    <p><button class="btn" type="button" data-load="cpiTool:sl53">slides 49–53</button> <button class="btn" type="button" data-load="cpiTool:q4">P3 Q4</button> <button class="btn" type="button" data-load="cpiTool:p23q3">P3 2023 Q3 (3 níveis)</button></p>
+    <p>Com um terceiro nível, a forma continua: cada nível soma (miss global que chega a ele) × (penalty dele), e só o miss global do último nível paga a memória. É a <a href="#p3a23--q3">Q3 da P3 de 2023</a>.</p>
   </section>
 
   <section class="sub" id="mem--vm" data-exam="#p3ant--q3b" data-nav="Memória virtual">
@@ -1023,7 +1039,7 @@ p,li{max-width:none}
     <div class="eq">256/4 = 64 blocos × 45 = 2880 ciclos × 5 ns = 14.400 ns → 64 / 14,4 µs = 4,44 M transações/s · 1024 B / 14,4 µs = 71,11 MB/s</div>
     <p><b>Exemplo 2</b> (slides 18–19): blocos de 16 palavras lidos de 4 em 4; as 4 primeiras em 200 ns, cada grupo seguinte em 20 ns (4 ciclos), e o acesso ao grupo seguinte se <b>sobrepõe</b> ao envio do anterior (2 ciclos de envio + 2 de intervalo = 4 ciclos, que escondem os 4 do acesso).</p>
     <div class="eq">por bloco: 1 + 40 + 4 × (2 + 2) = 57 ciclos · 16 blocos × 57 = 912 ciclos = 4.560 ns → 3,51 M transações/s · 224,56 MB/s</div>
-    <p>Blocos maiores amortizam o endereço e o acesso inicial: a banda sobe 3,16×. É o mesmo molde da <a href="#p3ant--q2">Q2 da P3</a>.</p>
+    <p>Blocos maiores amortizam o endereço e o acesso inicial: a banda sobe 3,16×. É o mesmo molde da <a href="#p3ant--q2">Q2 da P3 anterior</a> e das Q2 de <a href="#p3a23--q2">2023</a> e <a href="#p3a24--q2">2024</a>, num barramento assíncrono: lá cada <b>handshake</b> faz o papel do ciclo. A calculadora tem as duas variações que essas provas usam: <b>com ou sem sobreposição</b> do acesso com o envio, e o intervalo <b>por grupo</b> (como no slide) ou <b>por bloco</b>.</p>
     <div class="tool busblk" id="busBlockTool" data-preset="ex1"></div>
   </section>
 
@@ -1117,6 +1133,7 @@ p,li{max-width:none}
     <p>Diagrama de tempo de uma palavra em cycle stealing (o que a Q1 pede): o controle levanta <b>DMA REQ</b> → a CPU termina o ciclo de barramento corrente e responde <b>DMA ACK</b> (libera o barramento) → o DMA coloca endereço (IOADDR) e dado (DATAIO) no barramento e a memória grava → o DMA abaixa DMA REQ, a CPU abaixa ACK e retoma o barramento; IOADDR++ e DC−−. Repete por palavra; quando DC = 0, <b>INT REQ</b>.</p>
     <p>Abaixo, a CPU tem um programa em que cada ciclo usa o barramento (B) ou é interno (.). Troque o modo e veja quem fica com o barramento e quantos ciclos a CPU perde:</p>
     <div class="tool dmamodes" id="dmaModesTool"></div>
+    <p>A <a href="#p3a24--q1">Q1 da P3 de 2024</a> pede o mesmo diagrama no modo <b>por blocos</b>: um REQ / ACK por bloco, e o DMA fica com o barramento até DC = 0.</p>
   </section>
 
   <section class="sub" id="es--dmaconta" data-exam="#p3ant--q2" data-nav="Latência de uma operação DMA">
@@ -1271,7 +1288,7 @@ p,li{max-width:none}
       <div class="eq">CPI = CPI base + miss L1 × penalty da L2 + miss global × penalty da memória</div>
       <dl class="fvars"><dt>miss L1</dt><dd>fração das instruções que erram a L1 e vão à L2</dd><dt>penalty da L2</dt><dd>tempo de acesso da L2 em ciclos</dd><dt>miss global</dt><dd>fração <b>de todas as instruções</b> que erra a L1 <b>e</b> a L2 e vai à memória</dd><dt>penalty da memória</dt><dd>tempo da memória em ciclos</dd></dl>
       <p class="fex"><b>Slides 49–53:</b> 1 + 0,02 × 20 + 0,005 × 400 = <b>3,4</b>. <b>P3 Q4:</b> 1 + 0,05 × 100 + 0,02 × 250 = <b>11</b>.</p>
-      <p class="fsrc"><a href="#mem--multi">Caches multinível</a> · <a href="#p3ant--q4">Q4</a></p></div>
+      <p class="fsrc"><a href="#mem--multi">Caches multinível</a> · <a href="#p3ant--q4">Q4</a> · <a href="#p3a23--q3">2023 Q3</a> (3 níveis: 1 + 0,04 × 20 + 0,01 × 40 + 0,005 × 200 = 3,2)</p></div>
     <div class="fcard"><h4>Miss global × miss local, e o ganho</h4>
       <div class="eq">miss global = miss L1 × miss local da L2<br>ganho = CPI sem L2 ÷ CPI com L2</div>
       <dl class="fvars"><dt>miss local da L2</dt><dd>misses da L2 ÷ acessos <b>à L2</b> (só os que já erraram a L1)</dd><dt>CPI sem L2</dt><dd>CPI base + miss L1 × penalty da memória</dd></dl>
@@ -1381,7 +1398,7 @@ p,li{max-width:none}
 <section class="page" id="p3ant" data-group="exams" data-k="P3" data-nav="P3 anterior resolvida">
   <p class="eyebrow">3ª Prova de Arquitetura de Computadores</p>
   <h1>P3 anterior, resolvida</h1>
-  <p class="lead">Enunciado e folhas de resposta em <a href="#f-prova">p3_antiga/</a>. A folha é de outro aluno: nota 6,8 no topo, 2,5 marcado na Q1. As fotos só têm resposta para a Q1 e a Q3. Para cada questão: o enunciado, a resolução completa, o que a folha mostra e o widget com os números da questão.</p>
+  <p class="lead">Enunciado e folhas de resposta em <a href="#f-prova">p3_antiga/</a>, sem data. Há mais duas resolvidas: a <a href="#p3a23">P3 de 2023</a> e a <a href="#p3a24">P3 de 2024</a>. A folha é de outro aluno: nota 6,8 no topo, 2,5 marcado na Q1. As fotos só têm resposta para a Q1 e a Q3. Para cada questão: o enunciado, a resolução completa, o que a folha mostra e o widget com os números da questão.</p>
 
   <section class="sub" id="p3ant--q1" data-nav="Q1 · controlador DMA">
     <div class="sub-head"><h2>Questão 1: controlador DMA</h2><span class="chip exam">slides 36–39 do cap. 6</span></div>
@@ -1560,6 +1577,208 @@ p,li{max-width:none}
   </section>
 </section>
 
+<section class="page" id="p3a23" data-group="exams" data-k="23" data-nav="P3 de 2023 resolvida">
+  <p class="eyebrow">3ª Prova de Arquitetura de Computadores · dezembro de 2023</p>
+  <h1>P3 de 2023, resolvida</h1>
+  <p class="lead">Enunciado em <a href="#f-prova">p3_antiga/P3-2023-dez.webp</a>. Só o enunciado, sem folha de resposta nem nota. As marcas à mão na foto são anotações de quem fotografou: "4 bytes" ao lado de 32 bits, "8 palavras" ao lado de 32 bytes, círculos em "número de transações" e "64K palavras" e um "CPI<sub>BASE</sub> +" no pé. Valores: 3,0 + 3,0 + 4,0.</p>
+
+  <section class="sub" id="p3a23--q1" data-nav="Q1 · cache direta e a melhoria">
+    <div class="sub-head"><h2>Questão 1: cache direta e como melhorar</h2><span class="chip exam">3,0 · slides 9–14, 38–44 do cap. 5</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Considere uma memória cache mapeada diretamente com 32 palavras de 32 bits, cada linha com 2 palavras. a) Para o acesso com a sequência de endereços (de palavras da memória principal) 128, 100, 201, 33, 200, 129, 40, indique quais são faltas e quais são acertos. b) Para melhorar o número de acertos, para a mesma sequência de acessos, qual seria a sua solução (não utilizar mapeamento totalmente associativo)? Justificar a escolha e mostrar quais são faltas e quais são acertos.</p></div>
+    <h3>a) Mapeamento direto</h3>
+    <p>32 palavras ÷ 2 palavras por linha = <b>16 linhas</b>. Endereço de palavra: <b>bloco = ⌊end./2⌋</b>, <b>linha = bloco mod 16</b>, tag = ⌊bloco/16⌋. Com endereços até 255 (8 bits): tag 3 bits | linha 4 bits | palavra 1 bit.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>end.</th><th>bloco (palavras)</th><th>linha</th><th>tag</th><th>resultado</th><th>linha depois</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>128</td><td>64 (128, 129)</td><td>0</td><td>4</td><td>falta</td><td>L0: [128, 129]</td></tr>
+        <tr><td>2</td><td>100</td><td>50 (100, 101)</td><td>2</td><td>3</td><td>falta</td><td>L2: [100, 101]</td></tr>
+        <tr><td>3</td><td>201</td><td>100 (200, 201)</td><td>4</td><td>6</td><td>falta</td><td>L4: [200, 201]</td></tr>
+        <tr><td>4</td><td>33</td><td>16 (32, 33)</td><td>0</td><td>1</td><td>falta, tira o 128–129</td><td>L0: [32, 33]</td></tr>
+        <tr><td>5</td><td>200</td><td>100 (200, 201)</td><td>4</td><td>6</td><td><b>acerto</b></td><td>L4: [200, 201]</td></tr>
+        <tr><td>6</td><td>129</td><td>64 (128, 129)</td><td>0</td><td>4</td><td>falta, tira o 32–33</td><td>L0: [128, 129]</td></tr>
+        <tr><td>7</td><td>40</td><td>20 (40, 41)</td><td>4</td><td>1</td><td>falta, tira o 200–201</td><td>L4: [40, 41]</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>1 acerto, 6 faltas.</b> No fim: L0 = [128, 129], L2 = [100, 101], L4 = [40, 41]; as outras 13 linhas vazias. O 200 acerta porque o 201 trouxe o bloco inteiro (as duas palavras).</p>
+    <h3>b) A solução: 2-way set-associative</h3>
+    <p>Por que as faltas aconteceram: são <b>5 blocos diferentes</b> (64, 50, 100, 16, 20), então 5 faltas são <b>compulsórias</b> em qualquer cache, e o máximo possível é 2 acertos. A única falta a mais é a do 129, que é <b>de conflito</b>: os blocos 64 e 16 caem os dois na linha 0 e um expulsa o outro, com a cache quase vazia. Conflito se resolve com <b>associatividade</b> (slides 38–44): com 2 vias, dois blocos que caem no mesmo lugar ficam juntos.</p>
+    <p>Mesma capacidade, 16 blocos ÷ 2 vias = <b>8 conjuntos</b>; conjunto = bloco mod 8, tag = ⌊bloco/8⌋, LRU.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>end.</th><th>bloco</th><th>conjunto</th><th>tag</th><th>resultado</th><th>conjunto depois (via 0 · via 1)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>128</td><td>64</td><td>0</td><td>8</td><td>falta</td><td>C0: [128, 129] · —</td></tr>
+        <tr><td>2</td><td>100</td><td>50</td><td>2</td><td>6</td><td>falta</td><td>C2: [100, 101] · —</td></tr>
+        <tr><td>3</td><td>201</td><td>100</td><td>4</td><td>12</td><td>falta</td><td>C4: [200, 201] · —</td></tr>
+        <tr><td>4</td><td>33</td><td>16</td><td>0</td><td>2</td><td>falta</td><td>C0: [128, 129] · [32, 33]</td></tr>
+        <tr><td>5</td><td>200</td><td>100</td><td>4</td><td>12</td><td><b>acerto</b></td><td>C4: [200, 201] · —</td></tr>
+        <tr><td>6</td><td>129</td><td>64</td><td>0</td><td>8</td><td><b>acerto</b></td><td>C0: [128, 129] · [32, 33]</td></tr>
+        <tr><td>7</td><td>40</td><td>20</td><td>4</td><td>2</td><td>falta</td><td>C4: [200, 201] · [40, 41]</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>2 acertos, 5 faltas</b>: o ótimo para esta sequência, porque as 5 faltas que sobram são todas compulsórias. Uma 4-way também dá 2 acertos, mas custa 4 comparadores por acesso; a 2-way já chega ao máximo, então é a escolha mais barata.</p>
+    <div class="note"><b class="t">E aumentar o bloco?</b><p>Com a mesma capacidade em blocos de 4 palavras (8 linhas), o resultado é o mesmo da direta: 1 acerto. O 128 e o 33 continuam caindo na mesma linha (blocos 32 e 8, os dois na linha 0). Bloco maior combate a falta compulsória (localidade espacial), não a de conflito. Diga isso para justificar a escolha.</p></div>
+    <p><button class="btn" type="button" data-load="simTool:p23q1a">a) direta no simulador</button> <button class="btn" type="button" data-load="simTool:p23q1b">b) 2-way</button> <button class="btn" type="button" data-load="simTool:p23q1-b4">blocos de 4</button></p>
+  </section>
+
+  <section class="sub" id="p3a23--q2" data-nav="Q2 · barramento assíncrono, 64K palavras">
+    <div class="sub-head"><h2>Questão 2: transações, latência e banda num barramento assíncrono</h2><span class="chip exam">3,0 · slides 8–19 do cap. 6</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Suponha uma comunicação assíncrona entre CPU e um sistema de memória (representada pela figura 1) que: Memória: trabalhe com blocos de 256 palavras de 32 bits; acesse, por vez, bloco de 256 palavras; o tempo de acesso para a leitura das primeiras 8 palavras é de 20 ns; o tempo de acesso para cada conjunto adicional de 8 palavras é de 10 ns. Barramento: um barramento de endereços/dados multiplexado de 32 bytes; tempo de handshaking de 2 ns; são necessários 2 tempos de handshaking entre cada transferência de grupo de 8 palavras. Calcule o número de transações, a latência (em segundos) e o bandwidth (em MBytes/seg) para uma leitura de 64K palavras.</p></div>
+    <p>É o <a href="#es--blocos">exemplo 2 dos slides 18–19</a> com o barramento assíncrono: cada <b>handshake de 2 ns</b> faz o papel do ciclo de clock. A figura 1 não está na foto.</p>
+    <p><b>Suposições</b> (escreva na prova): 1 handshake transfere uma palavra do barramento (o endereço, ou 32 bytes de dados); o endereço usa 1 handshake, porque o barramento é multiplexado; o enunciado <b>não fala em sobreposição</b>, então a memória só lê o grupo seguinte depois de o anterior ser enviado.</p>
+    <ol class="plain">
+      <li><b>Quantidade</b>: 64K = 65.536 palavras ÷ 256 = <b>256 blocos = 256 transações</b>. Barramento de 32 bytes = 8 palavras, então cada grupo de 8 palavras sai em <b>1 handshake</b>; 256 ÷ 8 = 32 grupos por bloco.</li>
+      <li><b>Endereço</b>: 1 handshake = <b>2 ns</b>.</li>
+      <li><b>1º grupo</b>: memória 20 ns + envio 2 ns + intervalo 2 × 2 = 4 ns = <b>26 ns</b>.</li>
+      <li><b>Cada um dos outros 31 grupos</b>: memória 10 ns + envio 2 ns + intervalo 4 ns = <b>16 ns</b> → 31 × 16 = 496 ns.</li>
+      <li><b>Por bloco</b>: 2 + 26 + 496 = <b>524 ns</b> (262 handshakes).</li>
+      <li><b>Latência</b>: 256 × 524 = <b>134.144 ns ≈ 1,34 × 10⁻⁴ s</b> (134 µs).</li>
+      <li><b>Banda</b>: 65.536 × 4 B = 262.144 B ÷ 134,144 µs = <b>1954,2 MB/s</b> (≈ 1,95 GB/s).</li>
+      <li><b>Transações por segundo</b>: 256 ÷ 134,144 µs = <b>1,91 × 10⁶</b>.</li>
+    </ol>
+    <div class="note warn"><b class="t">Como as suposições mudam o número</b><ul class="plain">
+      <li><b>Com sobreposição</b> (a memória lê o grupo seguinte enquanto o anterior é enviado, como no exemplo 2): cada grupo depois do 1º custa max(2 + 4, 10) = 10 ns; bloco = 2 + 20 + 31 × 10 + 6 = <b>338 ns</b>; total <b>86.528 ns</b>, 3029,6 MB/s, 2,96 × 10⁶ transações/s.</li>
+      <li>Se "transação" for cada uso do barramento, e não cada bloco: 256 endereços + 8192 grupos de dados = <b>8448</b>. A leitura dos slides (transação = um bloco: endereço e dados) dá 256.</li>
+    </ul><p>A prova de 2024 diz explicitamente "supor superposição"; esta não diz. Escreva qual você usou, e a conta inteira vale do mesmo jeito.</p></div>
+    <p><button class="btn" type="button" data-load="busBlockTool:p23q2">abrir na calculadora</button> <button class="btn" type="button" data-load="busBlockTool:p23q2-ov">com sobreposição</button></p>
+  </section>
+
+  <section class="sub" id="p3a23--q3" data-nav="Q3 · CPI com L1, L2 e L2′">
+    <div class="sub-head"><h2>Questão 3: CPI com dois e três níveis de cache</h2><span class="chip exam">4,0 · slides 48–53 do cap. 5</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Supondo um sistema hierárquico de memória que inicialmente tenha 2 níveis de memórias caches com as seguintes características: a taxa de erros/instrução na cache L1 = 4%; a taxa de erros/instrução na cache L2 = 1%. Sabendo que o tempo de acesso à memória principal é de 100 nseg, da L2 é de 10 nseg, a L1 é de 2,5 nseg, a frequência da CPU é de 2 GHz e a CPI base é 1, calcule: a) com apenas a cache L1, a CPI efetiva; b) com a cache L1 e L2, a CPI efetiva; c) supondo um novo nível de cache entre L1 e L2 (chamaremos de L2′) com taxa de erros/instrução na cache L2′ = 0,5% e tempo de acesso de 20 nseg, calcule com os 3 níveis de cache a CPI efetiva; d) compare os cenários, quantitativamente, e discuta os resultados.</p></div>
+    <p>Ciclo = 1 ÷ 2 GHz = <b>0,5 ns</b>. Penalidades: memória 100 ÷ 0,5 = <b>200 ciclos</b>; L2 10 ÷ 0,5 = <b>20 ciclos</b>; L2′ 20 ÷ 0,5 = <b>40 ciclos</b>. O tempo da L1 (2,5 ns) <b>não entra</b>: o CPI base 1 já supõe acerto na L1 (slide 49), do mesmo jeito que o exemplo dos slides não dá o tempo da L1.</p>
+    <ol class="plain">
+      <li><b>a) Só L1</b>: CPI = 1 + 0,04 × 200 = 1 + 8 = <b>9</b>.</li>
+      <li><b>b) L1 + L2</b>: CPI = 1 + 0,04 × 20 + 0,01 × 200 = 1 + 0,8 + 2 = <b>3,8</b>.</li>
+      <li><b>c) L1 + L2 + L2′</b>, com a L2′ como terceiro nível (veja o aviso abaixo): CPI = 1 + 0,04 × 20 + 0,01 × 40 + 0,005 × 200 = 1 + 0,8 + 0,4 + 1,0 = <b>3,2</b>.</li>
+      <li><b>d) Comparação</b>: a L2 deixa a máquina 9 ÷ 3,8 = <b>2,37×</b> mais rápida; o terceiro nível, 9 ÷ 3,2 = <b>2,81×</b> em relação a só L1 e 3,8 ÷ 3,2 = <b>1,19×</b> em relação a L1 + L2. Os ciclos de stall por instrução caem de 8 para 2,8 e depois para 2,2: cada nível novo ganha menos que o anterior, porque só atua sobre o que sobrou do nível de cima (4% → 1% → 0,5%). Mesmo com 3 níveis, a memória ainda custa 1,0 dos 2,2 ciclos de stall.</li>
+    </ol>
+    <div class="note bad"><b class="t">O enunciado do item c não fecha como está escrito</b><p>Uma cache <b>entre</b> L1 e L2 recebe os misses da L1 e passa para a L2 só o que ela errou. Então o miss global da L2 (1%) não pode ser maior que o da L2′ (0,5%): todo acesso que chega à L2 já errou na L2′. E uma cache mais perto da CPU costuma ser mais rápida, mas a L2′ (20 ns) é mais lenta que a L2 (10 ns). Os números só fazem sentido com a L2′ <b>depois</b> da L2, como um terceiro nível: L1 → L2 → L2′ → memória, que é a conta acima. Se fizer a conta na ordem literal, dá 1 + 0,04 × 40 + 0,005 × 20 + 0,01 × 200 = 4,7, <b>pior</b> que sem ela. Escreva na prova a ordem que usou e por quê; se der, pergunte ao professor na hora.</p></div>
+    <p><button class="btn" type="button" data-load="cpiTool:p23q3">abrir na calculadora (com o 3º nível)</button></p>
+  </section>
+
+  <section class="sub" id="p3a23--licoes" data-nav="Lições">
+    <div class="sub-head"><h2>Lições</h2></div>
+    <ul class="plain">
+      <li>"Como melhorar os acertos" se responde pela <b>causa</b> das faltas: conte os blocos distintos (faltas compulsórias, que nada evita) e veja se o resto é conflito (associatividade) ou capacidade (cache maior).</li>
+      <li>Barramento assíncrono: troque "ciclo de clock" por "handshake" e faça a conta do exemplo 2 dos slides. O que muda de uma prova para outra é a sobreposição e onde entra o intervalo; escreva as duas coisas.</li>
+      <li>Num enunciado que se contradiz, mostre a contradição em uma linha, escolha uma leitura e siga.</li>
+    </ul>
+  </section>
+</section>
+
+<section class="page" id="p3a24" data-group="exams" data-k="24" data-nav="P3 de 2024 resolvida">
+  <p class="eyebrow">3ª Prova de Arquitetura de Computadores · dezembro de 2024</p>
+  <h1>P3 de 2024, resolvida</h1>
+  <p class="lead">Enunciado em <a href="#f-prova">p3_antiga/P3-2024-dez.webp</a>. Só o enunciado, sem folha de resposta. Valores: 1,5 + 2,5 + 3,0 + 3,0. A Q4 (instrução JAL no pipeline) é matéria do cap. 4, da P2.</p>
+
+  <section class="sub" id="p3a24--q1" data-nav="Q1 · DMA no modo por blocos">
+    <div class="sub-head"><h2>Questão 1: controlador DMA e diagrama de tempo por blocos</h2><span class="chip exam">1,5 · slides 36–39 do cap. 6</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Desenhe e explique um controlador DMA. Explique como é feita uma operação DMA nos 3 modos. Desenhe o diagrama de tempo de uma transferência no modo em blocos.</p></div>
+    <p>O controlador, a operação passo a passo e os 3 modos são a mesma resposta da <a href="#p3ant--q1">Q1 da P3 anterior</a> (partes 1 a 3): registradores IOADDR, DC e DATAIO, a lógica de controle com DMA REQ, DMA ACK e INT REQ, e a tabela dos modos com as prioridades do slide 37. O que muda é o diagrama de tempo: agora no modo <b>por blocos</b> (burst), e não em cycle stealing.</p>
+    <!--SVG:burst--><figure class="fig"><svg viewBox="0 0 624 316" role="img" aria-label="Diagrama de tempo do DMA no modo por blocos com quatro palavras" style="width:100%;max-width:624px;height:auto"><g font-family="var(--mono)" font-size="11.5" fill="var(--ink)"><line x1="170" y1="26" x2="170" y2="308" stroke="var(--rule)"/><line x1="207" y1="26" x2="207" y2="308" stroke="var(--rule)"/><line x1="244" y1="26" x2="244" y2="308" stroke="var(--rule)"/><line x1="281" y1="26" x2="281" y2="308" stroke="var(--rule)"/><line x1="318" y1="26" x2="318" y2="308" stroke="var(--rule)"/><line x1="355" y1="26" x2="355" y2="308" stroke="var(--rule)"/><line x1="392" y1="26" x2="392" y2="308" stroke="var(--rule)"/><line x1="429" y1="26" x2="429" y2="308" stroke="var(--rule)"/><line x1="466" y1="26" x2="466" y2="308" stroke="var(--rule)"/><line x1="503" y1="26" x2="503" y2="308" stroke="var(--rule)"/><line x1="540" y1="26" x2="540" y2="308" stroke="var(--rule)"/><line x1="577" y1="26" x2="577" y2="308" stroke="var(--rule)"/><line x1="614" y1="26" x2="614" y2="308" stroke="var(--rule)"/><text x="188.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">1</text><text x="225.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">2</text><text x="262.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">3</text><text x="299.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">4</text><text x="336.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">5</text><text x="373.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">6</text><text x="410.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">7</text><text x="447.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">8</text><text x="484.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">9</text><text x="521.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">10</text><text x="558.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">11</text><text x="595.5" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">12</text><text x="6" y="20" fill="var(--muted)" font-size="10">ciclo de barramento</text><text x="6" y="55">CPU programa o DMA</text><text x="6" y="89">Disco → buffer</text><text x="6" y="123">DMA REQ</text><text x="6" y="157">DMA ACK</text><text x="6" y="191">Barramento</text><text x="6" y="225">Memória grava</text><text x="6" y="259">DC (faltam)</text><text x="6" y="293">INT REQ</text><path d="M170,60 L170,42 L207,42 L244,42 L244,60 L281,60 L318,60 L355,60 L392,60 L429,60 L466,60 L503,60 L540,60 L577,60 L614,60" fill="none" stroke="var(--muted)" stroke-width="2"/><path d="M170,94 L207,94 L244,94 L244,76 L281,76 L318,76 L318,94 L355,94 L392,94 L429,94 L466,94 L503,94 L540,94 L577,94 L614,94" fill="none" stroke="var(--blue)" stroke-width="2"/><path d="M170,128 L207,128 L244,128 L281,128 L318,128 L318,110 L355,110 L392,110 L429,110 L466,110 L503,110 L503,128 L540,128 L577,128 L614,128" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M170,162 L207,162 L244,162 L281,162 L318,162 L355,162 L355,144 L392,144 L429,144 L466,144 L503,144 L503,162 L540,162 L577,162 L614,162" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M170,230 L207,230 L244,230 L281,230 L318,230 L355,230 L355,212 L392,212 L429,212 L466,212 L503,212 L503,230 L540,230 L577,230 L614,230" fill="none" stroke="var(--amber)" stroke-width="2"/><path d="M170,298 L207,298 L244,298 L281,298 L318,298 L355,298 L392,298 L429,298 L466,298 L503,298 L503,280 L540,280 L577,280 L577,298 L614,298" fill="none" stroke="var(--danger)" stroke-width="2"/><rect x="172" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="188.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="209" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="225.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="246" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="262.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="283" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="299.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="320" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="336.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="357" y="176" width="33" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--rule-strong)"/><text x="373.5" y="191" text-anchor="middle" font-weight="600" font-size="10">DMA</text><rect x="394" y="176" width="33" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--rule-strong)"/><text x="410.5" y="191" text-anchor="middle" font-weight="600" font-size="10">DMA</text><rect x="431" y="176" width="33" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--rule-strong)"/><text x="447.5" y="191" text-anchor="middle" font-weight="600" font-size="10">DMA</text><rect x="468" y="176" width="33" height="22" rx="3" fill="var(--accent-soft)" stroke="var(--rule-strong)"/><text x="484.5" y="191" text-anchor="middle" font-weight="600" font-size="10">DMA</text><rect x="505" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="521.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="542" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="558.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><rect x="579" y="176" width="33" height="22" rx="3" fill="var(--surface-2)" stroke="var(--rule-strong)"/><text x="595.5" y="191" text-anchor="middle" font-weight="400" font-size="10">CPU</text><text x="188.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">—</text><text x="225.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">4</text><text x="262.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">4</text><text x="299.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">4</text><text x="336.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">4</text><text x="373.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">4</text><text x="410.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">3</text><text x="447.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">2</text><text x="484.5" y="259" text-anchor="middle" fill="var(--ink)" font-size="11">1</text><text x="521.5" y="259" text-anchor="middle" fill="var(--danger)" font-size="11">0</text><text x="558.5" y="259" text-anchor="middle" fill="var(--danger)" font-size="11">0</text><text x="595.5" y="259" text-anchor="middle" fill="var(--danger)" font-size="11">0</text><text x="373.5" y="236" text-anchor="middle" fill="var(--amber)" font-size="9">p1</text><text x="410.5" y="236" text-anchor="middle" fill="var(--amber)" font-size="9">p2</text><text x="447.5" y="236" text-anchor="middle" fill="var(--amber)" font-size="9">p3</text><text x="484.5" y="236" text-anchor="middle" fill="var(--amber)" font-size="9">p4</text></g></svg><figcaption>Modo por blocos, um bloco de 4 palavras do disco para a memória. A CPU programa o controlador (ciclos 1–2) e segue; o disco enche o buffer; o DMA pede o barramento (REQ, ciclo 5), recebe ACK quando a CPU termina o ciclo dela e transfere as 4 palavras seguidas (ciclos 6–9), sem devolver o barramento no meio; DC chega a 0, REQ cai e sobe INT REQ (ciclos 10–11).</figcaption></figure><!--/SVG:burst-->
+    <p>Leitura do diagrama: a CPU <b>programa</b> o controlador (endereço de memória em IOADDR, número de palavras em DC, sentido) e volta ao seu trabalho; o disco enche o buffer do controlador; o DMA levanta <b>REQ</b>; a CPU termina o ciclo de barramento que estava fazendo e dá <b>ACK</b>; o DMA fica com o barramento <b>até o fim do bloco</b>, uma palavra por ciclo, com IOADDR++ e DC−− a cada uma; com DC = 0 ele abaixa REQ, a CPU volta ao barramento e o controlador levanta <b>INT REQ</b>. A diferença para o cycle stealing é que REQ e ACK sobem <b>uma vez por bloco</b>, e não uma vez por palavra, e a CPU não usa o barramento no meio.</p>
+    <p><button class="btn" type="button" data-load="dmaModesTool:bloco">ver o modo por blocos ciclo a ciclo</button></p>
+  </section>
+
+  <section class="sub" id="p3a24--q2" data-nav="Q2 · latência e banda, 1K palavras">
+    <div class="sub-head"><h2>Questão 2: latência, banda e transações por segundo</h2><span class="chip exam">2,5 · slides 8–19 do cap. 6</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Suponha um sistema com as seguintes características: tempo de handshaking = 20 ns; sistema de memória e barramento suportando acesso de blocos de 16 palavras de 32 bits e barramento de 128 bits assíncrono; são necessários dois tempos de handshaking entre duas operações (de leitura ou escrita, das 16 palavras); o tempo de acesso à memória para as primeiras 8 palavras é de 100 ns; cada conjunto adicional de 8 palavras leva 20 ns para ser lido. Supor que seja possível superposição de leitura e envio de dados. Calcular a latência e o bandwidth para uma leitura de 1K palavras, supondo transferência de blocos de 16 palavras. Calcule também o número de transições por segundo.</p></div>
+    <p>O exemplo 2 dos slides 18–19 com os números trocados e o handshake de 20 ns no lugar do ciclo. "Transições" é <b>transações</b>. Barramento de 128 bits = 4 palavras: cada grupo de 8 palavras sai em <b>2 handshakes</b> (40 ns).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>de (ns)</th><th>até (ns)</th><th>barramento</th><th>memória</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>20</td><td>endereço (1 handshake)</td><td>—</td></tr>
+        <tr><td>20</td><td>120</td><td>—</td><td>lê as 8 primeiras palavras (100 ns)</td></tr>
+        <tr><td>120</td><td>160</td><td>envia as 8 primeiras (2 handshakes)</td><td>lê as 8 seguintes (20 ns, escondidos no envio)</td></tr>
+        <tr><td>160</td><td>200</td><td>envia as 8 seguintes (2 handshakes)</td><td>—</td></tr>
+        <tr><td>200</td><td>240</td><td>intervalo entre operações (2 handshakes)</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="plain">
+      <li><b>Por bloco</b>: 20 + 100 + 40 + 40 + 40 = <b>240 ns</b> (12 handshakes).</li>
+      <li><b>Quantidade</b>: 1K = 1024 palavras ÷ 16 = <b>64 blocos</b> (64 transações).</li>
+      <li><b>Latência</b>: 64 × 240 = <b>15.360 ns = 15,36 µs</b> (1,536 × 10⁻⁵ s).</li>
+      <li><b>Banda</b>: 1024 × 4 B = 4096 B ÷ 15,36 µs = <b>266,67 MB/s</b>.</li>
+      <li><b>Transações por segundo</b>: 64 ÷ 15,36 µs = <b>4,17 × 10⁶</b>.</li>
+    </ol>
+    <div class="note warn"><b class="t">Onde entram os 2 handshakes de intervalo</b><p>O enunciado diz "entre duas operações (de leitura ou escrita, das 16 palavras)": uma vez por <b>bloco</b>, que é a conta acima. No exemplo 2 dos slides o intervalo vem depois de <b>cada grupo</b> (2 de envio + 2 de intervalo por grupo de 4). Nesse molde: bloco = 20 + 100 + 2 × (40 + 40) = <b>280 ns</b>; total 17.920 ns, 228,57 MB/s, 3,57 × 10⁶ transações/s. Diga qual leitura usou.</p></div>
+    <p><button class="btn" type="button" data-load="busBlockTool:p24q2">abrir na calculadora</button> <button class="btn" type="button" data-load="busBlockTool:p24q2-sl">no molde do slide</button></p>
+  </section>
+
+  <section class="sub" id="p3a24--q3" data-nav="Q3 · 4-way com blocos de 1 e de 4">
+    <div class="sub-head"><h2>Questão 3: cache 4-way com blocos de 1 e de 4 palavras</h2><span class="chip exam">3,0 · slides 18, 38–44 do cap. 5</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Considere uma cache 4-way set associative, de 256 palavras, conforme descrito abaixo: a) com blocos de uma palavra cada, inicialmente vazia; b) com blocos de 4 palavras cada, inicialmente vazia. Para as duas configurações, identifique, com as referências 1, 4, 8, 5, 20, 17, 19, 56, 9, 11, 4, quais são falta e quais são acertos e mostre o conteúdo final da cache após o processamento de todas as referências. Qual é a melhor configuração e por quê?</p></div>
+    <h3>a) Blocos de 1 palavra</h3>
+    <p>256 blocos ÷ 4 vias = <b>64 conjuntos</b>; conjunto = end. mod 64, tag = ⌊end./64⌋ = 0 para todas as referências (todas &lt; 64).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>end.</th><th>1</th><th>4</th><th>8</th><th>5</th><th>20</th><th>17</th><th>19</th><th>56</th><th>9</th><th>11</th><th>4</th></tr></thead>
+      <tbody>
+        <tr><td>conjunto</td><td>1</td><td>4</td><td>8</td><td>5</td><td>20</td><td>17</td><td>19</td><td>56</td><td>9</td><td>11</td><td>4</td></tr>
+        <tr><td>resultado</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td><b>A</b></td></tr>
+      </tbody>
+    </table></div>
+    <p><b>10 faltas, 1 acerto</b> (o segundo 4). Conteúdo final: os conjuntos 1, 4, 5, 8, 9, 11, 17, 19, 20 e 56 têm, cada um, a palavra de mesmo número na via 0; os outros 54 conjuntos e as vias 1 a 3 ficam vazios.</p>
+    <h3>b) Blocos de 4 palavras</h3>
+    <p>256 ÷ 4 = 64 blocos ÷ 4 vias = <b>16 conjuntos</b>; bloco = ⌊end./4⌋, conjunto = bloco mod 16, tag 0 para todas.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>end.</th><th>1</th><th>4</th><th>8</th><th>5</th><th>20</th><th>17</th><th>19</th><th>56</th><th>9</th><th>11</th><th>4</th></tr></thead>
+      <tbody>
+        <tr><td>bloco = conjunto</td><td>0</td><td>1</td><td>2</td><td>1</td><td>5</td><td>4</td><td>4</td><td>14</td><td>2</td><td>2</td><td>1</td></tr>
+        <tr><td>resultado</td><td>F</td><td>F</td><td>F</td><td><b>A</b></td><td>F</td><td>F</td><td><b>A</b></td><td>F</td><td><b>A</b></td><td><b>A</b></td><td><b>A</b></td></tr>
+      </tbody>
+    </table></div>
+    <p><b>6 faltas, 5 acertos.</b> Conteúdo final, todos na via 0: C0 = palavras 0–3, C1 = 4–7, C2 = 8–11, C4 = 16–19, C5 = 20–23, C14 = 56–59.</p>
+    <h3>Qual é melhor</h3>
+    <p>A <b>(b)</b>: 5 acertos contra 1, com a mesma capacidade (256 palavras). As referências têm <b>localidade espacial</b> (4 e 5; 17 e 19; 8, 9 e 11): um bloco de 4 palavras traz as vizinhas junto, e cada falta vira acertos depois. Em nenhuma das duas um conjunto recebeu mais de um bloco, então as 4 vias não fizeram diferença aqui. O custo do bloco maior é a <b>penalidade de falta</b> maior (4 palavras para trazer em vez de 1) e, com a capacidade fixa, menos blocos na cache, o que aumenta os conflitos quando o bloco cresce demais (slide 18).</p>
+    <p><button class="btn" type="button" data-load="simTool:p24q3a">a) no simulador</button> <button class="btn" type="button" data-load="simTool:p24q3b">b) no simulador</button></p>
+  </section>
+
+  <section class="sub" id="p3a24--q4" data-nav="Q4 · JAL no pipeline (P2)">
+    <div class="sub-head"><h2>Questão 4: a instrução JAL no pipeline</h2><span class="chip ext">3,0 · matéria da P2 (cap. 4)</span></div>
+    <div class="note"><b class="t">Enunciado</b><p>Dado o CPU anexo, implementar a instrução JAL ADDRESS. Mostrar as alterações necessárias que tenha o melhor compromisso custo × desempenho. Explicar o funcionamento, discutindo os problemas das instruções seguintes e a solução para mitigá-los. Gerar os sinais de controle, por estágios de pipeline.</p></div>
+    <div class="note ext"><b class="t">Fora dos caps. 5 e 6</b><p>É pipeline e hazards, do cap. 4, que caiu na P2. A CPU anexa não está na foto; a resposta usa o pipeline dos slides do cap. 4 com o desvio decidido no ID, forwarding e IF.Flush. Revise no caderno da P2: <a href="../P2/arquitetura_notebook_p2.html#mono--jump">jump no monociclo</a>, <a href="../P2/arquitetura_notebook_p2.html#pipe--controle">controle do pipeline</a>, <a href="../P2/arquitetura_notebook_p2.html#hazards--controle">hazards de controle</a> e o jal resolvido no <a href="../P2/arquitetura_notebook_p2.html#treino">banco de treino</a> (T3).</p></div>
+    <p><b>O que a instrução faz</b>: tipo J, <code>opcode 3 | endereço 26 bits</code>. <b>$31 ← PC + 4</b> (endereço de retorno) e <b>PC ← PC+4[31:28] ‖ endereço ‖ 00</b>.</p>
+    <h3>Alterações (o melhor custo × desempenho)</h3>
+    <ol class="plain">
+      <li><b>Desvio no ID.</b> O alvo só precisa dos 26 bits da instrução e de PC + 4, que já estão no IF/ID: um <b>deslocador</b> (&lt;&lt; 2), a junção com PC+4[31:28] e uma entrada nova no <b>mux do PC</b>, comandada pelo sinal <b>Jump</b>. Decidir no ID custa só 1 ciclo; deixar para o MEM custaria 3.</li>
+      <li><b>Endereço de retorno pelo caminho da ULA.</b> O ID/EX já leva PC + 4 (usado no somador do beq). No EX, um <b>mux 2:1 depois da ULA</b> (sinal <b>Link</b>) põe PC + 4 no campo de resultado do EX/MEM. Assim o valor segue até o WB pelo caminho normal, e o <b>forwarding existente</b> já o entrega às instruções seguintes, sem campo novo nos registradores de pipeline.</li>
+      <li><b>Registrador 31.</b> O mux RegDst ganha uma 3ª entrada, a constante 31 (RegDst passa a ter 2 bits).</li>
+    </ol>
+    <p>A alternativa de carregar PC + 4 em campos próprios até o WB e pôr uma 3ª entrada no MemtoReg também funciona, mas custa mais registradores de pipeline e obriga a ensinar a unidade de forwarding a pegar esse campo novo.</p>
+    <h3>Funcionamento e os problemas das instruções seguintes</h3>
+    <ul class="plain">
+      <li><b>Hazard de controle</b>: quando o JAL é decodificado no ID, a instrução seguinte (PC + 4) já foi buscada no IF. <b>Solução</b>: IF.Flush = 1 zera o IF/ID (vira bolha). Custa <b>1 ciclo</b> por JAL. Com <b>delay slot</b>, o compilador põe ali uma instrução útil e o ciclo não se perde (no MIPS real, por isso, o retorno é PC + 8).</li>
+      <li><b>Hazard de dados</b>: a primeira instrução do procedimento pode ler $31 (por exemplo, <code>sw $ra, 0($sp)</code>). Ela chega ao EX quando o JAL está no WB, e o forwarding do MEM/WB entrega o valor, sem stall. Isso só funciona sem hardware novo porque o PC + 4 viaja no campo de resultado.</li>
+    </ul>
+    <h3>Sinais de controle por estágio</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>estágio</th><th>sinais do JAL</th></tr></thead>
+      <tbody>
+        <tr><td>ID</td><td>Jump = 1 (o PC recebe o alvo) · IF.Flush = 1 (descarta a instrução buscada)</td></tr>
+        <tr><td>EX</td><td>RegDst = 2 (registrador 31) · Link = 1 (PC + 4 no resultado) · ALUSrc, ALUOp = X</td></tr>
+        <tr><td>MEM</td><td>Branch = 0 · MemRead = 0 · MemWrite = 0</td></tr>
+        <tr><td>WB</td><td>RegWrite = 1 · MemtoReg = 0 (o "resultado da ULA", que agora é PC + 4)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sub" id="p3a24--licoes" data-nav="As três P3 juntas">
+    <div class="sub-head"><h2>O que as três P3 repetem</h2></div>
+    <div class="tbl"><table>
+      <thead><tr><th>tema</th><th><a href="#p3ant">P3 anterior</a></th><th><a href="#p3a23">2023</a></th><th>2024</th></tr></thead>
+      <tbody>
+        <tr><td>rastrear uma cache (falta/acerto e conteúdo)</td><td><a href="#p3ant--q3a">Q3a</a>: 2-way</td><td><a href="#p3a23--q1">Q1</a>: direta e a melhoria</td><td><a href="#p3a24--q3">Q3</a>: 4-way, blocos de 1 e de 4</td></tr>
+        <tr><td>latência e banda de blocos no barramento</td><td><a href="#p3ant--q2">Q2</a>: com DMA</td><td><a href="#p3a23--q2">Q2</a>: assíncrono, 64K palavras</td><td><a href="#p3a24--q2">Q2</a>: assíncrono, 1K palavras</td></tr>
+        <tr><td>CPI com caches multinível</td><td><a href="#p3ant--q4">Q4</a>: L1 + L2</td><td><a href="#p3a23--q3">Q3</a>: L1, L2 e um 3º nível</td><td>—</td></tr>
+        <tr><td>controlador DMA, modos e diagrama de tempo</td><td><a href="#p3ant--q1">Q1</a>: cycle stealing</td><td>—</td><td><a href="#p3a24--q1">Q1</a>: por blocos</td></tr>
+        <tr><td>desenho de memória virtual + TLB + cache</td><td><a href="#p3ant--q3b">Q3b</a></td><td>—</td><td>—</td></tr>
+        <tr><td>pipeline (matéria da P2)</td><td>—</td><td>—</td><td><a href="#p3a24--q4">Q4</a>: JAL</td></tr>
+      </tbody>
+    </table></div>
+    <p>Rastrear cache e calcular a banda de blocos caíram nas três; CPI multinível e DMA, em duas. Todas são os exemplos dos slides com outros números: <a href="#mem--exemplo">slides 9–14</a> e <a href="#mem--assoc">41–44</a>, <a href="#es--blocos">exemplo 2 dos slides 18–19</a>, <a href="#mem--multi">slides 49–53</a> e o <a href="#es--dma">controlador do slide 37</a>.</p>
+  </section>
+</section>
+
 <section class="page" id="f-s5" data-group="files" data-file="1" data-nav="Cap. 5 slides (PDF)">
   <p class="eyebrow">P3/Conteudo/Capitulo 5 Hierarquia de Memória_25.pdf</p>
   <h1>Slides do cap. 5: hierarquia de memória</h1>
@@ -1710,22 +1929,25 @@ p,li{max-width:none}
   </section>
 </section>
 
-<section class="page" id="f-prova" data-group="files" data-file="1" data-nav="p3_antiga/ (3 fotos)">
+<section class="page" id="f-prova" data-group="files" data-file="1" data-nav="p3_antiga/ (5 fotos)">
   <p class="eyebrow">P3/Conteudo/p3_antiga/</p>
-  <h1>P3 anterior (fotos)</h1>
-  <div class="filehead"><span>3 JPEG</span><span>~120 KB cada</span><span>WhatsApp, 31/08/2026</span></div>
-  <p class="lead">Enunciado da "3ª Prova de Arquitetura de Computadores" e duas folhas de resposta de outro aluno, com correção em vermelho.</p>
+  <h1>P3 antigas (fotos)</h1>
+  <div class="filehead"><span>3 JPEG + 2 WebP</span><span>110–145 KB cada</span><span>3 do WhatsApp, 31/08/2026 · 2 adicionadas em 06/12/2026</span></div>
+  <p class="lead">Três provas: a "3ª Prova de Arquitetura de Computadores" sem data, com duas folhas de resposta de outro aluno corrigidas em vermelho; e os enunciados das de dezembro de 2023 e de dezembro de 2024, sem resposta.</p>
   <section class="sub" id="f-prova--dentro" data-nav="O que tem dentro">
     <div class="sub-head"><h2>O que tem dentro</h2></div>
     <ul class="outline">
       <li><b>14.03.28</b><span>enunciado: Q1 (DMA), Q2 (latência DMA), Q3a/b (cache e memória virtual), Q4 (CPI com L2). Nota 6,8 no topo. → <a href="#p3ant">resolução</a></span></li>
       <li><b>14.03.47</b><span>resposta da Q1: diagrama do DMA, diagrama de cycle stealing, texto dos 3 modos; 2,5 marcado. → <a href="#p3ant--q1">Q1</a></span></li>
       <li><b>14.04.17</b><span>resposta da Q3a (contas e cache final) e da Q3b (esquema e texto). → <a href="#p3ant--q3a">Q3a</a>, <a href="#p3ant--q3b">Q3b</a></span></li>
+      <li><b>P3-2023-dez</b><span>enunciado de dez/2023: Q1 cache direta e a melhoria (3,0), Q2 barramento assíncrono, 64K palavras (3,0), Q3 CPI com L1, L2 e L2′ (4,0). Anotações à mão de quem fotografou, sem resposta. → <a href="#p3a23">resolução</a></span></li>
+      <li><b>P3-2024-dez</b><span>enunciado de dez/2024: Q1 DMA por blocos (1,5), Q2 barramento assíncrono, 1K palavras (2,5), Q3 4-way com blocos de 1 e de 4 (3,0), Q4 JAL no pipeline (3,0, matéria da P2). → <a href="#p3a24">resolução</a></span></li>
     </ul>
   </section>
   <section class="sub" id="f-prova--uso" data-nav="Como usar">
     <div class="sub-head"><h2>Como usar</h2></div>
-    <p>Faça a prova inteira no papel antes de abrir a resolução. As fotos não mostram respostas da Q2 e da Q4, nem o valor de cada questão.</p>
+    <p>Faça cada prova inteira no papel antes de abrir a resolução. Na prova sem data, as fotos não mostram respostas da Q2 e da Q4, nem o valor de cada questão. As de 2023 e 2024 trazem o valor de cada questão.</p>
+    <div class="note bad"><b class="t">Problemas</b><ul class="plain"><li>2023 Q2 cita uma "figura 1" que não está na foto (não faz falta para a conta).</li><li>2023 Q3c: a L2′ "entre L1 e L2" não fecha com os números; veja a <a href="#p3a23--q3">resolução</a>.</li><li>2024 Q4 cita uma "CPU anexa" que não está na foto, e escreve "transições" por "transações" na Q2.</li></ul></div>
   </section>
 </section>
 
@@ -2244,15 +2466,24 @@ function cpiSplit(c) {
   return { iStall, dStall, stall: iStall + dStall, cpi, ratio: cpi / c.cpiBase };
 }
 
-/* Multilevel caches (slides 48–53, P3 Q4, livro §5.4 p. 410). Times in ns, rates as fractions. */
+/* Multilevel caches (slides 48–53, P3 Q4, livro §5.4 p. 410). Times in ns, rates as fractions (misses per instruction).
+   Optional third level (P3 de 2023, Q3c): l3Ns and l3Miss; the L2 misses then go to it, and only l3Miss goes to memory. */
 function cpiMulti(c) {
   const cycle = 1 / c.ghz;
   const memPen = c.memNs / cycle;
   const l2Pen = c.l2Ns / cycle;
   const cpiL1 = c.cpiBase + c.l1Miss * memPen;
   const cpiL2 = c.cpiBase + c.l1Miss * l2Pen + c.globalMiss * memPen;
-  return { cycle, memPen, l2Pen, cpiL1, cpiL2, stallL1only: c.l1Miss * memPen,
+  const r = { cycle, memPen, l2Pen, cpiL1, cpiL2, stallL1only: c.l1Miss * memPen,
     stallL2hit: c.l1Miss * l2Pen, stallMem: c.globalMiss * memPen, speedup: cpiL1 / cpiL2 };
+  if (c.l3Ns > 0) {
+    r.l3Pen = c.l3Ns / cycle;
+    r.stallL3hit = c.globalMiss * r.l3Pen;
+    r.stallMem3 = c.l3Miss * memPen;
+    r.cpiL3 = c.cpiBase + r.stallL2hit + r.stallL3hit + r.stallMem3;
+    r.speedup3 = cpiL1 / r.cpiL3; r.speedup23 = cpiL2 / r.cpiL3;
+  }
+  return r;
 }
 
 /* Write-through cost without buffer (slide 20). */
@@ -2376,23 +2607,28 @@ const HANDSHAKE = [
   { n: 7, who: 'dispositivo', text: 'Dispositivo vê DataRdy baixo e abaixa Ack. Fim; pode começar outro pedido.', sig: { ReadReq: 0, Data: '', Ack: 0, DataRdy: 0 } }
 ];
 
-/* Transferência em blocos num barramento síncrono (slides 16–19).
-   c: { mhz, busBits, wordBits, blockWords, subWords, firstNs, nextNs, gap, addrCycles, totalWords } */
+/* Transferência em blocos num barramento síncrono (slides 16–19). Num barramento assíncrono, 1 ciclo = 1 handshake.
+   c: { mhz, busBits, wordBits, blockWords, subWords, firstNs, nextNs, gap, addrCycles, totalWords,
+        overlap (padrão true: o acesso ao grupo seguinte corre durante o envio do anterior, como no exemplo 2),
+        gapPer ('sub' padrão: o intervalo vem depois de cada grupo, como nos slides; 'block': uma vez por bloco) } */
 function busBlock(c) {
   const cyc = 1000 / c.mhz;                       // ns por ciclo
   const sub = c.subWords || c.blockWords;
   const nSub = c.blockWords / sub;
+  const overlap = c.overlap !== false, perSub = c.gapPer !== 'block';
   const sendCycles = Math.ceil(sub * c.wordBits / c.busBits);
   const firstCyc = Math.ceil(c.firstNs / cyc);
   const nextCyc = Math.ceil((c.nextNs || 0) / cyc);
-  const slot = sendCycles + c.gap;                // enviar um sub-bloco + intervalo
-  const extra = nSub > 1 ? (nSub - 1) * Math.max(0, nextCyc - slot) : 0; // acesso seguinte não escondido
-  const perBlock = c.addrCycles + firstCyc + nSub * slot + extra;
+  const slot = sendCycles + (perSub ? c.gap : 0); // enviar um grupo (+ intervalo, se ele é por grupo)
+  /* do início do envio de um grupo ao início do envio do seguinte */
+  const step = overlap ? Math.max(slot, nextCyc) : slot + nextCyc;
+  const extra = nSub > 1 ? (nSub - 1) * (step - slot) : 0; // ciclos de acesso não escondidos no envio
+  const perBlock = c.addrCycles + firstCyc + (nSub - 1) * step + sendCycles + c.gap;
   const transactions = c.totalWords / c.blockWords;
   const cycles = perBlock * transactions;
   const ns = cycles * cyc;
   const bytes = c.totalWords * c.wordBits / 8;
-  return { cyc, sub, nSub, sendCycles, firstCyc, nextCyc, slot, extra, perBlock, transactions, cycles, ns,
+  return { cyc, sub, nSub, overlap, perSub, sendCycles, firstCyc, nextCyc, slot, step, extra, perBlock, transactions, cycles, ns,
     tps: transactions / ns * 1e9, bw: bytes / ns * 1000, bytes };
 }
 
@@ -2563,7 +2799,22 @@ const SIM = [
     expect: { hits: 0 } },
   { id: 'b52b', name: 'Livro ex. 5.2.2 (direta, 8×2)', src: 'livro ex. 5.2.2 p. 484',
     cfg: { blocks: 8, ways: 1, wordsPerBlock: 2, policy: 'LRU' }, seq: [3, 180, 43, 2, 191, 88, 190, 14, 181, 44, 186, 253],
-    expect: { hits: 3 } }
+    expect: { hits: 3 } },
+  { id: 'p23q1a', name: 'P3 2023 Q1a (direta, 16×2)', src: 'P3 de 2023, questão 1a',
+    cfg: { blocks: 16, ways: 1, wordsPerBlock: 2, policy: 'LRU' }, seq: [128, 100, 201, 33, 200, 129, 40],
+    expect: { hits: 1, misses: 6, hm: 'MMMMHMM' } },
+  { id: 'p23q1b', name: 'P3 2023 Q1b (2-way, 16×2)', src: 'P3 de 2023, questão 1b (a solução do caderno)',
+    cfg: { blocks: 16, ways: 2, wordsPerBlock: 2, policy: 'LRU' }, seq: [128, 100, 201, 33, 200, 129, 40],
+    expect: { hits: 2, misses: 5, hm: 'MMMMHHM' } },
+  { id: 'p23q1-b4', name: '2023 Q1 com blocos de 4 (8×4)', src: 'variação da questão 1b: blocos maiores, mesma capacidade',
+    cfg: { blocks: 8, ways: 1, wordsPerBlock: 4, policy: 'LRU' }, seq: [128, 100, 201, 33, 200, 129, 40],
+    expect: { hits: 1, hm: 'MMMMHMM' } },
+  { id: 'p24q3a', name: 'P3 2024 Q3a (4-way, 256×1)', src: 'P3 de 2024, questão 3a',
+    cfg: { blocks: 256, ways: 4, wordsPerBlock: 1, policy: 'LRU' }, seq: [1, 4, 8, 5, 20, 17, 19, 56, 9, 11, 4],
+    expect: { hits: 1, misses: 10, hm: 'MMMMMMMMMMH' } },
+  { id: 'p24q3b', name: 'P3 2024 Q3b (4-way, 64×4)', src: 'P3 de 2024, questão 3b',
+    cfg: { blocks: 64, ways: 4, wordsPerBlock: 4, policy: 'LRU' }, seq: [1, 4, 8, 5, 20, 17, 19, 56, 9, 11, 4],
+    expect: { hits: 5, misses: 6, hm: 'MMMHMMHMHHH' } }
 ];
 
 const DRAM = [
@@ -2577,7 +2828,10 @@ const CPI = [
   { id: 'sl53', kind: 'multi', name: 'Slides 49–53 (4 GHz, L2 5 ns)', src: 'Cap. 5 slides 49–53 · livro p. 410–411',
     cfg: { cpiBase: 1, ghz: 4, l1Miss: 0.02, memNs: 100, l2Ns: 5, globalMiss: 0.005 }, expect: { cpiL1: 9, cpiL2: 3.4, speedup: 9 / 3.4 } },
   { id: 'q4', kind: 'multi', name: 'P3 Q4 (5 GHz, L2 20 ns)', src: 'P3 anterior, questão 4',
-    cfg: { cpiBase: 1, ghz: 5, l1Miss: 0.05, memNs: 50, l2Ns: 20, globalMiss: 0.02 }, expect: { cpiL1: 13.5, cpiL2: 11, speedup: 13.5 / 11 } }
+    cfg: { cpiBase: 1, ghz: 5, l1Miss: 0.05, memNs: 50, l2Ns: 20, globalMiss: 0.02 }, expect: { cpiL1: 13.5, cpiL2: 11, speedup: 13.5 / 11 } },
+  { id: 'p23q3', kind: 'multi', name: 'P3 2023 Q3 (2 GHz, L2 10 ns, L2′ 20 ns)', src: 'P3 de 2023, questão 3 (a L2′ entra como 3º nível, depois da L2)',
+    cfg: { cpiBase: 1, ghz: 2, l1Miss: 0.04, memNs: 100, l2Ns: 10, globalMiss: 0.01, l3Ns: 20, l3Miss: 0.005 },
+    expect: { cpiL1: 9, cpiL2: 3.8, cpiL3: 3.2, speedup: 9 / 3.8, speedup3: 9 / 3.2, speedup23: 3.8 / 3.2 } }
 ];
 
 const VM = [
@@ -2609,7 +2863,19 @@ const BUSBLOCK = [
     expect: { perBlock: 45, cycles: 2880, ns: 14400, bw: 71.11, tps: 4.44e6 } },
   { id: 'ex2', name: 'Slides 18–19 (blocos de 16)', src: 'Cap. 6 slides 18–19',
     cfg: { mhz: 200, busBits: 64, wordBits: 32, blockWords: 16, subWords: 4, firstNs: 200, nextNs: 20, gap: 2, addrCycles: 1, totalWords: 256 },
-    expect: { perBlock: 57, cycles: 912, ns: 4560, bw: 224.56, tps: 3.51e6 } }
+    expect: { perBlock: 57, cycles: 912, ns: 4560, bw: 224.56, tps: 3.51e6 } },
+  { id: 'p23q2', name: 'P3 2023 Q2 (sem sobreposição)', src: 'P3 de 2023, questão 2 · 1 ciclo = 1 handshake de 2 ns',
+    cfg: { mhz: 500, busBits: 256, wordBits: 32, blockWords: 256, subWords: 8, firstNs: 20, nextNs: 10, gap: 2, addrCycles: 1, totalWords: 65536, overlap: false },
+    expect: { perBlock: 262, transactions: 256, ns: 134144, bw: 262144 / 134144 * 1000, tps: 256 / 134144e-9 } },
+  { id: 'p23q2-ov', name: '2023 Q2 com sobreposição', src: 'variação da questão 2 de 2023: como no exemplo 2 dos slides',
+    cfg: { mhz: 500, busBits: 256, wordBits: 32, blockWords: 256, subWords: 8, firstNs: 20, nextNs: 10, gap: 2, addrCycles: 1, totalWords: 65536 },
+    expect: { perBlock: 169, ns: 86528 } },
+  { id: 'p24q2', name: 'P3 2024 Q2 (intervalo por bloco)', src: 'P3 de 2024, questão 2 · 1 ciclo = 1 handshake de 20 ns',
+    cfg: { mhz: 50, busBits: 128, wordBits: 32, blockWords: 16, subWords: 8, firstNs: 100, nextNs: 20, gap: 2, addrCycles: 1, totalWords: 1024, gapPer: 'block' },
+    expect: { perBlock: 12, transactions: 64, ns: 15360, bw: 4096 / 15360 * 1000, tps: 64 / 15360e-9 } },
+  { id: 'p24q2-sl', name: '2024 Q2 no molde do slide', src: 'variação da questão 2 de 2024: intervalo depois de cada grupo, como no exemplo 2',
+    cfg: { mhz: 50, busBits: 128, wordBits: 32, blockWords: 16, subWords: 8, firstNs: 100, nextNs: 20, gap: 2, addrCycles: 1, totalWords: 1024 },
+    expect: { perBlock: 14, ns: 17920 } }
 ];
 
 const IOOV = [
@@ -2949,7 +3215,9 @@ function cpiWidget(host) {
   f.l1 = numField(c2, 'miss L1 / instr.', '%', 2, compute);
   f.mem = numField(c2, 'memória', 'ns', 100, compute);
   f.l2 = numField(c2, 'acesso à L2', 'ns', 5, compute);
-  f.glob = numField(c2, 'miss global', '% p/ memória', 0.5, compute);
+  f.glob = numField(c2, 'miss global', '% que sai da L2', 0.5, compute);
+  f.l3 = numField(c2, 'acesso à L3', 'ns · 0 = sem L3', 0, compute);
+  f.glob3 = numField(c2, 'miss global L3', '% p/ memória', 0, compute);
   const src = el('p', 'src'); host.appendChild(src);
   const out = el('div'); host.appendChild(out); const err = el('p', 'err'); host.appendChild(err);
   function show() { c1.style.display = kind === 'split' ? '' : 'none'; c2.style.display = kind === 'multi' ? '' : 'none'; sg.set(kind); }
@@ -2957,7 +3225,7 @@ function cpiWidget(host) {
     const p = LIB.CPI.find(x => x.id === id); if (!p) return false;
     kind = p.kind; const c = p.cfg;
     if (kind === 'split') { f.cpiBase.value = c.cpiBase; f.iMiss.value = c.iMiss * 100; f.dMiss.value = c.dMiss * 100; f.ldst.value = c.ldst * 100; f.pen.value = c.penalty; }
-    else { f.cpiBase2.value = c.cpiBase; f.ghz.value = c.ghz; f.l1.value = c.l1Miss * 100; f.mem.value = c.memNs; f.l2.value = c.l2Ns; f.glob.value = c.globalMiss * 100; }
+    else { f.cpiBase2.value = c.cpiBase; f.ghz.value = c.ghz; f.l1.value = c.l1Miss * 100; f.mem.value = c.memNs; f.l2.value = c.l2Ns; f.glob.value = c.globalMiss * 100; f.l3.value = c.l3Ns || 0; f.glob3.value = (c.l3Miss || 0) * 100; }
     src.textContent = p.name + ' · ' + p.src; show(); compute(); return true;
   }
   function compute() {
@@ -2972,17 +3240,21 @@ function cpiWidget(host) {
         '<li>com cache perfeita: ' + n(r.cpi, 4) + ' / ' + n(c.cpiBase) + ' = <b>' + n(r.ratio, 4) + '×</b> mais rápido; ' + pct(r.stall / r.cpi, 1) + ' do tempo é stall</li></ol>' +
         readout([['CPI real', n(r.cpi, 4)], ['stall/instr.', n(r.stall, 4)], ['cache perfeita', n(r.ratio, 3) + '×']]);
     } else {
-      const c = { cpiBase: +f.cpiBase2.value, ghz: +f.ghz.value, l1Miss: +f.l1.value / 100, memNs: +f.mem.value, l2Ns: +f.l2.value, globalMiss: +f.glob.value / 100 };
+      const c = { cpiBase: +f.cpiBase2.value, ghz: +f.ghz.value, l1Miss: +f.l1.value / 100, memNs: +f.mem.value, l2Ns: +f.l2.value, globalMiss: +f.glob.value / 100, l3Ns: +f.l3.value, l3Miss: +f.glob3.value / 100 };
       if (!(c.ghz > 0 && c.cpiBase > 0) || [c.l1Miss, c.memNs, c.l2Ns, c.globalMiss].some(v => !(v >= 0))) { err.textContent = 'Clock e CPI base > 0; tempos e taxas ≥ 0.'; out.innerHTML = ''; return; }
       if (c.globalMiss > c.l1Miss) err.textContent = 'Atenção: o miss global (para a memória) não pode ser maior que o miss da L1.';
+      else if (c.l3Ns > 0 && c.l3Miss > c.globalMiss) err.textContent = 'Atenção: o miss global da L3 não pode ser maior que o da L2 (só chega à L3 o que falhou na L2).';
       const r = MEM.cpiMulti(c);
       out.innerHTML = '<ol class="plain"><li>ciclo = 1 / ' + n(c.ghz) + ' GHz = <b>' + n(r.cycle, 4) + ' ns</b></li>' +
         '<li>penalty da memória = ' + n(c.memNs) + ' / ' + n(r.cycle, 4) + ' = <b>' + n(r.memPen, 2) + '</b> ciclos</li>' +
         '<li>só L1: CPI = ' + n(c.cpiBase) + ' + ' + n(c.l1Miss, 4) + ' × ' + n(r.memPen, 2) + ' = <b>' + n(r.cpiL1, 4) + '</b></li>' +
         '<li>penalty da L2 = ' + n(c.l2Ns) + ' / ' + n(r.cycle, 4) + ' = <b>' + n(r.l2Pen, 2) + '</b> ciclos</li>' +
         '<li>com L2: CPI = ' + n(c.cpiBase) + ' + ' + n(c.l1Miss, 4) + ' × ' + n(r.l2Pen, 2) + ' + ' + n(c.globalMiss, 4) + ' × ' + n(r.memPen, 2) + ' = ' + n(c.cpiBase) + ' + ' + n(r.stallL2hit, 4) + ' + ' + n(r.stallMem, 4) + ' = <b>' + n(r.cpiL2, 4) + '</b></li>' +
-        '<li>ganho = ' + n(r.cpiL1, 4) + ' / ' + n(r.cpiL2, 4) + ' = <b>' + n(r.speedup, 3) + '×</b></li></ol>' +
-        readout([['CPI só L1', n(r.cpiL1, 3)], ['CPI com L2', n(r.cpiL2, 3)], ['ganho', n(r.speedup, 3) + '×']]);
+        '<li>ganho = ' + n(r.cpiL1, 4) + ' / ' + n(r.cpiL2, 4) + ' = <b>' + n(r.speedup, 3) + '×</b></li>' +
+        (r.cpiL3 != null ? '<li>penalty da L3 = ' + n(c.l3Ns) + ' / ' + n(r.cycle, 4) + ' = <b>' + n(r.l3Pen, 2) + '</b> ciclos</li>' +
+        '<li>com L3: CPI = ' + n(c.cpiBase) + ' + ' + n(c.l1Miss, 4) + ' × ' + n(r.l2Pen, 2) + ' + ' + n(c.globalMiss, 4) + ' × ' + n(r.l3Pen, 2) + ' + ' + n(c.l3Miss, 4) + ' × ' + n(r.memPen, 2) + ' = ' + n(c.cpiBase) + ' + ' + n(r.stallL2hit, 4) + ' + ' + n(r.stallL3hit, 4) + ' + ' + n(r.stallMem3, 4) + ' = <b>' + n(r.cpiL3, 4) + '</b></li>' +
+        '<li>ganho sobre só L1 = <b>' + n(r.speedup3, 3) + '×</b>; sobre L1 + L2 = <b>' + n(r.speedup23, 3) + '×</b></li>' : '') + '</ol>' +
+        readout([['CPI só L1', n(r.cpiL1, 3)], ['CPI com L2', n(r.cpiL2, 3)]].concat(r.cpiL3 != null ? [['CPI com L3', n(r.cpiL3, 3)], ['ganho', n(r.speedup3, 3) + '×']] : [['ganho', n(r.speedup, 3) + '×']]));
     }
   }
   load(host.dataset.preset || 'sl36');
@@ -3174,11 +3446,15 @@ function hsWidget(host) {
    ===================================================================== */
 function busBlockWidget(host) {
   host.innerHTML = '';
-  head(host, 'Barramento síncrono · leitura em blocos');
+  head(host, 'Barramento · leitura em blocos');
   presetRow(host, LIB.BUSBLOCK, id => load(id));
+  let overlap = true, gapPer = 'sub';
+  const segRow = el('div'); segRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:10px'; host.appendChild(segRow);
+  const sgO = segCtl(segRow, [['1', 'com sobreposição'], ['0', 'sem sobreposição']], '1', v => { overlap = v === '1'; compute(); }, 'Acesso ao grupo seguinte durante o envio');
+  const sgG = segCtl(segRow, [['sub', 'intervalo por grupo'], ['block', 'intervalo por bloco']], 'sub', v => { gapPer = v; compute(); }, 'Onde entra o intervalo');
   const ctl = el('div', 'ctl'); host.appendChild(ctl);
   const f = {};
-  f.mhz = numField(ctl, 'clock', 'MHz', 200, compute);
+  f.mhz = numField(ctl, 'clock', 'MHz (1000 / handshake em ns)', 200, compute);
   f.bus = numField(ctl, 'barramento', 'bits', 64, compute);
   f.wb = numField(ctl, 'palavra', 'bits', 32, compute);
   f.blk = numField(ctl, 'bloco', 'palavras', 4, compute);
@@ -3193,10 +3469,11 @@ function busBlockWidget(host) {
   function load(id) {
     const p = LIB.BUSBLOCK.find(x => x.id === id); if (!p) return false; const c = p.cfg;
     f.mhz.value = c.mhz; f.bus.value = c.busBits; f.wb.value = c.wordBits; f.blk.value = c.blockWords; f.sub.value = c.subWords; f.first.value = c.firstNs; f.next.value = c.nextNs; f.gap.value = c.gap; f.addr.value = c.addrCycles; f.tot.value = c.totalWords;
+    overlap = c.overlap !== false; gapPer = c.gapPer || 'sub'; sgO.set(overlap ? '1' : '0'); sgG.set(gapPer);
     src.textContent = p.name + ' · ' + p.src; compute(); return true;
   }
   function compute() {
-    const c = { mhz: +f.mhz.value, busBits: +f.bus.value, wordBits: +f.wb.value, blockWords: +f.blk.value, subWords: +f.sub.value, firstNs: +f.first.value, nextNs: +f.next.value, gap: +f.gap.value, addrCycles: +f.addr.value, totalWords: +f.tot.value };
+    const c = { mhz: +f.mhz.value, busBits: +f.bus.value, wordBits: +f.wb.value, blockWords: +f.blk.value, subWords: +f.sub.value, firstNs: +f.first.value, nextNs: +f.next.value, gap: +f.gap.value, addrCycles: +f.addr.value, totalWords: +f.tot.value, overlap, gapPer };
     let m = '';
     if (!(c.mhz > 0 && c.busBits > 0 && c.wordBits > 0)) m = 'Clock e larguras > 0.';
     else if (!(c.blockWords >= 1 && c.subWords >= 1) || c.blockWords % c.subWords) m = 'O bloco precisa ser múltiplo de "lido de" (ex.: 16 palavras lidas de 4 em 4).';
@@ -3206,9 +3483,9 @@ function busBlockWidget(host) {
     let h = '<ol class="plain"><li>ciclo = 1000 / ' + n(c.mhz) + ' = <b>' + n(r.cyc, 3) + ' ns</b></li>' +
       '<li>endereço: <b>' + c.addrCycles + '</b> ciclo(s)</li>' +
       '<li>primeiro acesso: ' + n(c.firstNs) + ' / ' + n(r.cyc, 3) + ' = <b>' + r.firstCyc + '</b> ciclos</li>' +
-      '<li>cada grupo de ' + r.sub + ' palavras: ' + r.sub + '×' + c.wordBits + ' / ' + c.busBits + ' bits = <b>' + r.sendCycles + '</b> ciclo(s) de envio + ' + c.gap + ' de intervalo = ' + r.slot + '; ' + r.nSub + ' grupo(s)</li>' +
-      (r.nSub > 1 ? '<li>acesso dos grupos seguintes: ' + r.nextCyc + ' ciclos, ' + (r.extra ? '<b>não</b> cabe no envio + intervalo: +' + r.extra + ' ciclos' : 'escondido no envio + intervalo do grupo anterior') + '</li>' : '') +
-      '<li>por bloco: ' + c.addrCycles + ' + ' + r.firstCyc + ' + ' + r.nSub + '×' + r.slot + (r.extra ? ' + ' + r.extra : '') + ' = <b>' + r.perBlock + '</b> ciclos</li>' +
+      '<li>cada grupo de ' + r.sub + ' palavras: ' + r.sub + '×' + c.wordBits + ' / ' + c.busBits + ' bits = <b>' + r.sendCycles + '</b> ciclo(s) de envio' + (r.perSub ? ' + ' + c.gap + ' de intervalo = ' + r.slot : '') + '; ' + r.nSub + ' grupo(s)' + (r.perSub ? '' : '; o intervalo de ' + c.gap + ' ciclos vem uma vez, no fim do bloco') + '</li>' +
+      (r.nSub > 1 ? '<li>acesso de cada grupo seguinte: ' + r.nextCyc + (r.nextCyc === 1 ? ' ciclo, ' : ' ciclos, ') + (r.overlap ? (r.extra ? 'sobreposto, mas <b>não</b> cabe nos ' + r.slot + ' do grupo anterior: cada passo custa max(' + r.slot + ', ' + r.nextCyc + ') = ' + r.step : 'escondido nos ' + r.slot + ' ciclos do grupo anterior: cada passo custa max(' + r.slot + ', ' + r.nextCyc + ') = ' + r.step) : 'sem sobreposição, depois do envio anterior: cada passo custa ' + r.slot + ' + ' + r.nextCyc + ' = ' + r.step) + '</li>' : '') +
+      '<li>por bloco: ' + c.addrCycles + ' (endereço) + ' + r.firstCyc + ' (1º acesso)' + (r.nSub > 1 ? ' + ' + (r.nSub - 1) + '×' + r.step : '') + ' + ' + r.sendCycles + ' (último envio) + ' + c.gap + ' (intervalo) = <b>' + r.perBlock + '</b> ciclos</li>' +
       '<li>' + c.totalWords + ' / ' + c.blockWords + ' = <b>' + r.transactions + '</b> transações × ' + r.perBlock + ' = <b>' + r.cycles + '</b> ciclos = <b>' + n(r.ns, 1) + ' ns</b></li></ol>';
     h += readout([['latência', n(r.ns, 1) + ' ns'], ['transações/s', n(r.tps / 1e6, 2) + ' M'], ['banda', n(r.bw, 2) + ' MB/s', n(r.bytes, 0) + ' B / ' + n(r.ns, 0) + ' ns']]);
     out.innerHTML = h;

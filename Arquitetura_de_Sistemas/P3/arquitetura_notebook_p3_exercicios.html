@@ -611,7 +611,7 @@ code.bits .k1{color:var(--amber);font-weight:600} code.bits .k2{color:var(--blue
         <tr><td><a href="#extra">Extras</a></td><td><a href="#extra--sl6">slide 6</a> · <a href="#extra--wt">write-through</a> · <a href="#extra--fast">FastMATH</a> · <a href="#extra--2p">blocos de 2 palavras</a> · <a href="#extra--livro">livro 5.2</a> · <a href="#extra--modos">modos do DMA</a></td><td>exemplos dos slides fora das listas e um exercício do livro (marcado “fora dos slides”)</td></tr>
       </tbody>
     </table></div>
-    <p>A <a href="arquitetura_notebook_p3.html#p3ant">P3 anterior resolvida</a> e a <a href="arquitetura_notebook_p3.html#formulas">página com todas as fórmulas</a> ficam no caderno de teoria.</p>
+    <p>As P3 antigas resolvidas (<a href="arquitetura_notebook_p3.html#p3ant">sem data</a>, <a href="arquitetura_notebook_p3.html#p3a23">2023</a> e <a href="arquitetura_notebook_p3.html#p3a24">2024</a>) e a <a href="arquitetura_notebook_p3.html#formulas">página com todas as fórmulas</a> ficam no caderno de teoria.</p>
   </section>
 
   <section class="sub" id="start--correcoes" data-nav="Erros nas listas">
@@ -1787,15 +1787,24 @@ function cpiSplit(c) {
   return { iStall, dStall, stall: iStall + dStall, cpi, ratio: cpi / c.cpiBase };
 }
 
-/* Multilevel caches (slides 48–53, P3 Q4, livro §5.4 p. 410). Times in ns, rates as fractions. */
+/* Multilevel caches (slides 48–53, P3 Q4, livro §5.4 p. 410). Times in ns, rates as fractions (misses per instruction).
+   Optional third level (P3 de 2023, Q3c): l3Ns and l3Miss; the L2 misses then go to it, and only l3Miss goes to memory. */
 function cpiMulti(c) {
   const cycle = 1 / c.ghz;
   const memPen = c.memNs / cycle;
   const l2Pen = c.l2Ns / cycle;
   const cpiL1 = c.cpiBase + c.l1Miss * memPen;
   const cpiL2 = c.cpiBase + c.l1Miss * l2Pen + c.globalMiss * memPen;
-  return { cycle, memPen, l2Pen, cpiL1, cpiL2, stallL1only: c.l1Miss * memPen,
+  const r = { cycle, memPen, l2Pen, cpiL1, cpiL2, stallL1only: c.l1Miss * memPen,
     stallL2hit: c.l1Miss * l2Pen, stallMem: c.globalMiss * memPen, speedup: cpiL1 / cpiL2 };
+  if (c.l3Ns > 0) {
+    r.l3Pen = c.l3Ns / cycle;
+    r.stallL3hit = c.globalMiss * r.l3Pen;
+    r.stallMem3 = c.l3Miss * memPen;
+    r.cpiL3 = c.cpiBase + r.stallL2hit + r.stallL3hit + r.stallMem3;
+    r.speedup3 = cpiL1 / r.cpiL3; r.speedup23 = cpiL2 / r.cpiL3;
+  }
+  return r;
 }
 
 /* Write-through cost without buffer (slide 20). */
@@ -1919,23 +1928,28 @@ const HANDSHAKE = [
   { n: 7, who: 'dispositivo', text: 'Dispositivo vê DataRdy baixo e abaixa Ack. Fim; pode começar outro pedido.', sig: { ReadReq: 0, Data: '', Ack: 0, DataRdy: 0 } }
 ];
 
-/* Transferência em blocos num barramento síncrono (slides 16–19).
-   c: { mhz, busBits, wordBits, blockWords, subWords, firstNs, nextNs, gap, addrCycles, totalWords } */
+/* Transferência em blocos num barramento síncrono (slides 16–19). Num barramento assíncrono, 1 ciclo = 1 handshake.
+   c: { mhz, busBits, wordBits, blockWords, subWords, firstNs, nextNs, gap, addrCycles, totalWords,
+        overlap (padrão true: o acesso ao grupo seguinte corre durante o envio do anterior, como no exemplo 2),
+        gapPer ('sub' padrão: o intervalo vem depois de cada grupo, como nos slides; 'block': uma vez por bloco) } */
 function busBlock(c) {
   const cyc = 1000 / c.mhz;                       // ns por ciclo
   const sub = c.subWords || c.blockWords;
   const nSub = c.blockWords / sub;
+  const overlap = c.overlap !== false, perSub = c.gapPer !== 'block';
   const sendCycles = Math.ceil(sub * c.wordBits / c.busBits);
   const firstCyc = Math.ceil(c.firstNs / cyc);
   const nextCyc = Math.ceil((c.nextNs || 0) / cyc);
-  const slot = sendCycles + c.gap;                // enviar um sub-bloco + intervalo
-  const extra = nSub > 1 ? (nSub - 1) * Math.max(0, nextCyc - slot) : 0; // acesso seguinte não escondido
-  const perBlock = c.addrCycles + firstCyc + nSub * slot + extra;
+  const slot = sendCycles + (perSub ? c.gap : 0); // enviar um grupo (+ intervalo, se ele é por grupo)
+  /* do início do envio de um grupo ao início do envio do seguinte */
+  const step = overlap ? Math.max(slot, nextCyc) : slot + nextCyc;
+  const extra = nSub > 1 ? (nSub - 1) * (step - slot) : 0; // ciclos de acesso não escondidos no envio
+  const perBlock = c.addrCycles + firstCyc + (nSub - 1) * step + sendCycles + c.gap;
   const transactions = c.totalWords / c.blockWords;
   const cycles = perBlock * transactions;
   const ns = cycles * cyc;
   const bytes = c.totalWords * c.wordBits / 8;
-  return { cyc, sub, nSub, sendCycles, firstCyc, nextCyc, slot, extra, perBlock, transactions, cycles, ns,
+  return { cyc, sub, nSub, overlap, perSub, sendCycles, firstCyc, nextCyc, slot, step, extra, perBlock, transactions, cycles, ns,
     tps: transactions / ns * 1e9, bw: bytes / ns * 1000, bytes };
 }
 
@@ -2106,7 +2120,22 @@ const SIM = [
     expect: { hits: 0 } },
   { id: 'b52b', name: 'Livro ex. 5.2.2 (direta, 8×2)', src: 'livro ex. 5.2.2 p. 484',
     cfg: { blocks: 8, ways: 1, wordsPerBlock: 2, policy: 'LRU' }, seq: [3, 180, 43, 2, 191, 88, 190, 14, 181, 44, 186, 253],
-    expect: { hits: 3 } }
+    expect: { hits: 3 } },
+  { id: 'p23q1a', name: 'P3 2023 Q1a (direta, 16×2)', src: 'P3 de 2023, questão 1a',
+    cfg: { blocks: 16, ways: 1, wordsPerBlock: 2, policy: 'LRU' }, seq: [128, 100, 201, 33, 200, 129, 40],
+    expect: { hits: 1, misses: 6, hm: 'MMMMHMM' } },
+  { id: 'p23q1b', name: 'P3 2023 Q1b (2-way, 16×2)', src: 'P3 de 2023, questão 1b (a solução do caderno)',
+    cfg: { blocks: 16, ways: 2, wordsPerBlock: 2, policy: 'LRU' }, seq: [128, 100, 201, 33, 200, 129, 40],
+    expect: { hits: 2, misses: 5, hm: 'MMMMHHM' } },
+  { id: 'p23q1-b4', name: '2023 Q1 com blocos de 4 (8×4)', src: 'variação da questão 1b: blocos maiores, mesma capacidade',
+    cfg: { blocks: 8, ways: 1, wordsPerBlock: 4, policy: 'LRU' }, seq: [128, 100, 201, 33, 200, 129, 40],
+    expect: { hits: 1, hm: 'MMMMHMM' } },
+  { id: 'p24q3a', name: 'P3 2024 Q3a (4-way, 256×1)', src: 'P3 de 2024, questão 3a',
+    cfg: { blocks: 256, ways: 4, wordsPerBlock: 1, policy: 'LRU' }, seq: [1, 4, 8, 5, 20, 17, 19, 56, 9, 11, 4],
+    expect: { hits: 1, misses: 10, hm: 'MMMMMMMMMMH' } },
+  { id: 'p24q3b', name: 'P3 2024 Q3b (4-way, 64×4)', src: 'P3 de 2024, questão 3b',
+    cfg: { blocks: 64, ways: 4, wordsPerBlock: 4, policy: 'LRU' }, seq: [1, 4, 8, 5, 20, 17, 19, 56, 9, 11, 4],
+    expect: { hits: 5, misses: 6, hm: 'MMMHMMHMHHH' } }
 ];
 
 const DRAM = [
@@ -2120,7 +2149,10 @@ const CPI = [
   { id: 'sl53', kind: 'multi', name: 'Slides 49–53 (4 GHz, L2 5 ns)', src: 'Cap. 5 slides 49–53 · livro p. 410–411',
     cfg: { cpiBase: 1, ghz: 4, l1Miss: 0.02, memNs: 100, l2Ns: 5, globalMiss: 0.005 }, expect: { cpiL1: 9, cpiL2: 3.4, speedup: 9 / 3.4 } },
   { id: 'q4', kind: 'multi', name: 'P3 Q4 (5 GHz, L2 20 ns)', src: 'P3 anterior, questão 4',
-    cfg: { cpiBase: 1, ghz: 5, l1Miss: 0.05, memNs: 50, l2Ns: 20, globalMiss: 0.02 }, expect: { cpiL1: 13.5, cpiL2: 11, speedup: 13.5 / 11 } }
+    cfg: { cpiBase: 1, ghz: 5, l1Miss: 0.05, memNs: 50, l2Ns: 20, globalMiss: 0.02 }, expect: { cpiL1: 13.5, cpiL2: 11, speedup: 13.5 / 11 } },
+  { id: 'p23q3', kind: 'multi', name: 'P3 2023 Q3 (2 GHz, L2 10 ns, L2′ 20 ns)', src: 'P3 de 2023, questão 3 (a L2′ entra como 3º nível, depois da L2)',
+    cfg: { cpiBase: 1, ghz: 2, l1Miss: 0.04, memNs: 100, l2Ns: 10, globalMiss: 0.01, l3Ns: 20, l3Miss: 0.005 },
+    expect: { cpiL1: 9, cpiL2: 3.8, cpiL3: 3.2, speedup: 9 / 3.8, speedup3: 9 / 3.2, speedup23: 3.8 / 3.2 } }
 ];
 
 const VM = [
@@ -2152,7 +2184,19 @@ const BUSBLOCK = [
     expect: { perBlock: 45, cycles: 2880, ns: 14400, bw: 71.11, tps: 4.44e6 } },
   { id: 'ex2', name: 'Slides 18–19 (blocos de 16)', src: 'Cap. 6 slides 18–19',
     cfg: { mhz: 200, busBits: 64, wordBits: 32, blockWords: 16, subWords: 4, firstNs: 200, nextNs: 20, gap: 2, addrCycles: 1, totalWords: 256 },
-    expect: { perBlock: 57, cycles: 912, ns: 4560, bw: 224.56, tps: 3.51e6 } }
+    expect: { perBlock: 57, cycles: 912, ns: 4560, bw: 224.56, tps: 3.51e6 } },
+  { id: 'p23q2', name: 'P3 2023 Q2 (sem sobreposição)', src: 'P3 de 2023, questão 2 · 1 ciclo = 1 handshake de 2 ns',
+    cfg: { mhz: 500, busBits: 256, wordBits: 32, blockWords: 256, subWords: 8, firstNs: 20, nextNs: 10, gap: 2, addrCycles: 1, totalWords: 65536, overlap: false },
+    expect: { perBlock: 262, transactions: 256, ns: 134144, bw: 262144 / 134144 * 1000, tps: 256 / 134144e-9 } },
+  { id: 'p23q2-ov', name: '2023 Q2 com sobreposição', src: 'variação da questão 2 de 2023: como no exemplo 2 dos slides',
+    cfg: { mhz: 500, busBits: 256, wordBits: 32, blockWords: 256, subWords: 8, firstNs: 20, nextNs: 10, gap: 2, addrCycles: 1, totalWords: 65536 },
+    expect: { perBlock: 169, ns: 86528 } },
+  { id: 'p24q2', name: 'P3 2024 Q2 (intervalo por bloco)', src: 'P3 de 2024, questão 2 · 1 ciclo = 1 handshake de 20 ns',
+    cfg: { mhz: 50, busBits: 128, wordBits: 32, blockWords: 16, subWords: 8, firstNs: 100, nextNs: 20, gap: 2, addrCycles: 1, totalWords: 1024, gapPer: 'block' },
+    expect: { perBlock: 12, transactions: 64, ns: 15360, bw: 4096 / 15360 * 1000, tps: 64 / 15360e-9 } },
+  { id: 'p24q2-sl', name: '2024 Q2 no molde do slide', src: 'variação da questão 2 de 2024: intervalo depois de cada grupo, como no exemplo 2',
+    cfg: { mhz: 50, busBits: 128, wordBits: 32, blockWords: 16, subWords: 8, firstNs: 100, nextNs: 20, gap: 2, addrCycles: 1, totalWords: 1024 },
+    expect: { perBlock: 14, ns: 17920 } }
 ];
 
 const IOOV = [
@@ -2492,7 +2536,9 @@ function cpiWidget(host) {
   f.l1 = numField(c2, 'miss L1 / instr.', '%', 2, compute);
   f.mem = numField(c2, 'memória', 'ns', 100, compute);
   f.l2 = numField(c2, 'acesso à L2', 'ns', 5, compute);
-  f.glob = numField(c2, 'miss global', '% p/ memória', 0.5, compute);
+  f.glob = numField(c2, 'miss global', '% que sai da L2', 0.5, compute);
+  f.l3 = numField(c2, 'acesso à L3', 'ns · 0 = sem L3', 0, compute);
+  f.glob3 = numField(c2, 'miss global L3', '% p/ memória', 0, compute);
   const src = el('p', 'src'); host.appendChild(src);
   const out = el('div'); host.appendChild(out); const err = el('p', 'err'); host.appendChild(err);
   function show() { c1.style.display = kind === 'split' ? '' : 'none'; c2.style.display = kind === 'multi' ? '' : 'none'; sg.set(kind); }
@@ -2500,7 +2546,7 @@ function cpiWidget(host) {
     const p = LIB.CPI.find(x => x.id === id); if (!p) return false;
     kind = p.kind; const c = p.cfg;
     if (kind === 'split') { f.cpiBase.value = c.cpiBase; f.iMiss.value = c.iMiss * 100; f.dMiss.value = c.dMiss * 100; f.ldst.value = c.ldst * 100; f.pen.value = c.penalty; }
-    else { f.cpiBase2.value = c.cpiBase; f.ghz.value = c.ghz; f.l1.value = c.l1Miss * 100; f.mem.value = c.memNs; f.l2.value = c.l2Ns; f.glob.value = c.globalMiss * 100; }
+    else { f.cpiBase2.value = c.cpiBase; f.ghz.value = c.ghz; f.l1.value = c.l1Miss * 100; f.mem.value = c.memNs; f.l2.value = c.l2Ns; f.glob.value = c.globalMiss * 100; f.l3.value = c.l3Ns || 0; f.glob3.value = (c.l3Miss || 0) * 100; }
     src.textContent = p.name + ' · ' + p.src; show(); compute(); return true;
   }
   function compute() {
@@ -2515,17 +2561,21 @@ function cpiWidget(host) {
         '<li>com cache perfeita: ' + n(r.cpi, 4) + ' / ' + n(c.cpiBase) + ' = <b>' + n(r.ratio, 4) + '×</b> mais rápido; ' + pct(r.stall / r.cpi, 1) + ' do tempo é stall</li></ol>' +
         readout([['CPI real', n(r.cpi, 4)], ['stall/instr.', n(r.stall, 4)], ['cache perfeita', n(r.ratio, 3) + '×']]);
     } else {
-      const c = { cpiBase: +f.cpiBase2.value, ghz: +f.ghz.value, l1Miss: +f.l1.value / 100, memNs: +f.mem.value, l2Ns: +f.l2.value, globalMiss: +f.glob.value / 100 };
+      const c = { cpiBase: +f.cpiBase2.value, ghz: +f.ghz.value, l1Miss: +f.l1.value / 100, memNs: +f.mem.value, l2Ns: +f.l2.value, globalMiss: +f.glob.value / 100, l3Ns: +f.l3.value, l3Miss: +f.glob3.value / 100 };
       if (!(c.ghz > 0 && c.cpiBase > 0) || [c.l1Miss, c.memNs, c.l2Ns, c.globalMiss].some(v => !(v >= 0))) { err.textContent = 'Clock e CPI base > 0; tempos e taxas ≥ 0.'; out.innerHTML = ''; return; }
       if (c.globalMiss > c.l1Miss) err.textContent = 'Atenção: o miss global (para a memória) não pode ser maior que o miss da L1.';
+      else if (c.l3Ns > 0 && c.l3Miss > c.globalMiss) err.textContent = 'Atenção: o miss global da L3 não pode ser maior que o da L2 (só chega à L3 o que falhou na L2).';
       const r = MEM.cpiMulti(c);
       out.innerHTML = '<ol class="plain"><li>ciclo = 1 / ' + n(c.ghz) + ' GHz = <b>' + n(r.cycle, 4) + ' ns</b></li>' +
         '<li>penalty da memória = ' + n(c.memNs) + ' / ' + n(r.cycle, 4) + ' = <b>' + n(r.memPen, 2) + '</b> ciclos</li>' +
         '<li>só L1: CPI = ' + n(c.cpiBase) + ' + ' + n(c.l1Miss, 4) + ' × ' + n(r.memPen, 2) + ' = <b>' + n(r.cpiL1, 4) + '</b></li>' +
         '<li>penalty da L2 = ' + n(c.l2Ns) + ' / ' + n(r.cycle, 4) + ' = <b>' + n(r.l2Pen, 2) + '</b> ciclos</li>' +
         '<li>com L2: CPI = ' + n(c.cpiBase) + ' + ' + n(c.l1Miss, 4) + ' × ' + n(r.l2Pen, 2) + ' + ' + n(c.globalMiss, 4) + ' × ' + n(r.memPen, 2) + ' = ' + n(c.cpiBase) + ' + ' + n(r.stallL2hit, 4) + ' + ' + n(r.stallMem, 4) + ' = <b>' + n(r.cpiL2, 4) + '</b></li>' +
-        '<li>ganho = ' + n(r.cpiL1, 4) + ' / ' + n(r.cpiL2, 4) + ' = <b>' + n(r.speedup, 3) + '×</b></li></ol>' +
-        readout([['CPI só L1', n(r.cpiL1, 3)], ['CPI com L2', n(r.cpiL2, 3)], ['ganho', n(r.speedup, 3) + '×']]);
+        '<li>ganho = ' + n(r.cpiL1, 4) + ' / ' + n(r.cpiL2, 4) + ' = <b>' + n(r.speedup, 3) + '×</b></li>' +
+        (r.cpiL3 != null ? '<li>penalty da L3 = ' + n(c.l3Ns) + ' / ' + n(r.cycle, 4) + ' = <b>' + n(r.l3Pen, 2) + '</b> ciclos</li>' +
+        '<li>com L3: CPI = ' + n(c.cpiBase) + ' + ' + n(c.l1Miss, 4) + ' × ' + n(r.l2Pen, 2) + ' + ' + n(c.globalMiss, 4) + ' × ' + n(r.l3Pen, 2) + ' + ' + n(c.l3Miss, 4) + ' × ' + n(r.memPen, 2) + ' = ' + n(c.cpiBase) + ' + ' + n(r.stallL2hit, 4) + ' + ' + n(r.stallL3hit, 4) + ' + ' + n(r.stallMem3, 4) + ' = <b>' + n(r.cpiL3, 4) + '</b></li>' +
+        '<li>ganho sobre só L1 = <b>' + n(r.speedup3, 3) + '×</b>; sobre L1 + L2 = <b>' + n(r.speedup23, 3) + '×</b></li>' : '') + '</ol>' +
+        readout([['CPI só L1', n(r.cpiL1, 3)], ['CPI com L2', n(r.cpiL2, 3)]].concat(r.cpiL3 != null ? [['CPI com L3', n(r.cpiL3, 3)], ['ganho', n(r.speedup3, 3) + '×']] : [['ganho', n(r.speedup, 3) + '×']]));
     }
   }
   load(host.dataset.preset || 'sl36');
@@ -2717,11 +2767,15 @@ function hsWidget(host) {
    ===================================================================== */
 function busBlockWidget(host) {
   host.innerHTML = '';
-  head(host, 'Barramento síncrono · leitura em blocos');
+  head(host, 'Barramento · leitura em blocos');
   presetRow(host, LIB.BUSBLOCK, id => load(id));
+  let overlap = true, gapPer = 'sub';
+  const segRow = el('div'); segRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:10px'; host.appendChild(segRow);
+  const sgO = segCtl(segRow, [['1', 'com sobreposição'], ['0', 'sem sobreposição']], '1', v => { overlap = v === '1'; compute(); }, 'Acesso ao grupo seguinte durante o envio');
+  const sgG = segCtl(segRow, [['sub', 'intervalo por grupo'], ['block', 'intervalo por bloco']], 'sub', v => { gapPer = v; compute(); }, 'Onde entra o intervalo');
   const ctl = el('div', 'ctl'); host.appendChild(ctl);
   const f = {};
-  f.mhz = numField(ctl, 'clock', 'MHz', 200, compute);
+  f.mhz = numField(ctl, 'clock', 'MHz (1000 / handshake em ns)', 200, compute);
   f.bus = numField(ctl, 'barramento', 'bits', 64, compute);
   f.wb = numField(ctl, 'palavra', 'bits', 32, compute);
   f.blk = numField(ctl, 'bloco', 'palavras', 4, compute);
@@ -2736,10 +2790,11 @@ function busBlockWidget(host) {
   function load(id) {
     const p = LIB.BUSBLOCK.find(x => x.id === id); if (!p) return false; const c = p.cfg;
     f.mhz.value = c.mhz; f.bus.value = c.busBits; f.wb.value = c.wordBits; f.blk.value = c.blockWords; f.sub.value = c.subWords; f.first.value = c.firstNs; f.next.value = c.nextNs; f.gap.value = c.gap; f.addr.value = c.addrCycles; f.tot.value = c.totalWords;
+    overlap = c.overlap !== false; gapPer = c.gapPer || 'sub'; sgO.set(overlap ? '1' : '0'); sgG.set(gapPer);
     src.textContent = p.name + ' · ' + p.src; compute(); return true;
   }
   function compute() {
-    const c = { mhz: +f.mhz.value, busBits: +f.bus.value, wordBits: +f.wb.value, blockWords: +f.blk.value, subWords: +f.sub.value, firstNs: +f.first.value, nextNs: +f.next.value, gap: +f.gap.value, addrCycles: +f.addr.value, totalWords: +f.tot.value };
+    const c = { mhz: +f.mhz.value, busBits: +f.bus.value, wordBits: +f.wb.value, blockWords: +f.blk.value, subWords: +f.sub.value, firstNs: +f.first.value, nextNs: +f.next.value, gap: +f.gap.value, addrCycles: +f.addr.value, totalWords: +f.tot.value, overlap, gapPer };
     let m = '';
     if (!(c.mhz > 0 && c.busBits > 0 && c.wordBits > 0)) m = 'Clock e larguras > 0.';
     else if (!(c.blockWords >= 1 && c.subWords >= 1) || c.blockWords % c.subWords) m = 'O bloco precisa ser múltiplo de "lido de" (ex.: 16 palavras lidas de 4 em 4).';
@@ -2749,9 +2804,9 @@ function busBlockWidget(host) {
     let h = '<ol class="plain"><li>ciclo = 1000 / ' + n(c.mhz) + ' = <b>' + n(r.cyc, 3) + ' ns</b></li>' +
       '<li>endereço: <b>' + c.addrCycles + '</b> ciclo(s)</li>' +
       '<li>primeiro acesso: ' + n(c.firstNs) + ' / ' + n(r.cyc, 3) + ' = <b>' + r.firstCyc + '</b> ciclos</li>' +
-      '<li>cada grupo de ' + r.sub + ' palavras: ' + r.sub + '×' + c.wordBits + ' / ' + c.busBits + ' bits = <b>' + r.sendCycles + '</b> ciclo(s) de envio + ' + c.gap + ' de intervalo = ' + r.slot + '; ' + r.nSub + ' grupo(s)</li>' +
-      (r.nSub > 1 ? '<li>acesso dos grupos seguintes: ' + r.nextCyc + ' ciclos, ' + (r.extra ? '<b>não</b> cabe no envio + intervalo: +' + r.extra + ' ciclos' : 'escondido no envio + intervalo do grupo anterior') + '</li>' : '') +
-      '<li>por bloco: ' + c.addrCycles + ' + ' + r.firstCyc + ' + ' + r.nSub + '×' + r.slot + (r.extra ? ' + ' + r.extra : '') + ' = <b>' + r.perBlock + '</b> ciclos</li>' +
+      '<li>cada grupo de ' + r.sub + ' palavras: ' + r.sub + '×' + c.wordBits + ' / ' + c.busBits + ' bits = <b>' + r.sendCycles + '</b> ciclo(s) de envio' + (r.perSub ? ' + ' + c.gap + ' de intervalo = ' + r.slot : '') + '; ' + r.nSub + ' grupo(s)' + (r.perSub ? '' : '; o intervalo de ' + c.gap + ' ciclos vem uma vez, no fim do bloco') + '</li>' +
+      (r.nSub > 1 ? '<li>acesso de cada grupo seguinte: ' + r.nextCyc + (r.nextCyc === 1 ? ' ciclo, ' : ' ciclos, ') + (r.overlap ? (r.extra ? 'sobreposto, mas <b>não</b> cabe nos ' + r.slot + ' do grupo anterior: cada passo custa max(' + r.slot + ', ' + r.nextCyc + ') = ' + r.step : 'escondido nos ' + r.slot + ' ciclos do grupo anterior: cada passo custa max(' + r.slot + ', ' + r.nextCyc + ') = ' + r.step) : 'sem sobreposição, depois do envio anterior: cada passo custa ' + r.slot + ' + ' + r.nextCyc + ' = ' + r.step) + '</li>' : '') +
+      '<li>por bloco: ' + c.addrCycles + ' (endereço) + ' + r.firstCyc + ' (1º acesso)' + (r.nSub > 1 ? ' + ' + (r.nSub - 1) + '×' + r.step : '') + ' + ' + r.sendCycles + ' (último envio) + ' + c.gap + ' (intervalo) = <b>' + r.perBlock + '</b> ciclos</li>' +
       '<li>' + c.totalWords + ' / ' + c.blockWords + ' = <b>' + r.transactions + '</b> transações × ' + r.perBlock + ' = <b>' + r.cycles + '</b> ciclos = <b>' + n(r.ns, 1) + ' ns</b></li></ol>';
     h += readout([['latência', n(r.ns, 1) + ' ns'], ['transações/s', n(r.tps / 1e6, 2) + ' M'], ['banda', n(r.bw, 2) + ' MB/s', n(r.bytes, 0) + ' B / ' + n(r.ns, 0) + ' ns']]);
     out.innerHTML = h;
