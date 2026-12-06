@@ -57,7 +57,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.08em .34em;border-radius:4px;overflow-wrap:anywhere}
 
 /* ---------- shell ---------- */
-.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .brand{font:12.5px var(--mono);color:var(--muted);letter-spacing:.02em}
 .brand strong{display:block;font:650 20px/1.2 var(--sans);color:var(--ink);margin-top:3px;letter-spacing:-.005em}
@@ -85,13 +85,13 @@ code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);padding:
 
 /* ---------- header ---------- */
 .col{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 48px;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px var(--pad-x);background:var(--ground);border-bottom:1px solid var(--rule)}
 .crumb{flex:1;min-width:0;font:12.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumb b{font-weight:600;color:var(--ink)}
 #menuBtn{display:none}
 .theme-btn{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font:14px var(--sans);cursor:pointer;white-space:nowrap}
-main{padding:34px 48px 80px;min-width:0;overflow-wrap:break-word}
-.page{max-width:820px}
+main{padding:34px var(--pad-x) 80px;min-width:0;overflow-wrap:break-word}
+.page{max-width:var(--pw)}
 .page[hidden]{display:none!important}
 
 /* ---------- type ---------- */
@@ -100,9 +100,9 @@ h1{font:700 clamp(28px,4.4vw,38px)/1.15 var(--sans);margin:0 0 12px;letter-spaci
 h2{font:650 23px/1.25 var(--sans);margin:0;text-wrap:balance}
 h3{font:650 17.5px var(--sans);margin:24px 0 8px}
 h4{font:600 14.5px var(--sans);color:var(--muted);margin:18px 0 6px}
-p,li{max-width:74ch}
+p,li{max-width:var(--measure)}
 p{margin:0 0 12px}
-.lead{font-size:17.5px;line-height:1.55;max-width:66ch}
+.lead{font-size:17.5px;line-height:1.55;max-width:calc(var(--measure) - 8ch)}
 .muted{color:var(--muted)}
 .cap{font-size:13.5px;color:var(--muted);margin:2px 0 14px}
 ul.plain,ol.plain{padding-left:1.3em;margin:0 0 12px}
@@ -198,7 +198,7 @@ details.more > summary{cursor:pointer;font-weight:600}
 .tool-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .tool-label{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:12px}
-.ctl label{display:flex;flex-direction:column;gap:3px;font:12px var(--mono);color:var(--muted)}
+.ctl label{display:flex;flex-direction:column;gap:3px;font:12px var(--mono);color:var(--muted);min-width:0;max-width:100%}
 .ctl label.check{flex-direction:row;align-items:center;gap:7px;font:13.5px var(--sans);color:var(--ink);cursor:pointer}
 input.in,select.in{font:14px var(--mono);color:var(--ink);background:var(--ground);border:1px solid var(--rule-strong);border-radius:6px;padding:6px 8px;min-width:0;max-width:100%}
 input.in.w-m{width:170px} input.in.w-s{width:96px}
@@ -284,6 +284,33 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend svg{width:34px;height:12px}
 
+/* ---------- ajuste às telas (skill study-notebook, design.md "Screens") ----------
+   Notebook 14" 1920x1080 a 150% (~1280x640) e a 125% (~1536x730), monitor 22" Full HD deitado (~1920x950)
+   e em pé (~1080x1820), e celular. A coluna cresce com a tela e fica centrada à direita da barra lateral;
+   o texto corrido mantém uma medida legível e tabelas, widgets e figuras usam a coluna inteira. */
+:root{--side-w:290px;--pw:820px;--gut:48px;--measure:74ch;--pad-x:max(var(--gut),calc((100% - var(--pw)) / 2))}
+.src,.note p,details.sol li,td li{max-width:none}
+@media (min-width:901px) and (max-width:1279px){
+  :root{--side-w:260px;--gut:32px;--pw:820px}
+  .side{padding:18px 12px 32px}
+}
+@media (min-width:1280px){ :root{--side-w:272px;--gut:44px;--pw:880px;--measure:74ch} }
+@media (min-width:1500px){ :root{--side-w:292px;--gut:56px;--pw:1000px;--measure:76ch} }
+@media (min-width:1800px){
+  :root{--side-w:316px;--pw:1080px;--measure:84ch}
+  body{font-size:16.5px}
+  .lead{font-size:18.5px}
+  h1{font-size:40px} h2{font-size:25px}
+  .tree{font-size:14.5px}
+}
+@media (min-width:901px) and (max-height:760px){
+  html{scroll-padding-top:60px}
+  .topbar{padding-top:7px;padding-bottom:7px}
+  main{padding-top:26px}
+  .side{gap:10px;padding-top:16px}
+  .brand strong{font-size:19px}
+}
+
 @media (max-width: 900px){
   .app{grid-template-columns:1fr}
   .topbar{padding:10px 16px}
@@ -296,9 +323,21 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
   dl.cmds dd{margin:0 0 8px 12px}
 }
 @media (prefers-reduced-motion: reduce){ .side{transition:none} }
+/* ---------- ocultar / mostrar a barra lateral (desktop; o celular usa a gaveta) ----------
+   #sideBtn fica na borda esquerda da barra do topo, ou seja, no canto superior esquerdo da tela quando a
+   barra lateral some. O estado fica salvo por caderno (localStorage "<key>-side"). */
+.side-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;display:inline-grid;place-items:center;border-radius:8px}
+.side-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+:root[data-side="hidden"] .side-btn path{stroke-dasharray:2 2}
+@media (min-width:901px){
+  .topbar{padding-left:max(56px, var(--pad-x, 56px))}
+  :root[data-side="hidden"] .app{grid-template-columns:minmax(0,1fr)}
+  :root[data-side="hidden"] .side{display:none}
+}
+@media (max-width:900px){ .side-btn{display:none} }
 </style>
 
-<script>(function(){var r=document.documentElement,l=null,t=null;try{l=JSON.parse(localStorage.getItem('redesp2pratica-lang'));t=JSON.parse(localStorage.getItem('redesp2pratica-theme'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}r.setAttribute('data-lang',l);r.lang=l==='pt'?'pt-BR':'pt-BR';if(t==='light'||t==='dark')r.setAttribute('data-theme',t)})();</script>
+<script>(function(){var r=document.documentElement,l=null,t=null;try{l=JSON.parse(localStorage.getItem('redesp2pratica-lang'));t=JSON.parse(localStorage.getItem('redesp2pratica-theme'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}r.setAttribute('data-lang',l);r.lang=l==='pt'?'pt-BR':'pt-BR';if(t==='light'||t==='dark')r.setAttribute('data-theme',t);try{if(JSON.parse(localStorage.getItem('redesp2pratica-side'))==='hidden')r.setAttribute('data-side','hidden')}catch(e){}})();</script>
 <div class="app">
 <aside class="side" id="side">
   <div class="brand">P2_pratica/<strong>Redes de Computadores · P2 · prática</strong></div>
@@ -309,6 +348,7 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 </aside>
 <div class="col">
 <header class="topbar">
+  <button class="btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
   <button class="btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false">Sumário</button>
   <div class="crumb" id="crumb"></div>
   <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro">◐ tema</button>
@@ -2642,11 +2682,14 @@ $$('pre.code').forEach(NB.hl);
 const GROUPS = { start: 'Início', review: 'Revisão da P1', chapters: 'HSRP', scen: 'Cenários de 30/11', verif: 'Verificar e praticar', ref: 'Referência', files: 'Arquivo' };
 const navLabel = sec => sec.dataset.nav;
 const pages = $$('.page');
+/* As páginas de arquivo (data-file) ficam fora da barra lateral e do pager: chega-se a elas pelas
+   linhas de fonte que as citam. */
+const navPages = pages.filter(p => !p.dataset.file);
 const tree = $('#tree');
 const side = $('#side');
 const studied = new Set(store.get('redesp2pratica-studied', []));
 const groups = [];
-pages.forEach(p => {
+navPages.forEach(p => {
   let g = groups.find(x => x.key === p.dataset.group);
   if (!g) { g = { key: p.dataset.group, pages: [] }; groups.push(g); }
   g.pages.push(p);
@@ -2711,7 +2754,7 @@ updProgress();
 let pager = $('#pager');
 if (!pager) { pager = el('nav', 'pager page-pager'); pager.id = 'pager'; ($('#main') || document.body).appendChild(pager); }
 const crumb = $('#crumb');
-pager.style.maxWidth = '820px';
+pager.style.maxWidth = 'var(--pw)';
 let searching = false;
 let current = null;
 let currentHash = '';
@@ -2730,10 +2773,10 @@ function renderChrome(){
     const t = a.dataset.target;
     a.classList.toggle('on', t === current.id || t === currentHash);
   });
-  const i = pages.indexOf(current);
+  const i = navPages.indexOf(current);
   pager.textContent = '';
-  if (pages[i-1]) pager.appendChild(pagerLink(pages[i-1], 'prev'));
-  if (pages[i+1]) pager.appendChild(pagerLink(pages[i+1], 'next'));
+  if (i >= 0 && navPages[i-1]) pager.appendChild(pagerLink(navPages[i-1], 'prev'));
+  if (i >= 0 && navPages[i+1]) pager.appendChild(pagerLink(navPages[i+1], 'next'));
   crumb.textContent = '';
   crumb.append((GROUPS[current.dataset.group] || '') + ' / ', el('b', '', navLabel(current)));
 }
@@ -2842,6 +2885,18 @@ $('#menuBtn').addEventListener('click', () => {
   const open = side.classList.toggle('open');
   $('#menuBtn').setAttribute('aria-expanded', String(open));
 });
+
+/* desktop: ocultar / mostrar a barra lateral (#sideBtn); salvo por caderno */
+(function(){
+  const b = $('#sideBtn'); if (!b) return;
+  const label = () => { const hid = root.getAttribute('data-side') === 'hidden';
+    const tx = hid ? 'Mostrar a barra lateral' : 'Ocultar a barra lateral';
+    b.title = tx; b.setAttribute('aria-label', tx); b.setAttribute('aria-expanded', String(!hid)); };
+  const set = hid => { if (hid) root.setAttribute('data-side', 'hidden'); else root.removeAttribute('data-side');
+    store.set('redesp2pratica-side', hid ? 'hidden' : 'shown'); label(); };
+  set(store.get('redesp2pratica-side', 'shown') === 'hidden');
+  b.addEventListener('click', () => set(root.getAttribute('data-side') !== 'hidden'));
+})();
 
 NB.route = route;
 })();
