@@ -706,7 +706,7 @@ p,li{max-width:var(--measure)}
 <span class="d">│   │   └──</span> <a href="#f-prova">p3_antiga/</a>                                      <span class="d">3 fotos: enunciado + 2 folhas</span>
 <span class="d">│   ├──</span> arquitetura_notebook_p3.html                    <span class="d">este caderno (teoria)</span>
 <span class="d">│   ├──</span> <a href="arquitetura_notebook_p3_exercicios.html">arquitetura_notebook_p3_exercicios.html</a>          <span class="d">as listas dos caps. 5 e 6, passo a passo</span>
-<span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade, divisão do endereço e bancos, visual</span>
+<span class="d">│   ├──</span> <a href="divisao_de_bits.html">divisao_de_bits.html</a>                            <span class="d">byte, bloco, associatividade, endereço, bancos e TLB, visual</span>
 <span class="d">│   └──</span> <a href="entrada_saida_visual.html">entrada_saida_visual.html</a>                        <span class="d">barramento, handshake, arbitração, polling, interrupção e DMA, visual</span>
 <span class="d">└──</span> Tarefa_Paralelismo/
     <span class="d">└──</span> <a href="../Tarefa_Paralelismo/paralelismo_estudo_dirigido.html">paralelismo_estudo_dirigido.html</a>       <span class="d">o cap. 7, como tarefa à parte</span></div>
@@ -893,7 +893,7 @@ p,li{max-width:var(--measure)}
 
   <section class="sub" id="mem--tlb" data-exam="#p3ant--q3b" data-nav="TLB">
     <div class="sub-head"><h2>TLB</h2></div>
-    <p class="src">slides 62–68 · livro §5.7, p. 438–446</p>
+    <p class="src">slides 62–68 · livro §5.7, p. 438–446 · <a href="divisao_de_bits.html#tlb">simulador de TLB, tabela e cache</a></p>
     <p>Traduzir pela tabela custa um acesso extra à memória (ler a PTE) antes do acesso de verdade. Como os acessos à tabela também têm localidade, a CPU guarda as PTEs recentes numa cache pequena: a <b>TLB</b> (translation lookaside buffer). Valores típicos (slide 62): 16 a 512 PTEs, hit em 0,5–1 ciclo, miss em 10–100 ciclos, taxa de miss 0,01% a 1%.</p>
     <ul class="plain">
       <li><b>Miss na TLB, página na memória</b>: carrega a PTE da tabela na TLB e tenta de novo, por hardware ou por uma exceção de software rápida.</li>
@@ -905,7 +905,7 @@ p,li{max-width:var(--measure)}
 
   <section class="sub" id="mem--matriz" data-nav="TLB, tabela e cache: o que é possível">
     <div class="sub-head"><h2>TLB, tabela e cache: o que é possível</h2><span class="chip slides">exemplo dos slides</span></div>
-    <p class="src">slide 70 · livro Fig. 5.32, p. 443 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 9</p>
+    <p class="src">slide 70 · livro Fig. 5.32, p. 443 · <a href="#f-ex5">capitulo5_exercicios.md</a> Ex. 9 · <a href="divisao_de_bits.html#tlb">simulador: veja cada caso acontecer</a></p>
     <p>A regra que resolve todas: <b>se a página não está na memória (miss na tabela), nada dela pode estar na TLB nem na cache</b>. Das 8 combinações, as 3 com page fault e algum hit são impossíveis.</p>
     <div class="tool tlbm" id="tlbTool"></div>
   </section>

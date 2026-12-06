@@ -875,7 +875,7 @@ code.bits .k1{color:var(--amber);font-weight:600} code.bits .k2{color:var(--blue
   <!-- ===================== EX 9 ===================== -->
   <section class="sub" id="l5--e9" data-nav="Ex. 9 · TLB, tabela e cache: possível?">
     <div class="sub-head"><h2>Ex. 9 · TLB, tabela de páginas e cache: possível ou impossível?</h2><span class="chip slides">slide 70</span></div>
-    <p class="src">lista 5, Exercício 9 · teoria: <a href="arquitetura_notebook_p3.html#mem--tlb">TLB</a> · <a href="arquitetura_notebook_p3.html#mem--matriz">a matriz do slide 70</a></p>
+    <p class="src">lista 5, Exercício 9 · teoria: <a href="arquitetura_notebook_p3.html#mem--tlb">TLB</a> · <a href="arquitetura_notebook_p3.html#mem--matriz">a matriz do slide 70</a> · visual: <a href="divisao_de_bits.html#tlb">simulador de TLB, tabela e cache</a></p>
     <div class="enun"><b class="t">Enunciado</b>
       <p>Diga se cada combinação é possível e justifique: (1) cache miss, TLB hit, tabela hit; (2) cache hit, TLB miss, tabela hit; (3) cache miss, TLB miss, tabela miss; (4) cache hit, TLB hit, tabela miss; (5) cache hit, TLB miss, tabela miss.</p></div>
     <div class="note"><b class="t">O que a questão testa</b><p>A ordem dos acessos (TLB → tabela → cache física, slide 68) e duas inclusões: a TLB só guarda traduções de páginas que estão na memória, e a cache só guarda cópias de blocos que estão na memória. Uma regra resolve todas: <b>se a página não está na memória (miss na tabela = page fault), nada dela pode estar na TLB nem na cache.</b></p></div>

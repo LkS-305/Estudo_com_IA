@@ -51,7 +51,7 @@ O caderno tem uma página de referência com todas as fórmulas dos caps. 5 e 6,
 exemplo dos slides. `divisao_de_bits.html` mostra visualmente a memória inteira cortada em blocos e palavras,
 como byte, palavra e bloco (linha) se encaixam, o que é associatividade,
 como o endereço se divide em tag, índice e offsets (e em VPN, PPN e offset na memória virtual), para que serve
-cada campo, como a memória entrelaçada espalha o bloco por 4 bancos (com as três organizações ciclo a ciclo) e onde o acesso cai na cache, com os exemplos dos slides. `entrada_saida_visual.html` faz o mesmo
+cada campo, como a memória entrelaçada espalha o bloco por 4 bancos (com as três organizações ciclo a ciclo), e um simulador que leva cada endereço pela TLB, pela tabela de páginas e pela cache, dizendo onde dá hit ou miss e por quê e onde o acesso cai na cache, com os exemplos dos slides. `entrada_saida_visual.html` faz o mesmo
 para E/S: as peças do sistema, um bloco ciclo a ciclo no barramento, síncrono × assíncrono e o handshake sinal
 por sinal, arbitração, o tempo da CPU em polling, interrupção e DMA, e o controlador DMA passo a passo.
 `arquitetura_notebook_p3_exercicios.html` traz as listas dos caps. 5 e 6 resolvidas passo a passo (enunciado,

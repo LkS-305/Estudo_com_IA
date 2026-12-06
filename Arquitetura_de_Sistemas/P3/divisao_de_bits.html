@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arquitetura · P3 · Divisão dos bits do endereço</title>
-<meta name="description" content="Visualização da divisão do endereço em tag, índice e offsets na cache e em VPN, PPN e offset na memória virtual, e a memória entrelaçada em 4 bancos, com os exemplos dos slides do cap. 5.">
+<meta name="description" content="Visualização da divisão do endereço em tag, índice e offsets na cache e em VPN, PPN e offset na memória virtual, a memória entrelaçada em 4 bancos e um simulador de TLB, tabela de páginas e cache, com os exemplos dos slides do cap. 5.">
 <script>
   (function () { try { var t = localStorage.getItem('arqp3bits-theme'); if (t) document.documentElement.setAttribute('data-theme', t); if (localStorage.getItem('arqp3bits-side') === 'hidden') document.documentElement.setAttribute('data-side', 'hidden'); } catch (e) {} })();
 </script>
@@ -344,6 +344,41 @@ svg.hw .mux{fill:var(--surface-2);stroke:var(--ink-2);stroke-width:1.5}
 @media (max-width:640px){ table.banks td,table.banks th{padding:5px 4px} .cbar{grid-template-columns:1fr;gap:6px} #ilOrg{flex-wrap:wrap} #ilOrg button+button{border-left:0} }
 @media (prefers-reduced-motion: reduce){ svg.hw .wire.on{animation:none} }
 
+/* TLB → page table → cache simulator */
+.vsim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:6px}
+@media (max-width:1100px){ .vsim{grid-template-columns:1fr} }
+.vflow{display:flex;flex-direction:column;gap:7px}
+.vst{--sc:var(--rule-strong);--sb:var(--surface-2);border:1px solid var(--rule);border-left:5px solid var(--sc);border-radius:8px;background:var(--surface);padding:8px 12px;cursor:pointer}
+.vst h4{margin:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
+.vst h4 .n{font:600 12px var(--mono);color:var(--muted)}
+.vst .badge{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--sb);color:var(--sc)}
+.vst p{margin:5px 0 0;font-size:14.5px}
+.vst .stripwrap{margin:6px 0 0;padding-bottom:0}
+.vst.hit{--sc:var(--ok);--sb:var(--ok-soft)}
+.vst.miss,.vst.fault{--sc:var(--danger);--sb:var(--danger-soft)}
+.vst.fault{background:color-mix(in srgb,var(--danger-soft) 55%,var(--surface))}
+.vst.skip{--sc:var(--muted);--sb:var(--surface-2)}
+.vst.info{--sc:var(--accent);--sb:var(--accent-soft)}
+.vst.cur{box-shadow:0 0 0 2px var(--sc)}
+.vst.todo{opacity:.4;background:transparent}
+.vst.todo p,.vst.todo .stripwrap,.vst.todo .badge{display:none}
+.vstate{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.vbox{border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:8px 10px}
+.vbox h5{margin:0 0 4px;font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.vbox h5 small{text-transform:none;letter-spacing:0;font-weight:400}
+table.vt{border-collapse:collapse;width:100%;font:12.5px var(--mono)}
+table.vt th{font:600 10.5px var(--mono);color:var(--muted);text-transform:uppercase;text-align:left;padding:2px 6px;border-bottom:1px solid var(--rule-strong)}
+table.vt td{padding:2px 6px;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.vt tr.v0 td{color:var(--muted)}
+table.vt tr.look td{background:var(--accent-soft)}
+table.vt tr.hit td{background:var(--ok-soft);font-weight:700}
+table.vt tr.miss td{background:var(--danger-soft)}
+table.vt tr.fill td{background:var(--f-word-soft);font-weight:700}
+table.vt td.vpn{color:var(--f-vpn)} table.vt td.ppn{color:var(--f-ppn)} table.vt td.tg{color:var(--f-tag)}
+table.vmx tr.cur td{background:var(--accent-soft);font-weight:600}
+table.vmx tr.no td{color:var(--muted)}
+table.vmx td.cnt{text-align:right;font:13px var(--mono)}
+
 /* ---------- layout: sidebar + slim top bar, the same as the P3 notebooks ---------- */
 :root{--side-w:272px}
 @media (min-width:1500px){ :root{--side-w:292px} }
@@ -405,6 +440,7 @@ html{scroll-padding-top:58px}
     <a href="#campos">Para que serve cada campo</a>
     <a href="#banco">Memória entrelaçada</a>
     <a href="#vm">Memória virtual</a>
+    <a href="#tlb">TLB, tabela e cache</a>
     <a href="#regras">Regras</a>
   </nav>
   <div class="side-links">
@@ -682,9 +718,62 @@ html{scroll-padding-top:58px}
     <ol class="steps" id="vmSteps"></ol>
   </section>
 
+  <!-- ================= TLB, TABELA E CACHE ================= -->
+  <section class="block" id="tlb">
+    <h2>7 · TLB, tabela de páginas e cache: hit ou miss?</h2>
+    <p class="src">slides 58–59 (tabela de páginas), 62–64 (TLB e miss na TLB), 65 (page fault), 67–68 (TLB e cache), 70 (as 8 combinações) · lista 5, Ex. 9 · <a href="arquitetura_notebook_p3_exercicios.html#l5--e9">Ex. 9 resolvido</a> · teoria: <a href="arquitetura_notebook_p3.html#mem--tlb">TLB</a> e <a href="arquitetura_notebook_p3.html#mem--matriz">o que é possível</a></p>
+    <p>Cada leitura passa por três estruturas diferentes, nesta ordem (slide 68). A <b>TLB</b> é uma cache de traduções dentro da CPU. Se ela não tem a tradução, a CPU lê a <b>tabela de páginas</b>, que fica na memória. Se a tabela diz que a página não está na memória (V = 0), é <b>page fault</b>: o SO traz a página do disco. Com o PPN, sai o endereço físico, e só então a <b>cache</b> é consultada, com o endereço físico (slide 67). Cada uma pode dar hit ou miss, por motivos diferentes.</p>
+    <div class="two-col">
+      <div class="note"><b class="t">TLB e cache guardam coisas diferentes</b><p>A TLB guarda <b>traduções</b> (VPN → PPN); a cache guarda <b>dados</b> (blocos da memória física). Por isso um miss na TLB não obriga miss na cache, e vice-versa: enquanto a página estiver na memória, as duas são independentes.</p></div>
+      <div class="note"><b class="t">A regra que torna 3 casos impossíveis</b><p>TLB e cache só guardam coisas de páginas que <b>estão na memória</b>. Se a tabela dá miss (a página está no disco), nada dessa página pode estar na TLB nem na cache. Quando o SO tira uma página da memória, ele apaga a tradução dela na TLB.</p></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="presets" id="vsPresets"></div>
+      <div class="ctl">
+        <label>entradas da TLB<select id="vsTlb"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label>
+        <label>molduras na memória<select id="vsFrames"><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
+        <label>linhas da cache<select id="vsLines"><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
+        <label>palavras por bloco<select id="vsWpb"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label>
+        <label>páginas na memória no início<input id="vsRes" type="text" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <div class="ctl">
+        <label class="grow">endereços virtuais lidos, em ordem (0x… ou decimal; 0 a 0xFF)<input id="vsSeq" class="wide" type="text" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <div class="err" id="errVs" role="alert"></div>
+      <div class="stepper">
+        <button class="btn" type="button" id="vsFirst" aria-label="primeiro acesso">⏮</button>
+        <button class="btn" type="button" id="vsPrevA">◀◀ acesso</button>
+        <button class="btn" type="button" id="vsPrev">◀ etapa</button>
+        <button class="btn" type="button" id="vsNext">etapa ▶</button>
+        <button class="btn" type="button" id="vsNextA">acesso ▶▶</button>
+        <button class="btn" type="button" id="vsLast" aria-label="último acesso">⏭</button>
+        <span class="pos" id="vsPos"></span>
+      </div>
+    </div>
+    <div class="note ext"><b class="t">Fora dos slides: uma máquina de brinquedo</b><p>Os números são pequenos para tudo caber na tela: endereço de <b>palavra</b>, página de 16 palavras, endereço virtual de 8 bits (16 páginas). Em hex, o <b>1º dígito é o VPN</b> e o 2º é o offset: 0x37 é a página 3, palavra 7. TLB totalmente associativa com LRU, cache direta, só leituras, e o SO troca a página usada há mais tempo (LRU, slide 61). Os slides não dizem o que acontece com a cache quando uma página sai; aqui os blocos dela são invalidados, porque a moldura vai receber outros dados.</p></div>
+
+    <div class="vsim">
+      <div>
+        <h3 style="margin-top:6px" id="vsTitle">O acesso, etapa por etapa</h3>
+        <div class="vflow" id="vsFlow"></div>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">O estado depois desta etapa</h3>
+        <div class="vstate" id="vsState"></div>
+      </div>
+    </div>
+
+    <h3>Todos os acessos</h3>
+    <div class="tbl"><table class="log" id="vsLog"></table></div>
+
+    <h3>As 8 combinações do slide 70</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0">A linha do acesso atual fica marcada; a última coluna conta quantas vezes cada combinação aconteceu nesta sequência. As impossíveis nunca aparecem, troque os endereços à vontade.</p>
+    <div class="tbl"><table class="ref vmx" id="vsMatrix"></table></div>
+  </section>
+
   <!-- ================= REGRAS ================= -->
   <section class="block" id="regras">
-    <h2>7 · Regras de bolso: o que muda quando…</h2>
+    <h2>8 · Regras de bolso: o que muda quando…</h2>
     <p class="src">slides 18 (tamanho do bloco), 40 (espectro da associatividade), 45 (mais vias)</p>
     <p>Cada botão aplica a mudança na cache do <a href="#divisor">divisor</a> e mostra quais campos cresceram e quais encolheram.</p>
     <div class="rules">
@@ -1581,12 +1670,265 @@ $('ilPlay').addEventListener('click', () => {
 $('ilAddr').value = '1200';
 renderIl();
 
+/* ================= section 7: TLB → page table → cache simulator ================= */
+/* A small machine, all in words: page of 16 words, 8-bit virtual address (16 virtual pages, VPN = first hex digit),
+   physical memory of F frames, fully associative TLB with LRU, direct-mapped cache addressed physically.
+   Page replacement: a free frame if there is one, else the least recently used page (slide 61). Reads only. */
+function vmsLayout(c) {
+  const offBits = lg(c.pageWords), vpnBits = c.vaBits - offBits, ppnBits = lg(c.frames), paBits = ppnBits + offBits;
+  const wordOff = lg(c.wpb), index = lg(c.lines), tag = paBits - index - wordOff;
+  if (tag < 0) return { err: 'A cache é maior que a memória física: diminua as linhas ou as palavras por bloco.' };
+  return { offBits, vpnBits, pages: pow2(vpnBits), ppnBits, paBits, wordOff, index, tag, c };
+}
+function vmsInit(c, resident) {
+  return {
+    tlb: Array.from({ length: c.tlb }, () => ({ v: 0, vpn: 0, ppn: 0, t: -1 })),
+    pt: Array.from({ length: pow2(c.vaBits) / c.pageWords }, () => ({ v: 0, ppn: 0 })),
+    frames: Array.from({ length: c.frames }, (_, f) => {
+      const vpn = f < resident.length ? resident[f] : -1;
+      return { vpn, t: -1 };
+    }),
+    cache: Array.from({ length: c.lines }, () => ({ v: 0, tag: 0, block: -1 }))
+  };
+}
+const vmsCopy = S => JSON.parse(JSON.stringify(S));
+/* stages of one access: { k, res: hit|miss|skip|info|fault, title, why, hl: { tlb, pt, frame, line } (rows to light), S: state after the stage } */
+function vmsSim(c, resident, seq) {
+  const Lv = vmsLayout(c);
+  if (Lv.err) return { err: Lv.err };
+  const S = vmsInit(c, resident);
+  S.frames.forEach((fr, f) => { if (fr.vpn >= 0) S.pt[fr.vpn] = { v: 1, ppn: f }; });
+  const out = [];
+  seq.forEach((a, i) => {
+    const st = [], push = (k, res, title, why, hl) => st.push({ k, res, title, why, hl: hl || {}, S: vmsCopy(S) });
+    const vpn = Math.floor(a / c.pageWords), off = a % c.pageWords;
+    push('va', 'info', 'Endereço virtual', 'VPN = ⌊' + a + ' ÷ ' + c.pageWords + '⌋ = <b>' + vpn + '</b>, offset = ' + a + ' mod ' + c.pageWords + ' = <b>' + off + '</b>. Só o VPN vai ser traduzido.', { pt: vpn });
+
+    /* 1. TLB */
+    let ppn, tlbRes, ptRes, fault = null, tlbOut = null;
+    const way = S.tlb.findIndex(e => e.v && e.vpn === vpn);
+    const valid = S.tlb.filter(e => e.v);
+    if (way >= 0) {
+      tlbRes = 'hit'; ppn = S.tlb[way].ppn; S.tlb[way].t = i;
+      push('tlb', 'hit', 'TLB', 'A entrada ' + way + ' tem V = 1 e tag (VPN) = ' + vpn + ': a tradução já está na CPU, <b>PPN = ' + ppn + '</b>. Custa 0,5–1 ciclo (slide 62).', { tlb: way });
+      ptRes = 'hit';
+      push('pt', 'skip', 'Tabela de páginas', 'Não é consultada: a TLB já deu o PPN. Ela continua certa (a página ' + vpn + ' está na memória), por isso o slide 70 conta este caso como "hit" na tabela.', { pt: vpn });
+    } else {
+      tlbRes = 'miss';
+      push('tlb', 'miss', 'TLB', (valid.length ? 'Nenhuma das ' + valid.length + ' entradas válidas tem tag = ' + vpn + ' (tem ' + valid.map(e => e.vpn).join(', ') + ')' : 'A TLB está vazia (todas com V = 0)') + ': a tradução não está na CPU. É preciso ler a PTE na memória (10–100 ciclos, slide 62).', { tlb: -1 });
+
+      /* 2. page table */
+      const pte = S.pt[vpn];
+      if (pte.v) {
+        ptRes = 'hit'; ppn = pte.ppn;
+        push('pt', 'hit', 'Tabela de páginas', 'PTE[' + vpn + ']: V = 1, <b>PPN = ' + ppn + '</b>. A página está na memória, só a tradução não estava na TLB.', { pt: vpn, frame: ppn });
+      } else {
+        ptRes = 'miss';
+        push('pt', 'miss', 'Tabela de páginas', 'PTE[' + vpn + ']: V = 0. A página ' + vpn + ' não está na memória, está no disco: <b>page fault</b> (slides 57 e 64).', { pt: vpn });
+        /* 3. page fault: the OS brings the page */
+        let f = S.frames.findIndex(fr => fr.vpn < 0), why;
+        const lost = { tlb: [], lines: [] };
+        if (f >= 0) why = 'O SO acha a moldura ' + f + ' livre';
+        else {
+          f = 0; S.frames.forEach((fr, k) => { if (fr.t < S.frames[f].t) f = k; });
+          const old = S.frames[f].vpn;
+          S.pt[old].v = 0;
+          S.tlb.forEach((e, k) => { if (e.v && e.vpn === old) { e.v = 0; lost.tlb.push(k); } });
+          S.cache.forEach((ln, k) => { if (ln.v && Math.floor(ln.block * c.wpb / c.pageWords) === f) { ln.v = 0; lost.lines.push(k); } });
+          why = 'Não há moldura livre: o SO tira a página usada há mais tempo (LRU), a <b>' + old + '</b>, da moldura ' + f + ' e marca PTE[' + old + '] com V = 0' +
+            (lost.tlb.length ? '; a entrada ' + lost.tlb.join(', ') + ' da TLB, que traduzia a página ' + old + ', é invalidada' : '') +
+            (lost.lines.length ? '; as linha' + (lost.lines.length > 1 ? 's ' : ' ') + lost.lines.join(', ') + ' da cache, com blocos da moldura ' + f + ', são invalidadas (os dados de lá não valem mais)' : '');
+          fault = { old, f, lost };
+        }
+        S.frames[f] = { vpn, t: i }; S.pt[vpn] = { v: 1, ppn: f }; ppn = f;
+        fault = fault || { old: -1, f, lost };
+        push('fault', 'fault', 'Page fault: o SO trata', why + '. Lê a página ' + vpn + ' do disco para a moldura ' + f + ' (milhões de ciclos), grava <b>PTE[' + vpn + '] = V 1, PPN ' + f + '</b> e reinicia a instrução (slide 65).', { pt: vpn, frame: f });
+      }
+      /* 4. TLB refill, then the access is retried */
+      let e = S.tlb.findIndex(x => !x.v), whyT;
+      if (e >= 0) whyT = 'A entrada ' + e + ' da TLB estava vazia';
+      else { e = 0; S.tlb.forEach((x, k) => { if (x.t < S.tlb[e].t) e = k; }); tlbOut = S.tlb[e].vpn; whyT = 'A TLB está cheia: sai a entrada usada há mais tempo (LRU), a ' + e + ', que traduzia a página ' + tlbOut; }
+      S.tlb[e] = { v: 1, vpn, ppn, t: i };
+      push('fill', 'info', 'Carrega a TLB e repete', whyT + '. Ela recebe <b>VPN ' + vpn + ' → PPN ' + ppn + '</b>, e o acesso é refeito: agora a TLB acerta.', { tlb: e, pt: vpn });
+    }
+    S.frames[ppn].t = i;
+
+    /* 5. physical address and the cache */
+    const pa = ppn * c.pageWords + off, block = Math.floor(pa / c.wpb), idx = block % c.lines, tag = Math.floor(block / c.lines), word = pa % c.wpb;
+    push('pa', 'info', 'Endereço físico', 'PA = PPN × ' + c.pageWords + ' + offset = ' + ppn + ' × ' + c.pageWords + ' + ' + off + ' = <b>' + pa + '</b>. O offset passa sem mudar. A cache corta o PA: bloco ⌊' + pa + ' ÷ ' + c.wpb + '⌋ = ' + block + ', linha ' + block + ' mod ' + c.lines + ' = <b>' + idx + '</b>, tag <b>' + tag + '</b>.', { line: idx, frame: ppn });
+    const ln = S.cache[idx];
+    let cacheRes, whyC;
+    if (ln.v && ln.tag === tag) { cacheRes = 'hit'; whyC = 'Linha ' + idx + ': V = 1 e tag ' + ln.tag + ' = ' + tag + '. O bloco ' + block + ' já estava na cache' + (tlbRes === 'miss' ? ': a TLB guarda traduções e a cache guarda dados, e a página nunca saiu da memória, então o bloco continuou lá' : '') + '.'; }
+    else {
+      cacheRes = 'miss';
+      if (fault) whyC = 'Linha ' + idx + ': ' + (ln.v ? 'tag ' + ln.tag + ' ≠ ' + tag : 'V = 0') + '. Obrigatório depois de um page fault: a página acabou de chegar do disco, nenhum bloco dela podia estar na cache. O bloco ' + block + ' vem da memória.';
+      else whyC = 'Linha ' + idx + ': ' + (ln.v ? 'V = 1 mas tag ' + ln.tag + ' ≠ ' + tag + ' (está o bloco ' + ln.block + ', que sai)' : 'V = 0, linha vazia') + '. O bloco ' + block + ' vem da memória principal.';
+      S.cache[idx] = { v: 1, tag, block };
+    }
+    push('cache', cacheRes, 'Cache', whyC, { line: idx });
+    const combo = { tlb: tlbRes, pt: ptRes, cache: cacheRes };
+    push('end', 'info', 'Resultado', 'TLB ' + tlbRes + ', tabela ' + ptRes + ', cache ' + cacheRes + ': ' + vmsCase(combo).why, { tlb: S.tlb.findIndex(e => e.v && e.vpn === vpn), pt: vpn, frame: ppn, line: idx });
+    out.push({ a, vpn, off, ppn, pa, block, idx, tag, word, combo, fault, tlbOut, stages: st });
+  });
+  return { L: Lv, out, init: (function () { const I = vmsInit(c, resident); I.frames.forEach((fr, f) => { if (fr.vpn >= 0) I.pt[fr.vpn] = { v: 1, ppn: f }; }); return I; })() };
+}
+/* the 8 combinations of slide 70 */
+const VMS_CASES = [
+  { tlb: 'hit', pt: 'hit', cache: 'hit', ok: true, short: 'tudo hit', why: 'possível, o caso ideal. A tabela nem é consultada.' },
+  { tlb: 'hit', pt: 'hit', cache: 'miss', ok: true, short: 'miss só na cache', why: 'possível: a tradução estava na TLB, só o bloco não estava na cache.' },
+  { tlb: 'miss', pt: 'hit', cache: 'hit', ok: true, short: 'miss só na TLB', why: 'possível: a TLB perdeu a tradução, a tabela a achou e, ao repetir, o dado estava na cache.' },
+  { tlb: 'miss', pt: 'hit', cache: 'miss', ok: true, short: 'miss na TLB e na cache', why: 'possível: a tabela achou a tradução e, ao repetir, o dado não estava na cache.' },
+  { tlb: 'miss', pt: 'miss', cache: 'miss', ok: true, short: 'page fault', why: 'possível: page fault. Depois de reiniciar, o dado tem de dar miss na cache.' },
+  { tlb: 'miss', pt: 'miss', cache: 'hit', ok: false, short: 'impossível', why: 'impossível: o dado não pode estar na cache se a página não está na memória.' },
+  { tlb: 'hit', pt: 'miss', cache: 'hit', ok: false, short: 'impossível', why: 'impossível: não há tradução na TLB de uma página que não está na memória.' },
+  { tlb: 'hit', pt: 'miss', cache: 'miss', ok: false, short: 'impossível', why: 'impossível: não há tradução na TLB de uma página que não está na memória.' }
+];
+const vmsCase = x => VMS_CASES.find(r => r.tlb === x.tlb && r.pt === x.pt && r.cache === x.cache);
+
+const VS = { c: null, R: null, i: 0, si: 0, preset: null };
+const VS_FIXED = { pageWords: 16, vaBits: 8 };
+const VS_PRESETS = [
+  { id: 'vs5', name: 'Os 5 casos possíveis', c: { tlb: 2, frames: 4, lines: 4, wpb: 2 }, res: '0, 1, 3', seq: '0x05, 0x04, 0x0A, 0x13, 0x37, 0x05, 0x52, 0x61, 0x13' },
+  { id: 'vsloc', name: 'Uma página só (localidade)', c: { tlb: 2, frames: 4, lines: 4, wpb: 2 }, res: '0, 2', seq: '0x20, 0x21, 0x22, 0x23, 0x2E, 0x21' },
+  { id: 'vsout', name: 'Page fault que tira uma página da TLB e da cache', c: { tlb: 2, frames: 2, lines: 4, wpb: 2 }, res: '0, 1', seq: '0x02, 0x14, 0x03, 0x35, 0x14' }
+];
+const hex2 = v => '0x' + v.toString(16).toUpperCase().padStart(2, '0');
+const BADGE = { hit: 'hit', miss: 'miss', skip: 'não consultada', fault: 'page fault', info: '' };
+
+function vsLoad(p) {
+  VS.preset = p.id;
+  $('vsTlb').value = p.c.tlb; $('vsFrames').value = p.c.frames; $('vsLines').value = p.c.lines; $('vsWpb').value = p.c.wpb;
+  $('vsRes').value = p.res; $('vsSeq').value = p.seq;
+  VS.i = 0; VS.si = 0;
+  vsRun();
+}
+function vsRun() {
+  document.querySelectorAll('#vsPresets .chipbtn').forEach(b => b.classList.toggle('on', b.dataset.id === VS.preset));
+  const c = Object.assign({}, VS_FIXED, { tlb: +$('vsTlb').value, frames: +$('vsFrames').value, lines: +$('vsLines').value, wpb: +$('vsWpb').value });
+  const err = $('errVs'), fail = m => { err.textContent = m; VS.R = null; ['vsFlow', 'vsState', 'vsLog', 'vsMatrix'].forEach(i => { $(i).innerHTML = ''; }); $('vsPos').textContent = ''; };
+  const res = parseSeq($('vsRes').value), seq = parseSeq($('vsSeq').value);
+  const pages = pow2(c.vaBits) / c.pageWords;
+  if (res.some(p => !(p >= 0 && p < pages))) return fail('Páginas na memória: números de 0 a ' + (pages - 1) + '.');
+  if (new Set(res).size !== res.length) return fail('Páginas na memória: cada página aparece uma vez só.');
+  if (res.length > c.frames) return fail('São ' + res.length + ' páginas para ' + c.frames + ' molduras: escolha no máximo ' + c.frames + '.');
+  if (!seq.length || seq.some(a => !(a >= 0 && a < pow2(c.vaBits)))) return fail('Escreva os endereços virtuais de 0 a 0xFF (255), separados por vírgula.');
+  const R = vmsSim(c, res, seq);
+  if (R.err) return fail(R.err);
+  err.textContent = '';
+  VS.c = c; VS.R = R;
+  VS.i = Math.min(VS.i, R.out.length - 1);
+  VS.si = Math.min(VS.si, R.out[VS.i].stages.length - 1);
+  vsRender();
+}
+function vsRender() {
+  const R = VS.R; if (!R) return;
+  const o = R.out[VS.i], Lv = R.L, c = VS.c, stg = o.stages[VS.si];
+  $('vsTitle').textContent = 'Acesso ' + (VS.i + 1) + ': ' + hex2(o.a) + ', etapa por etapa';
+  $('vsPos').textContent = 'acesso ' + (VS.i + 1) + ' de ' + R.out.length + ' (' + hex2(o.a) + ') · etapa ' + (VS.si + 1) + ' de ' + o.stages.length;
+  $('vsFirst').disabled = $('vsPrevA').disabled = VS.i === 0;
+  $('vsPrev').disabled = VS.i === 0 && VS.si === 0;
+  $('vsNext').disabled = VS.i === R.out.length - 1 && VS.si === o.stages.length - 1;
+  $('vsNextA').disabled = $('vsLast').disabled = VS.i === R.out.length - 1;
+
+  /* the stages */
+  $('vsFlow').innerHTML = o.stages.map((s, k) => {
+    let extra = '';
+    if (s.k === 'va') extra = '<div class="stripwrap"><div class="strip">' + stripHTML([
+      { k: 'vpn', cls: 'fx-vpn', name: 'VPN', bits: Lv.vpnBits, val: o.vpn },
+      { k: 'poff', cls: 'fx-poff', name: 'offset', bits: Lv.offBits, val: o.off }], c.vaBits) + '</div></div>';
+    if (s.k === 'pa') extra = '<div class="stripwrap"><div class="strip">' + stripHTML([
+      { k: 'ppn', cls: 'fx-ppn', name: 'PPN', bits: Lv.ppnBits, val: o.ppn },
+      { k: 'poff', cls: 'fx-poff', name: 'offset', bits: Lv.offBits, val: o.off }], Lv.paBits) + '</div></div>' +
+      '<div class="stripwrap"><div class="strip">' + stripHTML(fieldsOf({ tag: Lv.tag, index: Lv.index, wordOff: Lv.wordOff, byteOff: 0 }, { tag: o.tag, set: o.idx, word: o.word, byte: 0 }), Lv.paBits, { fixBelow: Lv.offBits }) + '</div></div>';
+    const state = k < VS.si ? '' : k === VS.si ? ' cur' : ' todo';
+    return '<div class="vst ' + s.res + state + '" data-si="' + k + '"><h4><span class="n">' + (k + 1) + '</span>' + s.title + (BADGE[s.res] ? '<span class="badge">' + BADGE[s.res] + '</span>' : '') + '</h4><p>' + s.why + '</p>' + extra + '</div>';
+  }).join('');
+
+  /* the structures after this stage */
+  const S = stg.S, hl = stg.hl, kind = stg.k, res = stg.res;
+  const rowCls = (on, base) => on ? (base || 'look') : '';
+  let tl = '<table class="vt"><thead><tr><th>#</th><th>V</th><th>tag (VPN)</th><th>PPN</th></tr></thead><tbody>';
+  S.tlb.forEach((e, k) => {
+    let cls = !e.v ? 'v0' : '';
+    if (kind === 'tlb' && res === 'miss' && e.v) cls = 'miss';
+    if (hl.tlb === k) cls = kind === 'tlb' ? 'hit' : kind === 'fill' ? 'fill' : 'look';
+    tl += '<tr class="' + cls + '"><td>' + k + '</td><td>' + e.v + '</td><td class="vpn">' + (e.v ? e.vpn : '—') + '</td><td class="ppn">' + (e.v ? e.ppn : '—') + '</td></tr>';
+  });
+  tl += '</tbody></table>';
+  let pt = '<table class="vt"><thead><tr><th>VPN</th><th>V</th><th>PPN</th></tr></thead><tbody>';
+  S.pt.forEach((p, v) => {
+    let cls = p.v ? '' : 'v0';
+    if (hl.pt === v) cls = kind === 'pt' ? (res === 'hit' ? 'hit' : res === 'miss' ? 'miss' : 'look') : kind === 'fault' ? 'fill' : 'look';
+    pt += '<tr class="' + cls + '"><td class="vpn">' + v + '</td><td>' + p.v + '</td><td class="ppn">' + (p.v ? p.ppn : 'disco') + '</td></tr>';
+  });
+  pt += '</tbody></table>';
+  let fr = '<table class="vt"><thead><tr><th>moldura</th><th>página</th><th>PA</th></tr></thead><tbody>';
+  S.frames.forEach((f, k) => {
+    const cls = hl.frame === k ? (kind === 'fault' ? 'fill' : 'look') : f.vpn < 0 ? 'v0' : '';
+    fr += '<tr class="' + cls + '"><td class="ppn">' + k + '</td><td class="vpn">' + (f.vpn < 0 ? 'livre' : f.vpn) + '</td><td>' + (k * c.pageWords) + '–' + (k * c.pageWords + c.pageWords - 1) + '</td></tr>';
+  });
+  fr += '</tbody></table>';
+  let ca = '<table class="vt"><thead><tr><th>linha</th><th>V</th><th>tag</th><th>bloco (PA)</th></tr></thead><tbody>';
+  S.cache.forEach((l, k) => {
+    let cls = l.v ? '' : 'v0';
+    if (hl.line === k) cls = kind === 'cache' ? (res === 'hit' ? 'hit' : 'fill') : 'look';
+    const first = l.block * c.wpb;
+    ca += '<tr class="' + cls + '"><td>' + k + '</td><td>' + l.v + '</td><td class="tg">' + (l.v ? l.tag : '—') + '</td><td>' + (l.v ? l.block + ' (' + (c.wpb > 1 ? first + '–' + (first + c.wpb - 1) : first) + ')' : '—') + '</td></tr>';
+  });
+  ca += '</tbody></table>';
+  $('vsState').innerHTML =
+    '<div class="vbox"><h5>TLB <small>(na CPU, ' + c.tlb + ' entrada' + (c.tlb > 1 ? 's' : '') + ')</small></h5>' + tl + '</div>' +
+    '<div class="vbox"><h5>Cache <small>(direta, endereço físico)</small></h5>' + ca + '</div>' +
+    '<div class="vbox"><h5>Memória física <small>(' + c.frames + ' molduras)</small></h5>' + fr + '</div>' +
+    '<div class="vbox"><h5>Tabela de páginas <small>(na memória)</small></h5>' + pt + '</div>';
+
+  /* log */
+  const hm = r => '<span class="' + (r === 'hit' ? 'hm-h' : 'hm-m') + '">' + r + '</span>';
+  let lg2 = '<thead><tr><th>#</th><th>end. virtual</th><th>VPN | offset</th><th>TLB</th><th>tabela</th><th>PA</th><th>cache</th><th>caso</th></tr></thead><tbody>';
+  R.out.forEach((x, k) => {
+    lg2 += '<tr data-i="' + k + '"' + (k === VS.i ? ' class="cur"' : '') + '><td>' + (k + 1) + '</td><td class="mono">' + hex2(x.a) + '</td><td class="bits"><span class="b-tag" style="color:var(--f-vpn)">' + x.vpn + '</span> | ' + x.off + '</td><td>' + hm(x.combo.tlb) +
+      '</td><td>' + (x.combo.pt === 'miss' ? '<span class="hm-m">page fault</span>' : x.combo.tlb === 'hit' ? '<span style="color:var(--muted)">(hit)</span>' : hm('hit')) +
+      '</td><td class="mono">' + x.pa + '</td><td>' + hm(x.combo.cache) + '</td><td>' + vmsCase(x.combo).short + (x.fault && x.fault.old >= 0 ? ' · sai a página ' + x.fault.old : '') + '</td></tr>';
+  });
+  $('vsLog').innerHTML = lg2 + '</tbody>';
+
+  /* matrix */
+  const cnt = r => R.out.filter(x => x.combo.tlb === r.tlb && x.combo.pt === r.pt && x.combo.cache === r.cache).length;
+  $('vsMatrix').innerHTML = '<thead><tr><th>TLB</th><th>tabela</th><th>cache</th><th>possível?</th><th>vezes</th></tr></thead><tbody>' +
+    VMS_CASES.map(r => '<tr class="' + (r.tlb === o.combo.tlb && r.pt === o.combo.pt && r.cache === o.combo.cache ? 'cur' : r.ok ? '' : 'no') + '"><td>' + hm(r.tlb) + '</td><td>' + hm(r.pt) + '</td><td>' + hm(r.cache) + '</td><td>' + r.why.charAt(0).toUpperCase() + r.why.slice(1) + '</td><td class="cnt">' + cnt(r) + '</td></tr>').join('') + '</tbody>';
+}
+function vsMove(d) {
+  const R = VS.R; if (!R) return;
+  const n = R.out[VS.i].stages.length;
+  if (d > 0) { if (VS.si < n - 1) VS.si++; else if (VS.i < R.out.length - 1) { VS.i++; VS.si = 0; } }
+  else { if (VS.si > 0) VS.si--; else if (VS.i > 0) { VS.i--; VS.si = R.out[VS.i].stages.length - 1; } }
+  vsRender();
+}
+function vsJump(i) { if (!VS.R) return; VS.i = Math.max(0, Math.min(VS.R.out.length - 1, i)); VS.si = VS.R.out[VS.i].stages.length - 1; vsRender(); }
+
+VS_PRESETS.forEach(p => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = p.name; b.dataset.id = p.id;
+  b.addEventListener('click', () => vsLoad(p));
+  $('vsPresets').appendChild(b);
+});
+['vsTlb', 'vsFrames', 'vsLines', 'vsWpb'].forEach(id => $(id).addEventListener('change', () => { VS.preset = null; vsRun(); }));
+['vsRes', 'vsSeq'].forEach(id => $(id).addEventListener('input', () => { VS.preset = null; vsRun(); }));
+$('vsFirst').addEventListener('click', () => { if (VS.R) { VS.i = 0; VS.si = 0; vsRender(); } });
+$('vsPrevA').addEventListener('click', () => vsJump(VS.i - 1));
+$('vsPrev').addEventListener('click', () => vsMove(-1));
+$('vsNext').addEventListener('click', () => vsMove(1));
+$('vsNextA').addEventListener('click', () => vsJump(VS.i + 1));
+$('vsLast').addEventListener('click', () => vsJump(VS.R ? VS.R.out.length - 1 : 0));
+$('vsFlow').addEventListener('click', e => { const s = e.target.closest('[data-si]'); if (s) { VS.si = +s.dataset.si; vsRender(); } });
+$('vsLog').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) vsJump(+tr.dataset.i); });
+vsLoad(VS_PRESETS[0]);
+
 const want = (location.hash.match(/preset=([\w-]+)/) || [])[1];
 loadPreset(PRESETS.concat(PRESETS_EXT).find(p => p.id === want) || PRESETS.find(p => p.id === 'sl17'));
 vmLoad(VM_PRESETS[0]);
 
 /* exported for the test script */
-window.BITS = { layout, decompose, simulate, parseSeq, ilvSplit, ilvPlan, PRESETS, PRESETS_EXT, VM_PRESETS };
+window.BITS = { layout, decompose, simulate, parseSeq, ilvSplit, ilvPlan, vmsSim, VMS_CASES, PRESETS, PRESETS_EXT, VM_PRESETS };
 })();
 </script>
 <script>
