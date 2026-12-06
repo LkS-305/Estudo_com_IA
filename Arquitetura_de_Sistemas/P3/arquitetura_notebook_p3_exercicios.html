@@ -8,9 +8,9 @@
 <style>
 /* ---- PALETTE: replace these six hues with ones drawn from this subject; keep the token names ---- */
 :root{
-  --ground:#F2F4F7; --side:#E7EBF0; --surface:#FFFFFF; --surface-2:#EBEFF4; --code:#EDF1F6;
-  --ink:#131A23; --muted:#56616F; --rule:#D1D8E1; --rule-strong:#A8B3C1;
-  --accent:#1E5F8C; --accent-ink:#FFFFFF; --accent-soft:#DCE8F3;
+  --ground:#EEF2F8; --side:#E1E8F2; --surface:#FFFFFF; --surface-2:#E9EEF5; --code:#E9EEF5;
+  --ink:#17202B; --muted:#56637A; --rule:#D3DCE8; --rule-strong:#AFBDD0;
+  --accent:#1E5F8C; --accent-ink:#FFFFFF; --accent-soft:#DCE9F5;
   --amber:#8F5C0E; --amber-soft:#F5E6CA;
   --blue:#2E5E8F; --blue-soft:#DCE6F1;
   --danger:#A33A2B; --danger-soft:#F5DDD8;
@@ -22,9 +22,9 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --ground:#0E1218; --side:#121820; --surface:#151C25; --surface-2:#1C2531; --code:#111821;
-    --ink:#DCE4EE; --muted:#8F9CAD; --rule:#283241; --rule-strong:#3F4C5E;
-    --accent:#6FB2E6; --accent-ink:#06121C; --accent-soft:#16304A;
+    --ground:#0D131C; --side:#111A26; --surface:#151E2B; --surface-2:#1B2636; --code:#121A25;
+    --ink:#DEE5EE; --muted:#93A1B4; --rule:#263345; --rule-strong:#3B4C62;
+    --accent:#6FB2E6; --accent-ink:#08121D; --accent-soft:#15304A;
     --amber:#E4AB52; --amber-soft:#3A2B12;
     --blue:#86B4E0; --blue-soft:#1A2A3A;
     --danger:#EF8878; --danger-soft:#3D1E19;
@@ -33,9 +33,9 @@
   }
 }
 :root[data-theme="dark"]{
-  --ground:#0E1218; --side:#121820; --surface:#151C25; --surface-2:#1C2531; --code:#111821;
-  --ink:#DCE4EE; --muted:#8F9CAD; --rule:#283241; --rule-strong:#3F4C5E;
-  --accent:#6FB2E6; --accent-ink:#06121C; --accent-soft:#16304A;
+  --ground:#0D131C; --side:#111A26; --surface:#151E2B; --surface-2:#1B2636; --code:#121A25;
+  --ink:#DEE5EE; --muted:#93A1B4; --rule:#263345; --rule-strong:#3B4C62;
+  --accent:#6FB2E6; --accent-ink:#08121D; --accent-soft:#15304A;
   --amber:#E4AB52; --amber-soft:#3A2B12;
   --blue:#86B4E0; --blue-soft:#1A2A3A;
   --danger:#EF8878; --danger-soft:#3D1E19;
@@ -440,11 +440,7 @@ svg.dp .vt{font-size:10px;fill:var(--accent);font-weight:600}
 </style>
 
 <style>
-/* P3: memória e E/S — a teal accent to tell it apart from the P2 notebook */
-:root{ --accent:#17666B; --accent-soft:#D6ECEB; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --accent:#5FC2BE; --accent-soft:#12312F; } }
-:root[data-theme="dark"]{ --accent:#5FC2BE; --accent-soft:#12312F; }
-
+/* P3: memória e E/S — cores da matéria (azul-aço) vêm do 10_head */
 .ctl select.in{min-width:120px}
 .ctl label.wide{flex:1 1 280px}
 .ctl label.wide input.in{width:100%}
