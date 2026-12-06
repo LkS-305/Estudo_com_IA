@@ -1381,6 +1381,8 @@ $$('pre.code').forEach(pre => {
 });
 
 /* ---------------- navigation tree ---------------- */
+/* a data-group missing from GROUPS shows its own name instead of breaking the whole shell */
+const groupOf = key => GROUPS[key] || [key, key];
 const GROUPS = { start: ['Início', 'Início'], chapters: ['Listas dos caps. 5 e 6', 'Listas dos caps. 5 e 6'], ref: ['Referência', 'Referência'], exams: ['Extras', 'Extras'], files: ['Arquivos usados', 'Arquivos usados'] };
 const navLabel = sec => sec.getAttribute('data-nav-' + NB.lang) || sec.dataset.nav;
 const pages = $$('.page');
@@ -1426,7 +1428,7 @@ groups.forEach(g => {
 });
 function updateLabels(){
   labels.forEach(([span, sec]) => { span.textContent = navLabel(sec); });
-  groupHeads.forEach(([head, key]) => { head.textContent = L(GROUPS[key][0], GROUPS[key][1]); });
+  groupHeads.forEach(([head, key]) => { const g = groupOf(key); head.textContent = L(g[0], g[1]); });
 }
 updateLabels();
 NB.hooks.push(updateLabels);
@@ -1465,7 +1467,7 @@ NB.hooks.push(() => studiedUpdaters.forEach(fn => fn()));
 let pager = $('#pager');
 if (!pager) { pager = el('nav', 'pager page-pager'); pager.id = 'pager'; ($('#main') || document.body).appendChild(pager); }
 const crumb = $('#crumb');
-pager.style.maxWidth = '790px';
+pager.style.maxWidth = 'var(--pw)';   /* the page column, which grows with the screen (15_p3_style "screen fit") */
 let searching = false;
 let current = null;
 let currentHash = '';
@@ -1488,7 +1490,7 @@ function renderChrome(){
   pager.textContent = '';
   if (i >= 0 && navPages[i - 1]) pager.appendChild(pagerLink(navPages[i - 1], 'prev'));
   if (i >= 0 && navPages[i + 1]) pager.appendChild(pagerLink(navPages[i + 1], 'next'));
-  const g = GROUPS[current.dataset.group];
+  const g = groupOf(current.dataset.group);
   crumb.textContent = '';
   crumb.append(L(g[0], g[1]) + ' / ', el('b', '', navLabel(current)));
 }
