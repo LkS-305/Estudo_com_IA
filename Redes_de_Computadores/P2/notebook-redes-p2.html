@@ -677,7 +677,8 @@ table.rmx td .rmx-ip{font-size:.8em;color:var(--muted)}
   <section class="sub" id="ch1--mascara" data-nav="Rede, broadcast e a decisão local × remoto">
     <div class="sub-head"><h2>Rede, broadcast e a decisão local × remoto</h2><span class="chip stars">★★★</span></div>
     <p class="src">de notebook da P1, cap. 4 · <a href="#f-s-est">slides “Roteamento Estático”</a> p. 8 (o exemplo do laptop 10.1.1.5)</p>
-    <p>A <b>rede</b> é o IP com os bits de host zerados (IP AND máscara). O <b>broadcast</b> é o IP com os bits de host todos em 1. Um host decide se o destino é <b>local</b> aplicando a <b>sua</b> máscara ao IP de destino. Se o resultado é a sua rede, ele manda direto (ARP para o destino). Se não, manda para o <b>gateway</b> (ARP para o gateway). No slide: 10.1.1.5/25 está na rede 10.1.1.0, cujo broadcast é 10.1.1.127. Como 10.1.5.2 não cai nessa faixa, o pacote vai para o gateway.</p>
+    <p>A <b>máscara</b> diz quantos bits do começo do IP identificam a <b>rede</b>; o resto identifica o <b>host</b> (a máquina) dentro dela. /25 quer dizer 25 bits em 1: 255.255.255.128. A <b>rede</b> é o IP com os bits de host zerados (IP AND máscara). O <b>broadcast</b> é o IP com os bits de host todos em 1. Um host decide se o destino é <b>local</b> aplicando a <b>sua</b> máscara ao IP de destino. Se o resultado é a sua rede, ele manda direto (ARP para o destino). Se não, manda para o <b>gateway</b> (ARP para o gateway). Exemplo (o do <a href="#ch2--caminho">capítulo 2</a>): 10.1.1.5/25 está na rede 10.1.1.0, cujo broadcast é 10.1.1.127. Como 10.1.5.2 não cai nessa faixa, o pacote vai para o gateway.</p>
+    <p><b>Unicast, broadcast e multicast.</b> <b>Unicast</b>: um destino só (o IP de uma máquina). <b>Broadcast</b>: todos da rede local (o endereço de broadcast da rede, ou 255.255.255.255; no quadro Ethernet, o MAC <span class="mac">FF:FF:FF:FF:FF:FF</span>); switches o repassam por todas as portas, roteadores não o passam adiante. <b>Multicast</b>: um grupo de máquinas que pediu para receber (endereços de 224.0.0.0 a 239.255.255.255). Os protocolos de roteamento usam endereços multicast fixos para falar só com quem roda o mesmo protocolo: 224.0.0.5 são todos os roteadores OSPF de um enlace, 224.0.0.9 os que rodam RIPv2.</p>
     <div class="two">
       <div><h4>Blocos que aparecem nas listas</h4><ul class="plain"><li>/30: blocos de 4 (2 hosts), os enlaces entre roteadores</li><li>/29: 8 · /28: 16 · /27: 32 · /26: 64 · /25: 128</li><li>/24: 256 (254 hosts)</li></ul></div>
       <div><h4>Conta rápida</h4><ul class="plain"><li>tamanho do bloco = 256 − octeto da máscara</li><li>rede = maior múltiplo do bloco ≤ octeto do IP</li><li>broadcast = rede + bloco − 1</li></ul></div>
@@ -687,7 +688,7 @@ table.rmx td .rmx-ip{font-size:.8em;color:var(--muted)}
   <section class="sub" id="ch1--lpm" data-nav="Prefixo mais longo (simulador)">
     <div class="sub-head"><h2>Prefixo mais longo</h2><span class="chip stars">★★★</span></div>
     <p class="src">de notebook da P1, cap. 6 · <a href="#f-s-est">slides “Roteamento Estático”</a> p. 12 (prioridade das tabelas)</p>
-    <p>Em cada roteador: (1) para cada rota, o destino está dentro do prefixo? (2) das que contêm, vence a de <b>maior prefixo</b> (/24 vence /22, que vence a default /0); (3) encaminha ao próximo salto, o TTL cai 1, e o próximo roteador decide sozinho. Sem rota, o pacote é <b>descartado</b>. A distância administrativa do <a href="#ch2--ad">capítulo 2</a> só desempata rotas de fontes diferentes para o <b>mesmo</b> prefixo.</p>
+    <p>Em cada roteador: (1) para cada rota, o destino está dentro do prefixo? (2) das que contêm, vence a de <b>maior prefixo</b> (/24 vence /22, que vence a default /0); (3) encaminha ao próximo salto, e o <a href="#ch5--ttl">TTL</a> (contador de saltos do cabeçalho IP; em 0 o pacote é descartado) cai 1, e o próximo roteador decide sozinho. Sem rota, o pacote é <b>descartado</b>. A distância administrativa do <a href="#ch2--ad">capítulo 2</a> só desempata rotas de fontes diferentes para o <b>mesmo</b> prefixo.</p>
     <div class="tool" id="routeTool"></div>
   </section>
 
@@ -696,7 +697,7 @@ table.rmx td .rmx-ip{font-size:.8em;color:var(--muted)}
     <p class="src">de notebook da P1, cap. 6 · é o mesmo enredo do deck <a href="#f-s-est">“Roteamento Estático”</a> p. 8–15, contado no <a href="#ch2--caminho">capítulo 2</a></p>
     <div class="two">
       <div><h4>Fica igual de ponta a ponta</h4><ul class="plain"><li>IP de origem e IP de destino (sem NAT no caminho)</li><li>portas TCP/UDP</li></ul></div>
-      <div><h4>Muda a cada salto</h4><ul class="plain"><li>MAC de origem (a interface que transmite)</li><li>MAC de destino (o próximo salto, achado por ARP)</li><li>TTL (−1 por roteador) e, por isso, o checksum do cabeçalho IP</li></ul></div>
+      <div><h4>Muda a cada salto</h4><ul class="plain"><li>MAC de origem (a interface que transmite)</li><li>MAC de destino (o próximo salto, achado por ARP)</li><li><a href="#ch5--ttl">TTL</a> (o contador de saltos: −1 por roteador) e, por isso, o checksum do cabeçalho IP</li></ul></div>
     </div>
     <div class="tool" id="hopTool"></div>
   </section>
@@ -711,7 +712,14 @@ table.rmx td .rmx-ip{font-size:.8em;color:var(--muted)}
   <section class="sub" id="ch1--stp" data-nav="Spanning Tree e EtherChannel (simulador)">
     <div class="sub-head"><h2>Spanning Tree e EtherChannel</h2><span class="chip stars">★★</span></div>
     <p class="src">de notebook da P1, cap. 5 · <a href="#f-s-lan">slides “Arquiteturas de LAN”</a> p. 13 (“além do Spanning Tree Protocol, já estudado…”)</p>
-    <p>O STP corta os loops de camada 2 bloqueando portas. Os passos: elege o root (menor Bridge ID = prioridade + MAC; a prioridade padrão é 32768), escolhe uma root port por switch (menor custo até o root) e uma designated port por segmento, e bloqueia o resto. O preço da redundância é um link parado e, numa queda, segundos de reconvergência. O <b>EtherChannel</b> junta vários links paralelos num só link lógico, que o STP não bloqueia. O <b>VSS</b> (<a href="#ch7--vss">capítulo 7</a>) leva a mesma ideia a dois switches que se comportam como um só.</p>
+    <p>Ligar switches por caminhos redundantes cria <b>loops de camada 2</b>. O quadro Ethernet não tem <a href="#ch5--ttl">TTL</a>, então um broadcast que entra num loop circula para sempre e se multiplica a cada switch (a <b>tempestade de broadcast</b>), até derrubar a rede. O <b>STP</b> (<i>Spanning Tree Protocol</i>) evita isso <b>bloqueando portas</b> até sobrar uma árvore, sem ciclos:</p>
+    <ol class="plain">
+      <li><b>Elege o switch raiz (root)</b>: o de menor <b>Bridge ID</b>, que é a prioridade configurada (padrão 32768) seguida do MAC do switch. Com prioridades iguais, vence o menor MAC.</li>
+      <li><b>Em cada outro switch, escolhe a root port</b>: a porta com o menor custo de caminho até o root (o custo de cada enlace cai com a velocidade dele).</li>
+      <li><b>Em cada enlace, escolhe a designated port</b>: a do lado mais perto do root, que é quem encaminha naquele enlace.</li>
+      <li><b>Bloqueia todas as outras portas.</b> Elas continuam ouvindo e voltam a encaminhar se um enlace ativo cair.</li>
+    </ol>
+    <p>O preço da redundância é um link parado e, numa queda, segundos de reconvergência. O <b>EtherChannel</b> junta vários cabos paralelos entre os mesmos dois switches num só link lógico (o <i>port-channel</i>), que soma a banda dos cabos e que o STP vê como um enlace só, sem bloquear nada. O <b>VSS</b> (<a href="#ch7--vss">capítulo 7</a>) leva a mesma ideia a dois switches que se comportam como um só.</p>
     <div class="tool" id="stpTool"></div>
   </section>
 </section>
@@ -733,7 +741,7 @@ ip route 0.0.0.0 0.0.0.0 192.168.1.1             ! rota default (gateway of last
       <tr><td><b>Controle</b> total sobre cada rota</td><td><b>Convergência</b>: não se adapta sozinho a uma queda</td><td><b>Rotas default</b> para o gateway de saída</td></tr>
       <tr><td><b>Segurança</b>: nada muda sem o administrador</td><td><b>Manutenção</b>: cada mudança na rede exige editar rotas</td><td>Ambientes onde a <b>segurança</b> pede controle direto</td></tr>
     </tbody></table></div>
-    <p class="muted">A nota acrescenta “zero overhead” (não há Hello nem anúncios de rota). É verdade e é um bom argumento, mas não está no slide.</p>
+    <p class="muted">A nota acrescenta “zero overhead”: no roteamento dinâmico os roteadores trocam mensagens periódicas (como os Hello do OSPF, que dizem “estou vivo”, e os anúncios de rotas), e no estático nada disso existe, então nenhuma banda nem processamento é gasto com elas. É verdade e é um bom argumento, mas não está no slide.</p>
   </section>
 
   <section class="sub" id="ch2--ad" data-nav="Distância administrativa e rota flutuante">
@@ -742,11 +750,39 @@ ip route 0.0.0.0 0.0.0.0 192.168.1.1             ! rota default (gateway of last
     <div class="tbl"><table><thead><tr><th>Origem da rota</th><th>Distância administrativa</th></tr></thead><tbody>
       <tr><td>Diretamente conectada</td><td>0</td></tr><tr><td>Estática</td><td>1</td></tr><tr><td>BGP externo</td><td>20</td></tr><tr><td>EIGRP interno</td><td>90</td></tr><tr><td>IGRP</td><td>100</td></tr><tr><td>OSPF</td><td>110</td></tr><tr><td>IS-IS</td><td>115</td></tr><tr><td>RIP</td><td>120</td></tr><tr><td>EIGRP externo</td><td>170</td></tr><tr><td>BGP interno</td><td>200</td></tr><tr><td>Inutilizável</td><td>255</td></tr>
     </tbody></table></div>
+    <p class="muted">Os nomes da tabela: <b>OSPF</b> e <b>RIP</b> estão no <a href="#ch3">capítulo 3</a>; o <b>BGP</b> é o protocolo entre provedores (<a href="#ch3--bgp">capítulo 3</a>), “externo” quando a rota veio de outro sistema autônomo e “interno” quando veio de dentro do mesmo; o <b>EIGRP</b> e o antigo <b>IGRP</b> são protocolos da Cisco; o <b>IS-IS</b> é outro protocolo de estado de enlace, parecido com o OSPF. Para a prova bastam: conectada 0, estática 1, OSPF 110, RIP 120.</p>
     <p>A distância administrativa mede a <b>confiança</b> na origem da rota: menor vence. Ela só entra quando duas origens oferecem o <b>mesmo prefixo</b>. Uma rota de prefixo mais longo vence sempre, venha de onde vier.</p>
     <div class="note warn"><b class="t">Como o slide diz e como o roteador faz</b><p>O slide p. 12 diz que o roteador consulta primeiro a tabela das conectadas e depois “as outras tabelas, seguindo sua lista de prioridades… ao encontrar a primeira rota adequada”. Isso resolve o exemplo do slide, que não tem rotas sobrepostas. A regra completa é: <b>primeiro o prefixo mais longo</b>; a distância administrativa (e depois a métrica) só desempata rotas para o mesmo prefixo. Na prova, cite as duas coisas.</p></div>
     <p><b>Rota estática flutuante.</b> É uma rota de backup com distância administrativa maior. Ela só entra na tabela quando a principal some (a interface cai). Exemplo do exercício 1.5:</p>
     <pre class="code" data-lang="ios">ip route 0.0.0.0 0.0.0.0 200.100.1.1        ! fibra, AD 1 (padrão)
 ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fibra cair</pre>
+  </section>
+
+  <section class="sub" id="ch2--default" data-nav="Rota default">
+    <div class="sub-head"><h2>Rota default</h2><span class="chip stars">★★★</span></div>
+    <p class="src">de <a href="#f-s-est">slides “Roteamento Estático”</a> p. 3 (rotas default para o gateway de saída) · <a href="#f-md-est">roteamento-estatico.md</a> §2 · <a href="#f-md-ex">exercicios-p2.md</a> 1.1c</p>
+    <p>A <b>rota default</b> (rota padrão) é <code>0.0.0.0/0</code>: rede 0.0.0.0 com máscara 0.0.0.0. Com zero bits de rede, ela contém <b>qualquer</b> destino. Como é o prefixo mais curto possível, só é usada quando nenhuma outra rota da tabela contém o destino: é o “se não souber, mande para lá”. O roteador Cisco a mostra como <i>gateway of last resort</i>.</p>
+    <pre class="code" data-lang="ios">ip route 0.0.0.0 0.0.0.0 10.0.23.1   ! o que não for conhecido vai para 10.0.23.1</pre>
+    <ul class="plain">
+      <li><b>Roteador de ponta (stub)</b>: com um único vizinho, todo destino remoto vai para ele; uma linha substitui todas as rotas.</li>
+      <li><b>Saída para a Internet</b>: o roteador de borda não tem como conhecer todas as redes do mundo e manda o desconhecido para o provedor.</li>
+      <li><b>O gateway de um PC</b> é a mesma coisa: a rota default do host.</li>
+    </ul>
+    <div class="note warn"><b class="t">Cuidado</b><p>Dois roteadores com default um para o outro formam um loop para destinos que nenhum dos dois conhece: o pacote vai e volta até o <a href="#ch5--ttl">TTL</a> zerar.</p></div>
+  </section>
+
+  <section class="sub" id="ch2--sumarizacao" data-nav="Sumarização de rotas">
+    <div class="sub-head"><h2>Sumarização de rotas</h2><span class="chip stars">★★★</span></div>
+    <p class="src">de <a href="#f-md-ex">exercicios-p2.md</a> 1.4 · <a href="#f-l1">Lista de Roteamento 1</a> Q2</p>
+    <p><b>Sumarizar</b> é trocar várias rotas que vão para o mesmo vizinho por <b>uma</b> rota de prefixo mais curto que cubra todas. A tabela fica menor e, no OSPF, uma mudança dentro do bloco não precisa ser anunciada fora dele.</p>
+    <ol class="fp-steps">
+      <li><b>Escreva em binário</b> o octeto em que as redes diferem.</li>
+      <li><b>Conte os bits iguais</b> em todas, da esquerda para a direita. Somados aos octetos inteiros iguais, dão o prefixo.</li>
+      <li><b>Zere os bits que variam</b>: é o endereço da rota resumida.</li>
+      <li><b>Confira</b> se o bloco resumido não pega redes que estão em outro lugar.</li>
+    </ol>
+    <p><b>Exemplo:</b> 172.20.16.0/24, 172.20.17.0/24, 172.20.18.0/24 e 172.20.19.0/24. No terceiro octeto: 16 = <code>000100<b>00</b></code>, 17 = <code>000100<b>01</b></code>, 18 = <code>000100<b>10</b></code>, 19 = <code>000100<b>11</b></code>. Seis bits iguais: 8 + 8 + 6 = <b>/22</b>. Resumo: <b>172.20.16.0/22</b> (255.255.252.0), de 172.20.16.0 a 172.20.19.255, exatamente as quatro redes. Fica perfeito porque são 4 = 2<sup>2</sup> redes e a primeira (16) é múltiplo de 4: o bloco está <b>alinhado</b>.</p>
+    <div class="note"><b class="t">Resumo “com exceções”</b><p>Se o bloco resumido cobre também uma rede que está em outro lugar, ainda pode funcionar, porque a rota dessa rede é mais específica (prefixo mais longo) e vence. Mas, se essa rota sumir, o tráfego vai para o lugar errado. A <a href="notebook-redes-p2-exercicios.html#l1--q2">Q2 da lista de roteamento estático</a> tem os dois casos.</p></div>
   </section>
 
   <section class="sub" id="ch2--caminho" data-nav="Do laptop ao servidor, passo a passo">
@@ -755,7 +791,7 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
     <p>Cenário do slide: o <b>laptop</b> 10.1.1.5/25 (gateway 10.1.1.1, MAC <span class="mac">FA:1A:45:54:67:11</span>) quer falar com o <b>servidor</b> 10.1.5.2/26 (gateway 10.1.5.1, MAC <span class="mac">A1:54:FD:9A:47:B0</span>). O roteador tem a interface <b>en0</b> 10.1.1.1 (<span class="mac">01:4D:21:61:8A:9F</span>) do lado do laptop e a <b>en1</b> 10.1.5.1 (<span class="mac">01:4D:21:61:8A:9D</span>) do lado do servidor.</p>
     <ol class="fp-steps">
       <li><b>Local ou remoto?</b> 10.1.1.5 AND 255.255.255.128 = 10.1.1.0, cujo broadcast é 10.1.1.127. O IP 10.1.5.2 não está nessa faixa: <b>remoto</b>. O laptop só tem a rota default, então o pacote vai para o gateway 10.1.1.1.</li>
-      <li><b>ARP do gateway.</b> Quadro de <span class="mac">FA:1A:…:11</span> para <span class="mac">FF:FF:FF:FF:FF:FF</span>, EtherType 0x0806: “who-has 10.1.1.1 tell 10.1.1.5”. O switch 1 aprende o MAC do laptop na f0/1 e inunda o broadcast.</li>
+      <li><b>ARP do gateway.</b> Quadro de <span class="mac">FA:1A:…:11</span> para <span class="mac">FF:FF:FF:FF:FF:FF</span>, EtherType 0x0806: “who-has 10.1.1.1 tell 10.1.1.5”. (O EtherType é o campo do quadro Ethernet que diz o que vai dentro: 0x0806 = ARP, 0x0800 = IPv4.) O switch 1 aprende o MAC do laptop na f0/1 e <b>inunda</b> o broadcast: repassa por todas as portas, menos a de entrada.</li>
       <li><b>ARP reply</b> (unicast) do roteador: “10.1.1.1 is on <span class="mac">01:4D:21:61:8A:9F</span>”. O switch aprende esse MAC na f0/2. A tabela de MACs liga <b>MAC a porta</b>; quem liga MAC a IP é a tabela ARP.</li>
       <li><b>Quadro para o roteador.</b> MAC de origem = laptop, MAC de destino = <b>roteador</b> (en0); dentro, IP de origem <b>10.1.1.5</b> e IP de destino <b>10.1.5.2</b>, EtherType 0x0800. Se o MAC de destino fosse outro, o roteador nem aceitaria o quadro.</li>
       <li><b>Roteamento.</b> O roteador tira o quadro e lê o IP de destino, que não é seu. A rede 10.1.5.0/26 está diretamente conectada na en1, então ele mesmo entrega.</li>
@@ -775,8 +811,8 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
     <ol class="plain">
       <li><b>Liste as redes de cada roteador</b> (as conectadas): elas entram sozinhas.</li>
       <li><b>Para cada rede que não é sua, uma linha</b>: destino, máscara e próximo salto, que é o IP do vizinho <b>no enlace em comum</b>, nunca um IP do outro lado da rede.</li>
-      <li><b>Roteador “ponta” (stub)</b>, com um único vizinho: uma <b>rota default</b> para esse vizinho resolve tudo.</li>
-      <li><b>Sumarize quando os blocos são contíguos e estão do mesmo lado.</b> 172.20.16.0/24 até 172.20.19.0/24 viram 172.20.16.0/22, porque os 6 primeiros bits do 3º octeto (000100) são comuns (exercício 1.4).</li>
+      <li><b>Roteador “ponta” (stub)</b>, com um único vizinho: uma <a href="#ch2--default">rota default</a> para esse vizinho resolve tudo.</li>
+      <li><b>Sumarize quando os blocos são contíguos e estão do mesmo lado.</b> 172.20.16.0/24 até 172.20.19.0/24 viram 172.20.16.0/22, porque os 6 primeiros bits do 3º octeto (000100) são comuns (veja <a href="#ch2--sumarizacao">sumarização</a>).</li>
       <li><b>Lembre da volta.</b> O pacote só tem resposta se o outro lado também tiver rota de volta. É o erro clássico do Packet Tracer: ping que sai e não volta.</li>
     </ol>
     <div class="tool" id="tablesTool2" data-presets="l1_q1,l1_q2" data-start="l1_q1"></div>
@@ -806,9 +842,10 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
       <tr><td>RIPv1, RIPv2, IGRP</td><td>OSPF, IS-IS</td><td>EIGRP</td><td>BGP</td></tr>
     </tbody></table></div>
     <div class="two">
-      <div><h4>RIPv1</h4><ul class="plain"><li>atualizações por <b>broadcast</b> (255.255.255.255)</li><li>sem autenticação</li><li>métrica = número de saltos</li><li><b>não</b> leva a máscara: sem CIDR/VLSM (classful)</li></ul></div>
-      <div><h4>RIPv2</h4><ul class="plain"><li>atualizações por <b>multicast</b> (224.0.0.9, segundo a nota)</li><li>autenticação opcional</li><li>métrica = saltos, <b>máximo 15</b> (16 = inalcançável)</li><li>leva a máscara: <b>CIDR/VLSM</b></li></ul></div>
+      <div><h4>RIPv1</h4><ul class="plain"><li>atualizações por <b>broadcast</b> (255.255.255.255)</li><li>sem autenticação</li><li>métrica = número de saltos</li><li><b>não</b> leva a máscara (é <i>classful</i>): supõe a máscara pela classe do endereço, e não funciona com sub-redes de tamanhos diferentes</li></ul></div>
+      <div><h4>RIPv2</h4><ul class="plain"><li>atualizações por <b>multicast</b> (224.0.0.9, segundo a nota)</li><li>autenticação opcional</li><li>métrica = saltos, <b>máximo 15</b> (16 = inalcançável)</li><li>leva a máscara (<i>classless</i>): aceita sub-redes de qualquer tamanho (<b>VLSM</b>) e rotas resumidas (<b>CIDR</b>)</li></ul></div>
     </div>
+    <p class="muted"><b>Classes</b>: no IPv4 antigo a máscara era fixada pelo 1º octeto: classe A (1 a 126) /8, B (128 a 191) /16, C (192 a 223) /24. Um protocolo <i>classful</i> deduz a máscara por aí e não anuncia sub-redes menores. Broadcast e multicast estão explicados na <a href="#ch1--mascara">revisão do capítulo 1</a>.</p>
     <p><b>IGRP</b>: vetor de distância da Cisco, com métrica composta (banda, atraso, confiabilidade, carga), substituído pelo <b>EIGRP</b>. O EIGRP envia só <b>atualizações incrementais</b>, converge rápido, é livre de loop e mistura ideias de vetor de distância e de estado de enlace; por isso é “híbrido”.</p>
     <div class="note warn"><b class="t">Duas inconsistências dos slides</b><p>O mesmo deck põe o EIGRP como “Hybrid” no diagrama e como exemplo de vetor de distância no texto. Na prova, diga “híbrido (um vetor de distância avançado)”. E o deck 11 diz que o EIGRP serve “entre organizações”: não serve, é IGP. Entre organizações é o BGP.</p></div>
   </section>
@@ -818,13 +855,13 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
     <p class="src">de <a href="#f-s-din">slides “Roteamento Dinâmico”</a> p. 8 e p. 21 · <a href="#f-md-din">roteamento-dinamico.md</a> §2 · Tanenbaum §5.2.4–5.2.5 (PDF p. 270–275)</p>
     <div class="tbl"><table><thead><tr><th></th><th>Vetor de distância (RIP)</th><th>Estado de enlace (OSPF)</th></tr></thead><tbody>
       <tr><td>O que troca</td><td>A <b>tabela inteira</b> (destino + distância), periodicamente</td><td><b>Anúncios de estado de enlace</b> (LSAs): os enlaces de cada roteador e seus custos</td></tr>
-      <tr><td>Com quem</td><td>Só com os <b>vizinhos diretos</b></td><td>Com toda a área (inundação)</td></tr>
+      <tr><td>Com quem</td><td>Só com os <b>vizinhos diretos</b></td><td>Com toda a área, por <b>inundação</b>: cada roteador repassa o anúncio a todos os vizinhos, menos a quem o mandou</td></tr>
       <tr><td>Visão da rede</td><td>Limitada: “a distância e a direção” de cada destino</td><td><b>Completa</b>: cada roteador tem o mapa (LSDB)</td></tr>
       <tr><td>Cálculo</td><td>Simples, a partir do que os vizinhos dizem</td><td><b>Dijkstra</b> sobre o mapa</td></tr>
       <tr><td>Convergência</td><td><b>Lenta</b>: depende de a notícia propagar de vizinho em vizinho</td><td><b>Rápida</b>: cada roteador recalcula sozinho</td></tr>
       <tr><td>Custo de CPU e memória</td><td>Baixo</td><td>Mais alto</td></tr>
     </tbody></table></div>
-    <p><b>Contagem ao infinito</b> (Tanenbaum p. 271–272): no vetor de distância, uma má notícia (enlace caiu) se espalha devagar. Os vizinhos continuam anunciando uns aos outros a rota que já não existe, cada vez com distância 1 maior, até chegar ao “infinito”. É por isso que o RIP põe o infinito em 16: o loop acaba rápido, mas a rede não pode ter mais de 15 saltos.</p>
+    <p><b>Contagem ao infinito</b> (Tanenbaum p. 271–272): no vetor de distância, uma má notícia (enlace caiu) se espalha devagar. Exemplo, em linha A – B – C: B chega a A em 1 salto, e C chega a A em 2 (por B). O enlace A–B cai. B perdeu o caminho, mas C continua anunciando “chego a A em 2”; B acredita e passa a dizer 3 (via C); C ouve 3 e passa a 4; e os dois seguem se empurrando a rota, que já não existe, cada vez com distância 1 maior, até chegar ao “infinito”. É por isso que o RIP põe o infinito em 16: o loop acaba rápido, mas a rede não pode ter mais de 15 saltos.</p>
   </section>
 
   <section class="sub" id="ch3--ospfrip" data-exam="#exam-p2b" data-exam-label="Q6 · 1,0" data-nav="Por que OSPF e não RIP (Q6)">
@@ -857,7 +894,7 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
       <li><b>Marque</b> o escolhido como visitado (a distância dele não muda mais).</li>
       <li><b>Repita</b> até visitar todos.</li>
     </ol>
-    <p>Resultado do exemplo do slide (origem A): <b>D = 1 (A), E = 2 (D), B = 3 (D), C = 7 (E)</b>. B vem por D (1 + 2 = 3), não pelo enlace direto de custo 6. Na tabela de rotas de A, porém, só entra o <b>próximo salto</b>: para B, C, D e E, “via D”.</p>
+    <p>Exemplo do slide, origem A, com as arestas A–B 6, A–D 1, D–B 2, D–E 1, B–E 2, B–C 5 e E–C 5 (é o primeiro grafo do laboratório abaixo, que o desenha). Resultado: <b>D = 1 (A), E = 2 (D), B = 3 (D), C = 7 (E)</b>. B vem por D (1 + 2 = 3), não pelo enlace direto de custo 6. Na tabela de rotas de A, porém, só entra o <b>próximo salto</b>: para B, C, D e E, “via D”.</p>
     <div class="tool" id="spfTool"></div>
     <details class="sol"><summary>A tabela de iterações do slide, já pronta</summary><div class="body"><div class="tbl"><table class="trace"><thead><tr><th>Passo</th><th>Escolhido</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>0</td><td>—</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td>1</td><td>A</td><td>0</td><td>6 (A)</td><td>∞</td><td>1 (A)</td><td>∞</td></tr><tr><td>2</td><td>D</td><td>✓</td><td>3 (D)</td><td>∞</td><td>1 (A)</td><td>2 (D)</td></tr><tr><td>3</td><td>E</td><td>✓</td><td>3 (D)</td><td>7 (E)</td><td>✓</td><td>2 (D)</td></tr><tr><td>4</td><td>B</td><td>✓</td><td>3 (D)</td><td>7 (E)</td><td>✓</td><td>✓</td></tr><tr><td>5</td><td>C</td><td>✓</td><td>✓</td><td>7 (E)</td><td>✓</td><td>✓</td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Destino</th><th>Distância</th><th>Anterior</th><th>Caminho</th></tr></thead><tbody><tr><td>B</td><td class="m">3</td><td>D</td><td class="m">A → D → B</td></tr><tr><td>C</td><td class="m">7</td><td>E</td><td class="m">A → D → E → C</td></tr><tr><td>D</td><td class="m">1</td><td>A</td><td class="m">A → D</td></tr><tr><td>E</td><td class="m">2</td><td>D</td><td class="m">A → D → E</td></tr></tbody></table></div></div></details>
     <p class="pp-link"><a href="passo_a_passo_redes_p2.html?fig=p2b_q9#rotas">▶ Ver o Dijkstra rodando sobre a figura da Q9, uma visita por etapa</a> <span class="muted">(página passo a passo, na mesma pasta)</span></p>
@@ -881,8 +918,8 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
   <section class="sub" id="ch3--dr" data-nav="Por dentro do OSPF: LSDB, pacotes, DR/BDR e áreas">
     <div class="sub-head"><h2>Por dentro do OSPF: LSDB, pacotes, DR/BDR e áreas</h2><span class="chip stars">★★</span></div>
     <p class="src">de <a href="#f-s-din">slides “Roteamento Dinâmico”</a> p. 9–16 · <a href="#f-md-din">roteamento-dinamico.md</a> §3.3–3.5 · Tanenbaum §5.6.4 (PDF p. 346–350)</p>
-    <p><b>Como dois roteadores viram vizinhos</b> (slide p. 14): <b>Hello</b> (descobre os vizinhos e forma adjacência) → <b>DBD</b> (<i>Database Description</i>: resumo da LSDB de cada um) → <b>LSR</b> (<i>Link State Request</i>: pede o que falta) → <b>LSU</b> (<i>Link State Update</i>: manda os LSAs pedidos) → cada um roda o Dijkstra e instala as rotas. A nota acrescenta o <b>LSAck</b>, que confirma os LSUs; o Tanenbaum também lista os cinco tipos.</p>
-    <p><b>DR e BDR.</b> Quando vários roteadores estão no mesmo segmento (um switch), em vez de todos trocarem com todos, elege-se um <b>Designated Router</b>, que troca com os outros, e um <b>Backup DR</b>. A eleição usa a <b>prioridade</b> configurada (maior vence; 0 = nunca é eleito) e, no empate, o maior Router ID (o slide diz “endereços IP”). A eleição <b>não é preemptiva</b>: um roteador melhor que chega depois não toma o lugar.</p>
+    <p><b>Como dois roteadores viram vizinhos</b> (slide p. 14): <b>Hello</b> (mensagem enviada periodicamente, a cada 10 s por padrão na Ethernet, para 224.0.0.5: descobre os vizinhos e percebe quando um some; os dois lados precisam concordar em área, máscara e temporizadores para virarem vizinhos) → <b>DBD</b> (<i>Database Description</i>: resumo da LSDB de cada um) → <b>LSR</b> (<i>Link State Request</i>: pede o que falta) → <b>LSU</b> (<i>Link State Update</i>: manda os LSAs pedidos) → cada um roda o Dijkstra e instala as rotas. A nota acrescenta o <b>LSAck</b>, que confirma os LSUs; o Tanenbaum também lista os cinco tipos.</p>
+    <p><b>DR e BDR.</b> Quando vários roteadores estão no mesmo <b>segmento multiacesso</b> (todos ligados ao mesmo switch, de modo que cada um alcança todos os outros diretamente), em vez de todos trocarem com todos, elege-se um <b>Designated Router</b>, que troca com os outros, e um <b>Backup DR</b>. A eleição usa a <b>prioridade</b> configurada (maior vence; 0 = nunca é eleito) e, no empate, o maior <b>Router ID</b> (o slide diz “endereços IP”). O Router ID é o número de 32 bits, escrito como um IP, que identifica cada roteador no OSPF: o configurado com <code>router-id</code> ou, sem ele, o maior IP de interface de loopback ou, sem loopback, o maior IP de interface ativa. A eleição <b>não é preemptiva</b>: um roteador melhor que chega depois não toma o lugar.</p>
     <p><b>Áreas.</b> A área 0 é o <b>backbone</b>, e todas as outras se ligam a ela. Os tipos de roteador (slide p. 16):</p>
     <ul class="plain">
       <li><b>ABR</b> (<i>Area Border Router</i>): tem interfaces em mais de uma área. Mantém uma LSDB por área e <b>resume</b> as rotas de uma área para a outra.</li>
@@ -895,7 +932,7 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
   <section class="sub" id="ch3--bgp" data-nav="BGP: o protocolo entre sistemas autônomos">
     <div class="sub-head"><h2>BGP: o protocolo entre sistemas autônomos</h2><span class="chip stars">★★</span></div>
     <p class="src">de <a href="#f-s-din">slides “Roteamento Dinâmico”</a> p. 20 · Tanenbaum §5.6.5 (PDF p. 350–352) · o conteúdo programático lista o BGP em 4.1.1</p>
-    <p>O <b>BGP</b> é o EGP da Internet: liga provedores e grandes empresas, cada um com seu AS. É de <b>vetor de caminho</b>: cada rota anunciada leva a lista de ASs por onde passa (AS-Path), o que evita loops e permite recusar caminhos. A escolha não é “o mais curto”: segue <b>políticas</b> (AS-Path, Local Preference, MED, acordos comerciais). O Tanenbaum resume assim: dentro de um AS a preocupação é eficiência; entre ASs, é política.</p>
+    <p>O <b>BGP</b> é o EGP da Internet: liga provedores e grandes empresas, cada um com seu AS. É de <b>vetor de caminho</b>: cada rota anunciada leva a lista de ASs por onde passa (AS-Path), o que evita loops e permite recusar caminhos. A escolha não é “o mais curto”: segue <b>políticas</b>: acordos comerciais (um provedor não quer carregar de graça o tráfego de um concorrente) e atributos que o administrador ajusta, como a <b>Local Preference</b> (por qual saída o próprio AS prefere mandar) e o <b>MED</b> (por qual entrada o AS vizinho prefere receber). O tamanho do AS-Path só conta depois da Local Preference. O Tanenbaum resume assim: dentro de um AS a preocupação é eficiência; entre ASs, é política.</p>
   </section>
 
   <section class="sub" id="ch3--ex" data-nav="Exercícios">
@@ -918,7 +955,7 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
     <p class="src">de <a href="#f-s-ospf">slides “OSPF em Cisco”</a> p. 2–4</p>
     <ul class="plain">
       <li><code>router ospf &lt;process-id&gt;</code> liga o processo. O número é <b>local</b>: não precisa ser igual nos vizinhos.</li>
-      <li><code>network &lt;ip&gt; &lt;wildcard&gt; area &lt;n&gt;</code> diz <b>quais interfaces</b> participam do OSPF e em que área. A interface cujo IP casa com a linha passa a trocar Hellos e a ter sua rede anunciada.</li>
+      <li><code>network &lt;ip&gt; &lt;wildcard&gt; area &lt;n&gt;</code> diz <b>quais interfaces</b> participam do OSPF e em que área. A interface cujo IP casa com a linha passa a trocar Hellos (as mensagens periódicas com que o OSPF descobre e vigia os vizinhos, <a href="#ch3--dr">capítulo 3</a>) e a ter sua rede anunciada.</li>
       <li>A <b>wildcard</b> é o inverso da máscara: 255 − cada octeto. Bit 0 = “tem de bater”; bit 1 = “tanto faz”.</li>
       <li>Rotas <b>estáticas</b> e redes de interfaces <b>sem</b> OSPF não são anunciadas: o processo não as conhece (veja a redistribuição abaixo).</li>
     </ul>
@@ -945,7 +982,7 @@ ip route 0.0.0.0 0.0.0.0 201.50.2.1 10      ! rádio, AD 10: só aparece se a fi
  redistribute connected subnets       ! redes de interfaces fora dos "network"
  default-information originate        ! propaga a default que este roteador tem
 ip route 0.0.0.0 0.0.0.0 200.1.1.1    ! (a default tem de existir antes)</pre>
-    <p>A palavra <b><code>subnets</code></b> é obrigatória para levar as máscaras das sub-redes: sem ela, só entram redes com a máscara padrão da classe. As rotas redistribuídas aparecem nos vizinhos como <b>O E2</b> (externas, tipo 2).</p>
+    <p>A palavra <b><code>subnets</code></b> é obrigatória para levar as máscaras das sub-redes: sem ela, só entram redes que usam a máscara “cheia” da sua classe (/8 para 1º octeto de 1 a 126, /16 de 128 a 191, /24 de 192 a 223), e as sub-redes ficam de fora. As rotas redistribuídas aparecem nos vizinhos como <b>O E2</b>: O = aprendida pelo OSPF; E = externa (veio de fora do OSPF); 2 = tipo 2, cujo custo é fixo (20 por padrão) e não soma os enlaces internos (no tipo 1, E1, somaria). As rotas internas aparecem como <b>O</b> (da mesma área) e <b>O IA</b> (de outra área).</p>
   </section>
 
   <section class="sub" id="ch4--areas" data-nav="Várias áreas: o exemplo R1 e R2">
@@ -1001,7 +1038,7 @@ router ospf 1
       <tr><td>Identification</td><td>16</td><td>Igual em todos os fragmentos do mesmo datagrama</td></tr>
       <tr><td>Flags</td><td>3</td><td>reservado · <b>DF</b> (não fragmente) · <b>MF</b> (mais fragmentos)</td></tr>
       <tr><td>Fragment Offset</td><td>13</td><td>Posição dos dados no datagrama original, em blocos de <b>8 bytes</b></td></tr>
-      <tr><td>Time to Live</td><td>8</td><td>Saltos restantes; cada roteador tira 1</td></tr>
+      <tr><td>Time to Live</td><td>8</td><td>Saltos restantes; cada roteador tira 1 (<a href="#ch5--ttl">seção TTL</a>)</td></tr>
       <tr><td>Protocol</td><td>8</td><td>Quem vai dentro: 1 = ICMP, 6 = TCP, 17 = UDP, 50 = ESP, 51 = AH, 89 = OSPF</td></tr>
       <tr><td>Header Checksum</td><td>16</td><td>Só do cabeçalho; recalculado em cada salto (o TTL mudou)</td></tr>
       <tr><td>Source / Destination Address</td><td>32 + 32</td><td>IPs de origem e destino</td></tr>
@@ -1010,9 +1047,30 @@ router ospf 1
   </section>
 
   <section class="sub" id="ch5--ttl" data-nav="TTL">
-    <div class="sub-head"><h2>TTL</h2><span class="chip stars">★★★★</span></div>
-    <p class="src">de <a href="#f-s-l3">slides “Protocolos de camada 3”</a> p. 13–14</p>
-    <p>Campo que <b>limita o número de saltos</b>. Cada roteador decrementa; se chega a <b>0</b>, o pacote é <b>descartado</b> (e o roteador avisa a origem com ICMP Time Exceeded). Objetivo: evitar que pacotes presos num <b>loop de roteamento</b> circulem para sempre e congestionem a rede. Usos (slide): o <b>traceroute</b> manipula o TTL para descobrir o caminho; um TTL anormal pode indicar ataque ou falha de roteamento.</p>
+    <div class="sub-head"><h2>TTL (Time to Live)</h2><span class="chip stars">★★★★</span></div>
+    <p class="src">de <a href="#f-s-l3">slides “Protocolos de camada 3”</a> p. 13–14 · Tanenbaum §5.6.1 (PDF p. 330)</p>
+    <p>O <b>TTL</b> é um campo de <b>8 bits</b> do <a href="#ch5--cabecalho">cabeçalho IPv4</a> (vai de 0 a 255) que funciona como um <b>contador de saltos</b>. Um <b>salto</b> é a passagem do pacote por um roteador. Quem cria o pacote põe um valor inicial; <b>cada roteador que encaminha o pacote tira 1</b>; se o valor chega a <b>0</b>, o roteador <b>descarta</b> o pacote e manda para o IP de origem uma mensagem <a href="#ch5--icmp">ICMP <b>Time Exceeded</b></a> (tipo 11, código 0). Switches e hubs não mexem no TTL: eles não abrem o pacote IP.</p>
+    <div class="two">
+      <div><h4>Por que existe</h4><p>Para que um pacote preso num <b>loop de roteamento</b> não circule para sempre. Exemplo: R1 tem rota default para R2, e R2 tem rota default para R1. Um pacote para uma rede que nenhum dos dois conhece vai e volta entre eles. Sem TTL, ele ocuparia o enlace indefinidamente (e cada pacote novo somaria mais um). Com TTL 64, ele morre depois de 64 passagens por roteador, e a origem recebe o aviso. O quadro Ethernet <b>não tem</b> TTL, e é por isso que um loop de camada 2 derruba a rede e precisa do <a href="#ch1--stp">STP</a>.</p></div>
+      <div><h4>Por que “time” se conta saltos</h4><p>Na especificação original do IP (RFC 791) o campo era um tempo em segundos, e cada roteador tinha de tirar <b>pelo menos 1</b>. Como quase nenhum pacote fica um segundo inteiro num roteador, todos passaram a tirar exatamente 1, e o campo virou contador de saltos. No IPv6 ele mudou de nome para <b>Hop Limit</b>, que descreve o que ele faz.</p></div>
+    </div>
+    <h4>Um exemplo com números</h4>
+    <p>Um PC Linux manda um pacote com TTL <b>64</b> para um servidor do outro lado de <b>três roteadores</b>: sai do PC com 64, sai do 1º roteador com 63, do 2º com 62, do 3º com 61, e chega com <b>61</b>. Como o TTL mudou, cada roteador também <b>recalcula o checksum do cabeçalho</b>. Os IPs de origem e destino não mudam (veja <a href="#ch1--saltos">o que muda em cada salto</a>).</p>
+    <div class="tbl"><table><thead><tr><th>Quem envia</th><th>TTL inicial típico</th></tr></thead><tbody>
+      <tr><td>Linux, Android, macOS, iOS</td><td class="m">64</td></tr>
+      <tr><td>Windows</td><td class="m">128</td></tr>
+      <tr><td>Roteadores Cisco</td><td class="m">255</td></tr>
+    </tbody></table></div>
+    <p>O valor inicial é escolha do sistema operacional, não da rede. Alguns protocolos mandam de propósito TTL <b>1</b> para que o pacote nunca passe do primeiro roteador: o <b>OSPF</b> faz isso com os Hello, que só servem para os vizinhos diretos.</p>
+    <h4>O que dá para ler do TTL (e o que o slide quer dizer com “TTL anormal”)</h4>
+    <ul class="plain">
+      <li><b>Distância e sistema.</b> O <code>ping</code> mostra o TTL da <b>resposta</b> que chegou. <code>TTL=56</code> quase certamente veio de uma máquina com 64 inicial a 8 saltos (64 − 56); <code>TTL=118</code>, de um Windows a 10 saltos (128 − 118).</li>
+      <li><b>Falha de roteamento.</b> O ping responde <code>TTL expired in transit</code> em vez de <code>Reply</code>: o pacote rodou até zerar, o que costuma ser um loop entre roteadores.</li>
+      <li><b>Mudança de caminho.</b> As respostas de um mesmo servidor passam de TTL 56 para 52: a rota ficou 4 saltos mais longa (um enlace caiu e o tráfego desviou).</li>
+      <li><b>Ataque.</b> Respostas que dizem vir do mesmo IP chegam com TTLs muito diferentes: provavelmente há outra máquina respondendo no lugar dela (pacotes forjados, <i>spoofing</i>), porque ela está a outra distância ou usa outro sistema.</li>
+      <li><b>traceroute.</b> Ele manda sondas com TTL 1, 2, 3… de propósito, para que cada roteador do caminho zere o TTL e se identifique com o Time Exceeded (simulador na <a href="#ch5--icmp">próxima seção</a>).</li>
+    </ul>
+    <div class="note"><b class="t">Não confunda</b><p>O TTL do <a href="#ch8--dns">DNS</a> tem o mesmo nome e outro sentido: é por quantos <b>segundos</b> uma resposta pode ficar em cache. O TTL do IP conta <b>roteadores</b>.</p></div>
   </section>
 
   <section class="sub" id="ch5--icmp" data-exam="#exam-p2b" data-exam-label="Q5 e Q7" data-nav="ICMP, ping e traceroute (simulador)">
@@ -1038,7 +1096,7 @@ router ospf 1
       <li><b>Fragment Offset</b>: onde os dados deste fragmento começavam no original, em <b>unidades de 8 bytes</b>. Por isso cada fragmento, menos o último, leva um múltiplo de 8 bytes de dados.</li>
     </ul>
     <p><b>Quem remonta é só o destino final</b>, nunca os roteadores do caminho. Se um fragmento se perde, o datagrama inteiro se perde.</p>
-    <p><b>Impacto</b> (slide): sobrecarga de processamento, e fragmentos podem ser usados para <b>driblar firewalls</b>. O comportamento ideal é <b>evitar</b> fragmentar com o <b>Path MTU Discovery</b>: a origem manda com <b>DF = 1</b>; o roteador cujo enlace não comporta o pacote o descarta e responde <b>ICMP 3/4</b> (<i>Fragmentation needed and DF set</i>) com o MTU dele; a origem diminui os pacotes e tenta de novo. O slide deixa essa pesquisa como tarefa.</p>
+    <p><b>Impacto</b> (slide): sobrecarga de processamento, e fragmentos podem ser usados para <b>driblar firewalls</b>. O comportamento ideal é <b>evitar</b> fragmentar com o <b>Path MTU Discovery</b>: a origem manda com <b>DF = 1</b>; o roteador cujo enlace não comporta o pacote o descarta e responde <b>ICMP 3/4</b> (<i>Fragmentation needed and DF set</i>) com o MTU dele; a origem diminui os pacotes e tenta de novo.</p>
     <div class="tool" id="fragTool"></div>
     <details class="sol"><summary>Exercício 3.1 resolvido: 4000 bytes, MTU 1500</summary><div class="body"><p>3980 bytes de dados, 1480 por fragmento (1480 ÷ 8 = 185, já múltiplo).</p><div class="tbl"><table><thead><tr><th>Frag.</th><th>Dados</th><th>Total Length</th><th>MF</th><th>Offset (bytes)</th><th>Campo Offset (÷ 8)</th></tr></thead><tbody><tr><td>1</td><td class="m">1480 (0–1479)</td><td class="m">1500</td><td>1</td><td class="m">0</td><td class="m">0</td></tr><tr><td>2</td><td class="m">1480 (1480–2959)</td><td class="m">1500</td><td>1</td><td class="m">1480</td><td class="m">185</td></tr><tr><td>3</td><td class="m">1020 (2960–3979)</td><td class="m">1040</td><td>0</td><td class="m">2960</td><td class="m">370</td></tr></tbody></table></div></div></details>
     <p class="pp-link"><a href="passo_a_passo_redes_p2.html?frag=ex31#frag">▶ Ver o datagrama sendo cortado, um fragmento por etapa</a> <span class="muted">(página passo a passo, na mesma pasta)</span></p>
@@ -1048,6 +1106,8 @@ router ospf 1
     <div class="sub-head"><h2>NAT estático, dinâmico e PAT</h2><span class="chip stars">★★★</span></div>
     <p class="src">de <a href="#f-s-l3">slides “Protocolos de camada 3”</a> p. 8–9 · <a href="#f-md-l3">camada-3…md</a> §7 · Tanenbaum §5.6.2 (PDF p. 339–341)</p>
     <p>O <b>NAT</b> traduz endereços privados em públicos (e de volta) no roteador de borda, mantendo uma <b>tabela de tradução</b> para devolver as respostas a quem pediu. Ele <b>economiza endereços IPv4</b> e esconde a estrutura interna da rede (slide).</p>
+    <p>Os <b>endereços privados</b> são três faixas reservadas para uso interno, que nenhum roteador da Internet encaminha: <b>10.0.0.0/8</b>, <b>172.16.0.0/12</b> (de 172.16 a 172.31) e <b>192.168.0.0/16</b>. Qualquer rede pode usá-las, e por isso elas precisam ser trocadas por um IP público na saída.</p>
+    <p><b>Exemplo de PAT</b>, com o IP público 200.10.10.1: o PC 192.168.1.10, porta 51000, abre conexão com 8.8.8.8, porta 53. O roteador troca a origem por 200.10.10.1, porta <b>40001</b>, e anota a troca. Outro PC, 192.168.1.11, também na porta 51000, sai como 200.10.10.1, porta <b>40002</b>. Quando chega uma resposta para 200.10.10.1:40002, a tabela diz que ela é do .11, porta 51000, e o roteador desfaz a troca antes de entregar.</p>
     <div class="tbl"><table><thead><tr><th>Tipo</th><th>Como mapeia</th><th>Uso</th></tr></thead><tbody>
       <tr><td><b>Estático</b></td><td>1 privado ↔ 1 público fixo, configurado à mão</td><td>Servidor interno que precisa ser <b>acessado de fora</b></td></tr>
       <tr><td><b>Dinâmico</b></td><td>1 privado ↔ qualquer público livre de um <b>pool</b></td><td>Vários hosts, poucos IPs; se o pool acaba, quem chega depois fica sem tradução</td></tr>
@@ -1167,9 +1227,9 @@ router ospf 1
     <p class="src">de enunciado da <a href="#exam-p2b--q1">P2-B Q1</a> · Tanenbaum §6.5.4 (PDF p. 412) · os slides e a nota não tratam das opções · Timestamp: <span class="chip gap">nenhuma fonte da pasta</span></p>
     <div class="tbl"><table><thead><tr><th>Opção</th><th>O que faz</th><th>Por que ajuda</th></tr></thead><tbody>
       <tr><td><b>MSS</b> (<i>Maximum Segment Size</i>)</td><td>No SYN, cada lado diz o maior bloco de dados que aceita num segmento (sem a opção, o padrão é 536 bytes).</td><td><b>Eficiência</b>: segmentos grandes diluem os 20 bytes de cabeçalho. <b>Robustez</b>: evita mandar mais do que o outro aguenta e, ajustado ao MTU, evita fragmentação IP.</td></tr>
-      <tr><td><b>Window Scale</b> (RFC 1323)</td><td>Um fator negociado no handshake que desloca o campo Window até 14 bits para a esquerda: janelas de até 2<sup>30</sup> bytes, em vez de 64 KB.</td><td>Em enlaces rápidos e longos (fibra transcontinental, satélite), 64 KB acabam antes de chegar o ACK. O Tanenbaum calcula: num T3 com RTT de 50 ms, o transmissor ficaria <b>parado 3/4 do tempo</b>. Com janela maior, o “cano” fica cheio.</td></tr>
-      <tr><td><b>SACK</b> (ACK seletivo)</td><td>O receptor diz <b>quais blocos</b> recebeu além do ACK cumulativo (ex.: “espero 1500, mas já tenho 2000–2999”).</td><td>Sem SACK, uma perda faz retransmitir tudo dali em diante (<i>go back n</i>). Com SACK, só o que faltou. O Tanenbaum descreve a versão antiga (RFC 1106, com NAKs); a atual é a RFC 2018.</td></tr>
-      <tr><td><b>Timestamp</b></td><td>Cada segmento leva o relógio de quem envia, e o ACK o ecoa.</td><td>Mede o <b>RTT</b> com precisão (para acertar o temporizador de retransmissão) e protege contra números de sequência reaproveitados em conexões muito rápidas (PAWS).</td></tr>
+      <tr><td><b>Window Scale</b> (RFC 1323)</td><td>Um fator negociado no handshake que desloca o campo Window até 14 bits para a esquerda: janelas de até 2<sup>30</sup> bytes, em vez de 64 KB.</td><td>Em enlaces rápidos e longos (fibra transcontinental, satélite), 64 KB acabam antes de chegar o ACK. O Tanenbaum calcula: num enlace T3 (45 Mbps) com RTT de 50 ms, o transmissor ficaria <b>parado 3/4 do tempo</b>. Com janela maior, o “cano” fica cheio.</td></tr>
+      <tr><td><b>SACK</b> (ACK seletivo)</td><td>O receptor diz <b>quais blocos</b> recebeu além do ACK cumulativo (ex.: “espero 1500, mas já tenho 2000–2999”).</td><td>Sem SACK, uma perda faz retransmitir tudo dali em diante (<i>go back n</i>: o transmissor volta ao segmento perdido e reenvia ele e todos os seguintes, mesmo os que tinham chegado). Com SACK, só o que faltou. O Tanenbaum descreve a versão antiga (RFC 1106, com NAKs); a atual é a RFC 2018.</td></tr>
+      <tr><td><b>Timestamp</b></td><td>Cada segmento leva o relógio de quem envia, e o ACK o ecoa.</td><td>Mede o <b>RTT</b> com precisão (para acertar o temporizador de retransmissão) e protege contra números de sequência reaproveitados em conexões muito rápidas (PAWS, <i>Protection Against Wrapped Sequence numbers</i>: num enlace muito rápido os 32 bits do Seq dão a volta em segundos, e o timestamp separa um segmento velho de um novo com o mesmo número).</td></tr>
     </tbody></table></div>
     <p>A Q1 pede <b>duas</b> opções “detalhadamente”. A folha falou de SACK e Window Scale e tirou 0,5. Faltou dizer <b>o problema que cada opção resolve, com números</b>: os 64 KB do campo Window e o go back n.</p>
   </section>
@@ -1275,14 +1335,14 @@ router ospf 1
   <section class="sub" id="ch7--vss" data-nav="VSS: dois switches que agem como um">
     <div class="sub-head"><h2>VSS: dois switches que agem como um</h2><span class="chip stars">★★★</span></div>
     <p class="src">de <a href="#f-s-lan">slides “Arquiteturas de LAN”</a> p. 14 · <a href="#f-md-lan">arquiteturas-lan…md</a> §3 · <a href="#f-md-ex">exercicios-p2.md</a> 5.2</p>
-    <p>O <b>Virtual Switching System</b> junta dois switches num <b>único switch lógico</b>. Um enlace entre eles, o <b>VSL</b> (<i>Virtual Switch Link</i>), normalmente um port-channel de 1 ou 10 Gbps, estende o <b>backplane</b> de um para o outro: os dois ficam ativos. Pelo VSL passam o tráfego de rede de um switch ao outro e o tráfego de gerência do cluster.</p>
+    <p>O <b>Virtual Switching System</b> junta dois switches num <b>único switch lógico</b>. Um enlace entre eles, o <b>VSL</b> (<i>Virtual Switch Link</i>), normalmente um EtherChannel (port-channel: vários cabos agindo como um) de 1 ou 10 Gbps, estende o <b>backplane</b> (o barramento interno que liga as placas de um switch) de um para o outro: os dois ficam ativos. Pelo VSL passam o tráfego de rede de um switch ao outro e o tráfego de gerência do cluster.</p>
     <p><b>Consequência</b> (nota e exercício 5.2): um switch de acesso ligado aos dois por um <b>EtherChannel multichassi</b> (MEC) vê um link só. O STP não bloqueia nada, e os dois uplinks carregam tráfego ao mesmo tempo (20 Gbps com dois de 10, contra 10 Gbps com um bloqueado pelo STP).</p>
   </section>
 
   <section class="sub" id="ch7--vrrp" data-nav="VRRP e HSRP: o gateway virtual (simulador)">
     <div class="sub-head"><h2>VRRP e HSRP: o gateway virtual</h2><span class="chip stars">★★★</span></div>
     <p class="src">de <a href="#f-s-lan">slides “Arquiteturas de LAN”</a> p. 15 (e a figura R1 Master / R2 Backup) · <a href="#f-md-ex">exercicios-p2.md</a> 5.3</p>
-    <p>Os hosts usam como gateway um <b>IP virtual</b> (na figura, 192.168.1.254), que no início está no roteador de <b>maior prioridade</b> (o <b>master</b>). O master envia <b>anúncios</b> (advertisements) por multicast em intervalos regulares. Se os outros param de receber, o de melhor prioridade entre eles assume o IP virtual e manda uma rajada de <b>ARP replies</b> dizendo que tem o MAC e o IP virtuais do grupo. Switches e hosts atualizam as tabelas e seguem usando o mesmo gateway, sem reconfigurar nada. O slide diz que o <b>HSRP</b> (Cisco) “funciona exatamente da mesma forma”, com os nomes <b>active</b> e <b>standby</b>.</p>
+    <p>Os hosts usam como gateway um <b>IP virtual</b> (no exemplo da aula, 192.168.1.254, com R1 master e R2 backup), que no início está no roteador de <b>maior prioridade</b> (o <b>master</b>). O master envia <b>anúncios</b> (advertisements) por multicast em intervalos regulares. Se os outros param de receber, o de melhor prioridade entre eles assume o IP virtual e manda uma rajada de <b>ARP replies</b> dizendo que tem o MAC e o IP virtuais do grupo. Switches e hosts atualizam as tabelas e seguem usando o mesmo gateway, sem reconfigurar nada. O slide diz que o <b>HSRP</b> (Cisco) “funciona exatamente da mesma forma”, com os nomes <b>active</b> e <b>standby</b>.</p>
     <p><b>Preempt</b>: quando o antigo master volta com prioridade maior, ele retoma o papel só se o preempt estiver ligado.</p>
     <div class="tool" id="fhrpTool"></div>
   </section>
@@ -1306,21 +1366,74 @@ router ospf 1
       <tr><td>Timers</td><td>hello 3 s · hold 10 s</td><td>anúncio 1 s · master down = 3 × anúncio + skew; skew = (256 − prioridade)/256</td><td>hello 3 s · hold 10 s</td></tr>
       <tr><td>Balanceamento</td><td colspan="2">vários grupos por interface, dividindo os hosts entre gateways diferentes (em geral via DHCP)</td><td><b>nativo</b>: o ARP distribui os MACs virtuais (rodízio, ponderado ou por host)</td></tr>
     </tbody></table></div>
+    <ul class="plain">
+      <li><b>Hello / anúncio</b>: a mensagem periódica com que o ativo diz que está vivo. <b>Hold</b> (no VRRP, <i>master down</i>): quanto tempo os outros esperam sem ouvi-la antes de assumir. No VRRP, o <b>skew</b> é uma folga que fica menor quanto maior a prioridade, para que, entre vários backups, o de maior prioridade assuma primeiro.</li>
+      <li><b>Preempt</b>: deixar um roteador de prioridade maior tomar o papel de ativo quando ele volta.</li>
+      <li><b>Tracking</b>: o roteador vigia uma interface (por exemplo, a de saída para a Internet) e, se ela cair, diminui a própria prioridade. Com preempt, outro roteador assume, mesmo que o ativo continue ligado: sem isso, os hosts mandariam tráfego a um gateway que não tem mais saída.</li>
+    </ul>
   </section>
 
   <section class="sub" id="ch7--juntando" data-nav="Juntando tudo: a topologia do campus">
     <div class="sub-head"><h2>Juntando tudo: a topologia do campus</h2><span class="chip stars">★★★</span></div>
     <p class="src">de <a href="#f-s-lan">slides “Arquiteturas de LAN”</a> p. 19 (“Identifique as tecnologias descritas anteriormente na topologia”)</p>
-    <p>A figura é um campus com <b>core multinó</b> (quatro switches L3 em malha no centro) e blocos em volta: data center, WAN e blocos de acesso. O que dá para apontar nela:</p>
+    <p>A figura do slide é um campus com <b>core multinó</b> (quatro switches de camada 3 em malha no centro) e blocos em volta: data center, WAN e blocos de acesso. O desenho abaixo é uma versão simplificada dela, com os mesmos elementos.</p>
+    <div class="topo"><svg viewBox="0 96 760 356" role="img" aria-label="Campus: core de quatro switches em malha, pares de distribuição do data center, da WAN e de dois blocos de acesso, um deles em VSS" style="font:12px var(--sans)">
+      <g style="stroke:var(--ink);stroke-width:1.6;fill:none">
+        <line x1="330" y1="150" x2="430" y2="150"/><line x1="330" y1="230" x2="430" y2="230"/><line x1="330" y1="150" x2="330" y2="230"/><line x1="430" y1="150" x2="430" y2="230"/><line x1="330" y1="150" x2="430" y2="230"/><line x1="430" y1="150" x2="330" y2="230"/>
+        <line x1="170" y1="150" x2="330" y2="150"/><line x1="170" y1="150" x2="330" y2="230"/><line x1="170" y1="230" x2="330" y2="150"/><line x1="170" y1="230" x2="330" y2="230"/>
+        <line x1="590" y1="150" x2="430" y2="150"/><line x1="590" y1="150" x2="430" y2="230"/><line x1="590" y1="230" x2="430" y2="150"/><line x1="590" y1="230" x2="430" y2="230"/>
+        <line x1="250" y1="320" x2="330" y2="230"/><line x1="250" y1="320" x2="430" y2="230"/><line x1="350" y1="320" x2="330" y2="230"/><line x1="350" y1="320" x2="430" y2="230"/>
+        <line x1="480" y1="320" x2="330" y2="230"/><line x1="480" y1="320" x2="430" y2="230"/><line x1="590" y1="320" x2="330" y2="230"/><line x1="590" y1="320" x2="430" y2="230"/>
+        <line x1="70" y1="190" x2="170" y2="150"/><line x1="70" y1="190" x2="170" y2="230"/>
+        <line x1="690" y1="190" x2="590" y2="150"/><line x1="690" y1="190" x2="590" y2="230"/>
+      </g>
+      <g style="stroke:var(--accent);stroke-width:3;fill:none">
+        <line x1="166" y1="150" x2="166" y2="230"/><line x1="174" y1="150" x2="174" y2="230"/>
+        <line x1="586" y1="150" x2="586" y2="230"/><line x1="594" y1="150" x2="594" y2="230"/>
+        <line x1="250" y1="316" x2="350" y2="316"/><line x1="250" y1="324" x2="350" y2="324"/>
+        <line x1="480" y1="316" x2="590" y2="316"/><line x1="480" y1="324" x2="590" y2="324"/>
+      </g>
+      <g style="stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4;fill:none">
+        <line x1="230" y1="405" x2="250" y2="320"/><line x1="230" y1="405" x2="350" y2="320"/><line x1="370" y1="405" x2="250" y2="320"/><line x1="370" y1="405" x2="350" y2="320"/>
+        <rect x="448" y="292" width="174" height="58" rx="10"/>
+      </g>
+      <g style="stroke:var(--accent);stroke-width:1.8;fill:none">
+        <line x1="535" y1="405" x2="480" y2="320"/><line x1="535" y1="405" x2="590" y2="320"/>
+        <ellipse cx="535" cy="378" rx="30" ry="9"/>
+        <ellipse cx="170" cy="190" rx="12" ry="22"/><ellipse cx="590" cy="190" rx="12" ry="22"/>
+      </g>
+      <g style="fill:var(--surface);stroke:var(--ink);stroke-width:1.4">
+        <rect x="302" y="137" width="56" height="26" rx="4"/><rect x="402" y="137" width="56" height="26" rx="4"/><rect x="302" y="217" width="56" height="26" rx="4"/><rect x="402" y="217" width="56" height="26" rx="4"/>
+        <rect x="142" y="137" width="56" height="26" rx="4"/><rect x="142" y="217" width="56" height="26" rx="4"/>
+        <rect x="562" y="137" width="56" height="26" rx="4"/><rect x="562" y="217" width="56" height="26" rx="4"/>
+        <rect x="222" y="307" width="56" height="26" rx="4"/><rect x="322" y="307" width="56" height="26" rx="4"/>
+        <rect x="452" y="307" width="56" height="26" rx="4"/><rect x="562" y="307" width="56" height="26" rx="4"/>
+        <rect x="202" y="392" width="56" height="26" rx="4"/><rect x="342" y="392" width="56" height="26" rx="4"/><rect x="507" y="392" width="56" height="26" rx="4"/>
+        <rect x="16" y="174" width="108" height="32" rx="6"/><rect x="636" y="174" width="108" height="32" rx="6"/>
+      </g>
+      <g style="fill:var(--ink);text-anchor:middle;dominant-baseline:middle">
+        <text x="330" y="150">core 1</text><text x="430" y="150">core 2</text><text x="330" y="230">core 3</text><text x="430" y="230">core 4</text>
+        <text x="170" y="150">DC-a</text><text x="170" y="230">DC-b</text><text x="590" y="150">WAN-a</text><text x="590" y="230">WAN-b</text>
+        <text x="250" y="320">dist A1</text><text x="350" y="320">dist A2</text><text x="480" y="320">dist B1</text><text x="590" y="320">dist B2</text>
+        <text x="230" y="405">acesso</text><text x="370" y="405">acesso</text><text x="535" y="405">acesso</text>
+        <text x="70" y="190">servidores</text><text x="690" y="190">WAN/Internet</text>
+      </g>
+      <g style="fill:var(--muted);text-anchor:middle;font-size:11px">
+        <text x="380" y="118">core em malha (camada 3)</text><text x="170" y="112">bloco do data center</text><text x="590" y="112">bloco da WAN</text>
+        <text x="300" y="440">bloco de acesso A (camada 2, STP)</text><text x="695" y="312">VSS</text><text x="695" y="328">(B1 + B2 =</text><text x="695" y="344">um switch só)</text><text x="535" y="440">bloco de acesso B (MEC)</text>
+      </g>
+    </svg></div>
+    <p class="muted">Legenda: linha cheia fina = enlace roteado (camada 3); linha tracejada = enlace de camada 2 que o STP pode bloquear; linhas duplas grossas = EtherChannel entre os dois switches do par; oval = os cabos agrupados num EtherChannel; retângulo tracejado = par em VSS.</p>
+    <p>O que se aponta nela:</p>
     <ul class="plain">
-      <li><b>Hierarquia de 3 camadas</b>: acesso embaixo e nas laterais, distribuição (os pares de switches L3 de cada bloco) e o core no meio.</li>
-      <li><b>Mesh</b> entre core e distribuição: cada switch de distribuição tem uplinks para vários do core (as linhas vermelhas, L3).</li>
-      <li><b>EtherChannel</b>: os ovais sobre os pares de links, entre os dois switches de cada par.</li>
-      <li><b>VSS</b>: o par cercado por linha tracejada, no canto inferior direito, que age como um switch só, com os acessos ligados aos dois por EtherChannel (MEC).</li>
-      <li><b>Gateway redundante</b> (HSRP/VRRP/GLBP) nos pares de distribuição que servem de gateway aos blocos de acesso L2; e <b>STP</b> nos blocos L2 com links redundantes (as linhas azuis).</li>
-      <li><b>Modularidade</b>: blocos iguais repetidos (data center, WAN, acesso) ligados ao mesmo core.</li>
+      <li><b>Hierarquia de 3 camadas</b>: acesso embaixo, distribuição (os pares de switches de camada 3 de cada bloco) e o core no meio.</li>
+      <li><b>Mesh</b> entre core e distribuição: cada switch de distribuição tem uplinks roteados para mais de um switch do core, e os quatro do core se ligam todos entre si.</li>
+      <li><b>EtherChannel</b>: entre os dois switches de cada par de distribuição.</li>
+      <li><b>VSS</b>: o par dist B1 + B2, que age como um switch só; o acesso do bloco B liga-se aos dois por um único EtherChannel multichassi (MEC), e o STP não bloqueia nada.</li>
+      <li><b>Gateway redundante</b> (HSRP/VRRP/GLBP) nos pares de distribuição que servem de gateway aos blocos de acesso; e <b>STP</b> no bloco A, onde cada acesso tem dois uplinks de camada 2 e um deles fica bloqueado.</li>
+      <li><b>Modularidade</b>: blocos do mesmo formato (data center, WAN, acesso) repetidos em volta do mesmo core.</li>
     </ul>
-    <p class="muted">A leitura é minha, sobre uma figura sem legenda; confira com o professor o que ele espera ver apontado.</p>
+    <p class="muted">A figura original não tem legenda; esta leitura é a do caderno. Confira com o professor o que ele espera ver apontado.</p>
   </section>
 
   <section class="sub" id="ch7--ex" data-nav="Exercícios">
@@ -1335,7 +1448,7 @@ router ospf 1
 <section class="page" id="ch8" data-group="chapters" data-k="8" data-nav="Camada de aplicação e DNS">
   <p class="eyebrow">Capítulo 8 · slides “DNS” · conteúdo programático item 2 · Tanenbaum cap. 7</p>
   <h1>Camada de aplicação: DNS, cliente-servidor e Web</h1>
-  <p class="lead">O DNS tem deck próprio na pasta (13 slides): objetivo, hierarquia, servidores raiz, tipos de zona, registros de recurso, cache, consultas recursivas e iterativas, a resolução em 10 passos e um arquivo de zona do BIND comentado campo a campo. O resto do item 2 do programa (modelo cliente-servidor, Web) não tem slide; essas duas seções vêm do Tanenbaum e estão marcadas.</p>
+  <p class="lead">O DNS tem deck próprio na pasta (13 slides): objetivo, hierarquia, servidores raiz, tipos de zona, registros de recurso, cache, consultas recursivas e iterativas, a resolução em 10 passos e um arquivo de zona do BIND (o programa servidor de DNS mais usado) comentado campo a campo. O resto do item 2 do programa (modelo cliente-servidor, Web) não tem slide; essas duas seções vêm do Tanenbaum e estão marcadas.</p>
 
   <section class="sub" id="ch8--dns" data-nav="O que o DNS faz e a hierarquia de domínios">
     <div class="sub-head"><h2>O que o DNS faz e a hierarquia de domínios</h2><span class="chip stars">★★★</span></div>
@@ -1379,7 +1492,7 @@ router ospf 1
       <li><b>Iterativa</b>: o servidor responde o melhor que sabe, ou <b>indica outro</b> servidor que pode saber. É a do resolvedor para a raiz, o TLD e o autoritativo.</li>
     </ul>
     <ol class="fp-steps">
-      <li>O navegador pergunta ao servidor DNS configurado (o resolvedor, ou um forwarder/cache).</li>
+      <li>O navegador pergunta ao servidor DNS configurado na máquina, o <b>resolvedor</b> (em geral o do provedor ou o da empresa, que faz a busca pelo cliente e guarda as respostas em cache).</li>
       <li>Se não estiver em cache, o resolvedor pergunta à <b>raiz</b>…</li>
       <li>…que devolve a <b>referência</b> do servidor do TLD.</li>
       <li>O resolvedor pergunta ao <b>TLD</b>…</li>
@@ -1453,7 +1566,7 @@ www     IN  CNAME exemplo.com.</pre>
 <section class="page" id="exam-p2b" data-group="exams" data-k="E" data-nav="P2-B · 05/11/2025 (resolvida)">
   <p class="eyebrow">Redes de Computadores · P2-B · 05/11/2025</p>
   <h1>P2-B de 05/11/2025, questão por questão</h1>
-  <p class="lead">Cinco fotos de uma prova corrigida (pasta <a href="#f-prova">prova_antiga/</a>). “A prova soma 12,0 pontos. Escolha 10 pontos e resolva.” Sem consulta, calculadora simples, término às 9h40. Para cada questão há o enunciado, uma resolução completa, o que a folha escreveu, a nota e o que tirar disso. A folha é de outro aluno e serve de referência do que o professor aceita.</p>
+  <p class="lead">Cinco fotos de uma prova corrigida (pasta <a href="#f-prova">prova_antiga/</a>). “A prova soma 12,0 pontos. Escolha 10 pontos e resolva.” Sem consulta, calculadora simples, término às 9h40. Para cada questão há o enunciado, uma resolução completa (a mesma prova, no formato enunciado + gabarito fechado, está no <a href="notebook-redes-p2-exercicios.html#prova">caderno de exercícios</a>), o que a folha escreveu, a nota e o que tirar disso. A folha é de outro aluno e serve de referência do que o professor aceita.</p>
 
   <section class="sub" id="exam-p2b--mapa" data-nav="Notas por questão">
     <div class="sub-head"><h2>Notas por questão</h2></div>
@@ -1525,23 +1638,24 @@ www     IN  CNAME exemplo.com.</pre>
     <div class="sub-head"><h2>Q7 · V ou F sobre ICMP (1,0)</h2></div>
     <p class="src">“Com base no protocolo ICMP e suas mensagens, analise se são verdadeiras ou falsas, e justifique as falsas.”</p>
     <div class="tbl"><table><thead><tr><th></th><th>Afirmação</th><th>Resposta</th></tr></thead><tbody>
-      <tr><td>a</td><td>O ping usa “Echo Request” e “Echo Reply”</td><td>V</td></tr>
-      <tr><td>b</td><td>ICMP é encapsulado diretamente dentro de pacotes UDP</td><td><b>F</b>: vai direto no IP (Protocol = 1); não há UDP no meio</td></tr>
-      <tr><td>c</td><td>“Destination Unreachable” é um TIPO, com vários CÓDIGOS</td><td>V (tipo 3; códigos 0 a 5 no slide)</td></tr>
-      <tr><td>d</td><td>“Time Exceeded” é usada para impedir loops</td><td>V: o TTL corta o loop e o Time Exceeded avisa a origem</td></tr>
-      <tr><td>e</td><td>Traceroute se baseia no ICMP</td><td>V</td></tr>
+      <tr><td>a</td><td>A aplicação <i>ping</i> utiliza dois tipos de mensagens ICMP: “Echo Request” e “Echo Reply”.</td><td>V</td></tr>
+      <tr><td>b</td><td>ICMP é encapsulado diretamente dentro de pacotes UDP.</td><td><b>F</b>: vai direto no IP (Protocol = 1); não há UDP no meio</td></tr>
+      <tr><td>c</td><td>A mensagem “Destination Unreachable” é um TIPO de mensagem, e possui diversos CÓDIGOS diferentes que podem indicar variações do porque o destino está inacessível.</td><td>V (tipo 3; códigos 0 a 5 no slide)</td></tr>
+      <tr><td>d</td><td>A mensagem “Time Exceeded” é usada para impedir loops na rede.</td><td>V: o TTL corta o loop e o Time Exceeded avisa a origem</td></tr>
+      <tr><td>e</td><td>Ferramentas como traceroute se baseiam no ICMP para rastrear caminhos de rede.</td><td>V</td></tr>
     </tbody></table></div>
     <p><b>A folha</b> (0,8) acertou as cinco, mas não justificou a falsa, que o enunciado pede.</p>
   </section>
 
   <section class="sub" id="exam-p2b--q8" data-nav="Q8 · V/F NAT">
     <div class="sub-head"><h2>Q8 · V ou F sobre NAT (1,0)</h2></div>
+    <p class="src">“Sobre NAT (Network Address Translation), analise se são verdadeiras ou falsas, e justifique as falsas.”</p>
     <div class="tbl"><table><thead><tr><th></th><th>Afirmação</th><th>Resposta</th></tr></thead><tbody>
-      <tr><td>a</td><td>O NAT dinâmico usa um conjunto de IPs públicos</td><td>V (o pool)</td></tr>
-      <tr><td>b</td><td>O NAT estático é ideal para servidores internos acessados de fora</td><td>V</td></tr>
-      <tr><td>c</td><td>O PAT permite que um único IP público represente vários dispositivos internos</td><td>V (pelas portas)</td></tr>
-      <tr><td>d</td><td>NAT e PAT são tecnologias exclusivas do IPv6</td><td><b>F</b>: nasceram para poupar endereços <b>IPv4</b>; o IPv6 tem endereços de sobra</td></tr>
-      <tr><td>e</td><td>O NAT contribui para economizar endereços IP</td><td>V</td></tr>
+      <tr><td>a</td><td>O NAT dinâmico utiliza um conjunto de IPs públicos disponíveis.</td><td>V (o pool)</td></tr>
+      <tr><td>b</td><td>O NAT estático é ideal para servidores internos que precisam ser acessados de fora da rede.</td><td>V</td></tr>
+      <tr><td>c</td><td>O PAT permite que um único IP público represente múltiplos dispositivos internos.</td><td>V (pelas portas)</td></tr>
+      <tr><td>d</td><td>NAT e PAT são tecnologias exclusivas do IPv6.</td><td><b>F</b>: nasceram para poupar endereços <b>IPv4</b>; o IPv6 tem endereços de sobra</td></tr>
+      <tr><td>e</td><td>O NAT contribui para economia na alocação de endereçamento IP.</td><td>V</td></tr>
     </tbody></table></div>
     <p><b>A folha</b> deixou em branco. Era a questão mais barata da prova: tudo está nos dois slides de NAT (<a href="#ch5--nat">cap. 5</a>).</p>
   </section>
@@ -5451,7 +5565,8 @@ const fmt = n => n == null ? '—' : String(n);
 const segBtns = (items, cur) => items.map(([v, l]) => '<button type="button" data-v="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(l) + '</button>').join('');
 
 /* ============ A. Sequenciamento TCP: fluxo, lacunas, correção linha a linha ============ */
-mount('tcpTool', host => {
+/* várias cópias por caderno: tcpTool, tcpTool2… (cada uma com o seu data-start) */
+['tcpTool', 'tcpTool2', 'tcpTool3', 'tcpTool4', 'tcpTool5'].forEach(tid => mount(tid, host => {
   const start = host.dataset.start || 'q10';
   host.innerHTML =
     '<div class="tool-head"><span class="tool-label">Simulador · Seq e Ack linha a linha</span></div>'
@@ -5536,7 +5651,7 @@ mount('tcpTool', host => {
   pre.addEventListener('change', () => load(pre.value));
   load(start);
   return { load(arg){ if (arg === 'gen' || TL[arg]) load(arg); return host; } };
-});
+}));
 
 /* ============ B. Perda de segmento: ACKs duplicados e fast retransmit ============ */
 mount('lossTool', host => {
@@ -5590,7 +5705,7 @@ mount('costTool', host => {
 });
 
 /* ============ D. Dijkstra passo a passo ============ */
-mount('spfTool', host => {
+['spfTool', 'spfTool2', 'spfTool3'].forEach(tid => mount(tid, host => {
   const G = T.graphs;
   const keys = (host.dataset.presets || 'slide,ex21,p2b_q9,l2_q1,l2_q2').split(',').filter(k => G[k]);
   host.innerHTML = '<div class="tool-head"><span class="tool-label">Laboratório · Dijkstra passo a passo</span></div>'
@@ -5648,7 +5763,7 @@ mount('spfTool', host => {
   $('#spAll', host).addEventListener('click', () => { k = r.steps.length - 1; render(); });
   setGraph(host.dataset.start && G[host.dataset.start] ? host.dataset.start : keys[0]);
   return { load(arg){ const [key, src] = String(arg).split(','); if (G[key]) setGraph(key, src); return host; } };
-});
+}));
 
 /* ============ E. Fragmentação IP ============ */
 const FRAG_PRESETS = {
