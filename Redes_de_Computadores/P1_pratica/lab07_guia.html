@@ -59,6 +59,10 @@ code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);padding:
 /* ---------- shell ---------- */
 .app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.sibs{display:flex;flex-wrap:wrap;gap:4px}
+.sibs a{font:500 12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border:1px solid var(--rule);border-radius:99px}
+.sibs a:hover{color:var(--ink);border-color:var(--rule-strong)}
+.sibs a[aria-current]{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:600}
 .brand{font:12.5px var(--mono);color:var(--muted);letter-spacing:.02em}
 .brand strong{display:block;font:650 20px/1.2 var(--sans);color:var(--ink);margin-top:3px;letter-spacing:-.005em}
 .search{width:100%;font:14px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
@@ -330,7 +334,8 @@ figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
 <script>(function(){var r=document.documentElement,l=null,t=null;try{l=JSON.parse(localStorage.getItem('redeslab7-lang'));t=JSON.parse(localStorage.getItem('redeslab7-theme'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}r.setAttribute('data-lang',l);r.lang=l==='pt'?'pt-BR':'pt-BR';if(t==='light'||t==='dark')r.setAttribute('data-theme',t);try{if(JSON.parse(localStorage.getItem('redeslab7-side'))==='hidden')document.documentElement.setAttribute('data-side','hidden')}catch(e){}})();</script>
 <div class="app">
 <aside class="side" id="side">
-  <div class="brand">Pratica/lab7/<strong>Lab 7 · VLAN, STP e OSPF multiárea</strong></div>
+  <div class="brand">P1_pratica/<strong>Lab 7 · VLAN, STP e OSPF multiárea</strong></div>
+  <nav class="sibs" aria-label="Arquivos da P1 prática"><a href="guia_p1_pratica_redes.html">Guia da prova</a><a href="lab06_ospf.html">Lab 6</a><a href="lab07_guia.html" aria-current="page">Lab 7</a></nav>
   <input class="search" id="search" type="search" data-ph-pt="Buscar no guia (ex.: wildcard, root, O IA)" data-aria-pt="Buscar no guia">
   <div class="search-count" id="searchCount"></div>
   <div class="progress" id="progress"></div>
