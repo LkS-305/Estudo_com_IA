@@ -79,6 +79,8 @@ var{font-style:italic;font-family:var(--sans)}
 /* ---------- header ---------- */
 .col{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px var(--pad-x);background:var(--ground);border-bottom:1px solid var(--rule)}
+.theme-btn{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font:14px var(--sans);cursor:pointer;white-space:nowrap}
+.theme-btn:hover{border-color:var(--accent)}
 .crumb{flex:1;min-width:0;font:12.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumb b{font-weight:600;color:var(--ink)}
 #menuBtn{display:none}
@@ -492,7 +494,7 @@ i.tp-pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-rig
 @media (max-width:900px){ .side-btn{display:none} }
 </style>
 
-<script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('redesp1-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR';try{if(JSON.parse(localStorage.getItem('redesp1-side'))==='hidden')document.documentElement.setAttribute('data-side','hidden')}catch(e){}})();</script>
+<script>(function(){var l=null;try{l=JSON.parse(localStorage.getItem('redesp1-lang'))}catch(e){}if(l!=='pt'&&l!=='pt'){l=/^pt/i.test(navigator.language||'')?'pt':'pt'}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'pt-BR';try{var t=JSON.parse(localStorage.getItem('redesp1-theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}try{if(JSON.parse(localStorage.getItem('redesp1-side'))==='hidden')document.documentElement.setAttribute('data-side','hidden')}catch(e){}})();</script>
 <div class="app">
 <aside class="side" id="side">
   <div class="brand">Estudo/<strong>Redes de Computadores · P1</strong></div>
@@ -505,6 +507,7 @@ i.tp-pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-rig
   <button class="btn side-btn" id="sideBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Ocultar a barra lateral" title="Ocultar a barra lateral"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
   <button class="btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false"><span data-l="pt">Sumário</span></button>
   <div class="crumb" id="crumb"></div>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">◐ tema</button>
   
 </header>
 <main id="main">
@@ -1954,6 +1957,15 @@ const NB = window.__nb = { $, $$, el, store, hooks: [], lang: root.getAttribute(
    returning the primary string — otherwise every shell label silently flips to the other one. */
 const BILINGUAL = 'pt' !== 'pt';
 const L = NB.L = (a, b) => (BILINGUAL && NB.lang === 'pt') ? b : a;
+
+/* ---------------- tema claro/escuro (salvo por caderno) ---------------- */
+if ($('#themeBtn')) $('#themeBtn').addEventListener('click', () => {
+  const cur = root.getAttribute('data-theme');
+  const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = dark ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  store.set('redesp1-theme', next);
+});
 NB.num = (x, d) => Number.isFinite(x) ? x.toLocaleString(NB.lang === 'pt' ? 'pt-BR' : 'pt-BR', { maximumFractionDigits: d == null ? 3 : d }) : '—';
 
 /* ---------------- language ---------------- */
